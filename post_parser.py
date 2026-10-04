@@ -1,0 +1,441 @@
+"""
+SyllaPlan - reading full course announcements (Canvas posts, emails).
+
+Real announcements are not one-liners. A post can hold a header (author,
+"Posted Sep 24 1:13pm"), a title, key-value lines ("Date: Oct 7, 2026"),
+long paragraphs, and several separate items at once (a class moved online, a
+quiz, a presentation). This module turns a whole post into a list of
+DETECTED ITEMS the student can review and apply one by one.
+
+Pipeline:
+    1. Header      author, posted date (= the reference date for "tomorrow"),
+                   title; Canvas noise lines ("AUTHORTEACHER") are dropped
+    2. Course      instructor name -> course (most reliable), then course codes
+    3. Mode        TITLE mode: the title names one assessment ("Quiz-3",
+                   "Mid-term Exam") -> the whole post describes that one event.
+                   SCAN mode: otherwise, every sentence is scanned and each
+                   assessment / class change found becomes its own item.
+    4. Per item    date (explicit dates beat weekday names), time range,
+                   coverage ("Lecture notes 1-6", "Exercises 1-35"),
+                   details (questions, duration, allowed materials, in person)
+    5. Merge       the same event mentioned twice becomes one item
+    6. Link        match each item to an existing event (incl. estimated quizzes)
+
+Short messages ("463 quiz next Wednesday") still go to announcement_parser.parse.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from dataclasses import dataclass, field
+from datetime import date, datetime
+
+import announcement_parser as ap
+import course_context as cc
+from announcement_parser import ParseResult
+
+MONTHS = ap.MONTHS
+WD = ap.WD
+WEEKDAYS = ap.WEEKDAYS
+
+ASSESSMENT_TYPES = [
+    (r"\bfinal exam(ination)?\b", "final_exam"),
+    (r"\b(mid-?term|exam|test)\b", "exam"),
+    (r"\b(quiz(zes)?|assessment)\b", "quiz"),
+    (r"\bpresentations?\b", "presentation"),
+]
+NO_CLASS_RE = re.compile(r"\b(asynchronous class|no (in-person )?class|class (is |will be )?cancel+ed|"
+                         r"do not need to come|don'?t need to come|class will be (held )?(online|remote))\b", re.I)
+NOISE_LINE = re.compile(r"^\W*(authorteacher|author|teacher|\|?\s*last edited.*|reply|like)\W*$", re.I)
+POSTED_RE = re.compile(r"posted\s+(?:on\s+)?([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:,?\s*(\d{4}))?(?:\s+(?:at\s+)?(\d{1,2}):(\d{2})\s*(am|pm))?", re.I)
+
+
+@dataclass
+class DetectedItem:
+    kind: str                         # "assessment" or "class_change"
+    result: ParseResult | None = None # for assessments
+    change: dict | None = None        # for class changes: {"course","date","kind","note"}
+    evidence: list[str] = field(default_factory=list)   # sentences it came from
+    selected: bool = True
+
+    def summary(self, data: dict) -> str:
+        if self.kind == "class_change":
+            d = date.fromisoformat(self.change["date"])
+            return f"No in-person {ap.course_code(data, self.change['course'])} class on {d:%a %b %d} ({self.change['note']})"
+        return self.result.confirmation(data)
+
+
+@dataclass
+class PostReading:
+    text: str
+    author: str | None = None
+    posted: str | None = None         # ISO datetime
+    title: str | None = None
+    course: str | None = None
+    course_reason: str | None = None
+    reference_date: str | None = None
+    mode: str = "short"               # short | title | scan
+    items: list[DetectedItem] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+
+
+# ---------------------------------------------------------------------------
+# 1. Header
+# ---------------------------------------------------------------------------
+
+def _plain(s: str) -> str:
+    return "".join(ch for ch in unicodedata.normalize("NFKD", s) if not unicodedata.combining(ch)).lower()
+
+
+def read_header(text: str, year: int) -> tuple[str | None, datetime | None, str | None, list[str]]:
+    """Return author, posted datetime, title, remaining body lines."""
+    lines = [l.rstrip() for l in text.splitlines()]
+    posted_i = next((i for i, l in enumerate(lines[:8]) if POSTED_RE.search(l)), None)
+    if posted_i is None:
+        return None, None, None, [l for l in lines if l.strip()]
+
+    m = POSTED_RE.search(lines[posted_i])
+    hour, minute = int(m.group(4) or 12), int(m.group(5) or 0)
+    if m.group(6):
+        hour = hour % 12 + (12 if m.group(6).lower() == "pm" else 0)
+    posted = datetime(int(m.group(3) or year), MONTHS[m.group(1).lower()[:3]], int(m.group(2)), hour, minute)
+
+    head = [l.strip(" *") for l in lines[:posted_i] if l.strip() and not NOISE_LINE.match(l.strip(" *"))]
+    author = re.sub(r"\s*\(.*?\)", "", head[0]).strip() if head else None
+    body = [l for l in lines[posted_i + 1:] if l.strip() and not NOISE_LINE.match(l.strip(" *"))]
+    title = body[0].strip() if body else None
+    return author, posted, title, body[1:]
+
+
+# ---------------------------------------------------------------------------
+# 2. Course
+# ---------------------------------------------------------------------------
+
+def find_course(author: str | None, text: str, data: dict) -> tuple[str | None, str | None]:
+    if author:
+        tokens = set(re.findall(r"[a-z]+", _plain(author)))
+        for c in data["courses"]:
+            surname = _plain(c.get("instructor", "")).split()[-1:]
+            if surname and surname[0] in tokens:
+                return c["id"], f"posted by {c['instructor']}"
+    # Course codes only: informal aliases ("AI") are too risky inside long posts.
+    found = course_codes_in(text, data, prefix_required=True)
+    if len(found) == 1:
+        cid = found.pop()
+        return cid, "course code in the post"
+    return None, None
+
+
+def course_codes_in(text: str, data: dict, prefix_required: bool = False) -> set[str]:
+    """Course ids written as codes: 'CMPSC 441', or a bare '441' in short messages."""
+    codes = {}
+    for c in data["courses"]:
+        for code in [c["code"]] + c.get("cross_listed", []):
+            codes[re.search(r"\d{3}", code).group()] = c["id"]
+    pat = r"\b(?:cmpsc|cs|ist)\s*-?\s*(\d{3})" if prefix_required else r"\b(?:cmpsc|cs|ist)?\s*-?\s*(\d{3})w?\b"
+    return {codes[n] for n in re.findall(pat, text.lower()) if n in codes}
+
+
+# ---------------------------------------------------------------------------
+# 4. Facts inside a piece of text
+# ---------------------------------------------------------------------------
+
+def explicit_dates(text: str, year: int) -> list[date]:
+    """Dates written out: 'Sept. 30', 'September 22th', 'Oct 7, 2026', '10/21'."""
+    out = []
+    for m in re.finditer(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?:,?\s*(\d{4}))?",
+                         text, re.I):
+        try:
+            out.append(date(int(m.group(3) or year), MONTHS[m.group(1).lower()], int(m.group(2))))
+        except ValueError:
+            pass
+    for m in re.finditer(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?\b", text):
+        y = int(m.group(3)) if m.group(3) else year
+        try:
+            out.append(date(y + 2000 if y < 100 else y, int(m.group(1)), int(m.group(2))))
+        except ValueError:
+            pass
+    return out
+
+
+def relative_date(text: str, ref: date) -> date | None:
+    """'tomorrow', 'next Wednesday', 'this Thursday', or a bare weekday name."""
+    dates, _, _, _ = ap.extract_dates(text.lower(), ref)
+    return dates[0][1] if dates else None
+
+
+def find_date(text: str, ref: date) -> date | None:
+    exp = explicit_dates(text, ref.year)
+    return exp[0] if exp else relative_date(text, ref)
+
+
+def find_time(text: str) -> tuple[str | None, str | None]:
+    m = re.search(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)\s*(?:-|–|to)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)", text, re.I)
+    if m:
+        def hhmm(h, mi, ap_):
+            h = int(h) % 12 + (12 if ap_.lower() == "pm" else 0)
+            return f"{h:02d}:{int(mi or 0):02d}"
+        return hhmm(m.group(1), m.group(2), m.group(3)), hhmm(m.group(4), m.group(5), m.group(6))
+    t, _ = ap.extract_time(text.lower())
+    return t, None
+
+
+def find_coverage(text: str) -> list[str]:
+    out = []
+    pats = [
+        (r"lecture notes?[\s-]*(\d+)\s*(?:-|–|to|through|and|&)\s*(?:lecture notes?[\s-]*)?(\d+)", "Lecture notes {}–{}"),
+        (r"lectures?[\s-]*(\d+)\s*(?:-|–|to|through|and|&)\s*(?:lectures?[\s-]*)?(\d+)", "Lectures {}–{}"),
+        (r"chapters?\s*(\d+)\s*(?:-|–|to|through|and|&)\s*(\d+)", "Chapters {}–{}"),
+        (r"exercises?\s*(\d+)\s*(?:-|–|to|through)\s*(\d+)", "Exercises {}–{}"),
+        (r"steps?\s*(\d+)\s*(?:-|–|to|through)\s*(?:steps?\s*)?(\d+)", "Project steps {}–{}"),
+        (r"first\s+(\d+)\s+(?:[\w-]+\s+){0,3}exercises", "Exercises 1–{}"),
+        (r"lecture notes?[\s-]*(\d+)\b", "Lecture note {}"),
+        (r"chapters?\s*(\d+)\b", "Chapter {}"),
+    ]
+    low = text.lower()
+    for pat, fmt in pats:
+        for m in re.finditer(pat, low):
+            label = fmt.format(*m.groups())
+            # skip a single item already inside a range ("Lecture note 4" within "Lecture notes 4–5")
+            if not any(label.split()[0] in o and o.endswith(label.split()[-1]) for o in out):
+                if label not in out:
+                    out.append(label)
+            low = low[:m.start()] + " " * (m.end() - m.start()) + low[m.end():]
+    if "drracket" in low:
+        out.append("DrRacket")
+    return out
+
+
+def find_details(text: str) -> dict:
+    d = {}
+    low = text.lower()
+    if m := re.search(r"(?:number of questions:\s*(\d+))|(\d+)\s+questions", low):
+        d["questions"] = int(m.group(1) or m.group(2))
+    if m := re.search(r"(?:duration:\s*)?(\d+)\s*minutes", low):
+        d["duration_min"] = int(m.group(1))
+    if m := re.search(r"allowed materials:\s*([^\n(]+)", text, re.I):
+        d["allowed"] = m.group(1).strip(" .")
+    elif m := re.search(r"permitted to use ([^.\n]+)", text, re.I):
+        d["allowed"] = m.group(1).strip(" .")
+    if m := re.search(r"types of questions:\s*([^\n]+)", text, re.I):
+        d["format"] = m.group(1).strip(" .")
+    if re.search(r"\bin person\b|\bin the classroom\b", low):
+        d["in_person"] = True
+    if "subject to change" in low:
+        d["subject_to_change"] = True
+    return d
+
+
+def assessment_type(text: str) -> str | None:
+    low = text.lower()
+    return next((t for pat, t in ASSESSMENT_TYPES if re.search(pat, low)), None)
+
+
+def sentences(lines: list[str]) -> list[str]:
+    out = []
+    for line in lines:
+        out += [s.strip(" *•\t") for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])", line) if s.strip(" *•\t")]
+    return out
+
+
+def sections(lines: list[str]) -> list[list[str]]:
+    """Split at numbered headings ('3. Prepare for Thursday's ...')."""
+    out, cur = [], []
+    for line in lines:
+        if re.match(r"^\s*\d+\.\s+[A-Z]", line) and cur:
+            out.append(cur)
+            cur = []
+        cur.append(line)
+    if cur:
+        out.append(cur)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Building items
+# ---------------------------------------------------------------------------
+
+def _build(data: dict, course_id: str | None, etype: str, number: int | None, when: date | None,
+           start: str | None, end: str | None, topics: list[str], details: dict, evidence: list[str],
+           ref: date, today: date, title: str | None) -> DetectedItem:
+    r = ParseResult(text=" ".join(evidence)[:400], course=course_id, event_type=etype, event_number=number,
+                    date=when.isoformat() if when else None, time=start, topics=topics)
+    r.details = dict(details)
+    if end:
+        r.details["end_time"] = end
+    if title:
+        r.details["title"] = title
+    course = next((c for c in data["courses"] if c["id"] == course_id), None)
+    if course is None:
+        r.questions.append("Which course is this for?")
+        r.confidence -= 0.4
+    if when is None:
+        r.questions.append("When is it?")
+        r.confidence -= 0.3
+    match, score = (None, 0.0)
+    if course and etype:
+        match, score = ap.link_event(course, etype, number, when, ref, strict=True)
+    if match:
+        r.matched_event, r.link_score = match["id"], score
+        span = ap.event_span(match)
+        exact_before = match.get("date_precision") == "exact" and not match.get("estimated")
+        if exact_before and span and when and span[0] != when:
+            r.intent, r.old_date = "move", span[0].isoformat()
+        else:
+            r.intent = "update"
+        r.confidence *= max(score, 0.6)
+    else:
+        r.intent = "add"
+    if details.get("subject_to_change"):
+        r.warnings.append("The professor says this may change.")
+    if course and when:
+        for topic, taught in cc.untaught_topics(course, topics, when):
+            r.warnings.append(f"“{topic}” is scheduled for {taught:%b %d}, after this {etype}. Double-check what you heard.")
+    ap.validate(r, data, course, today)
+    r.confidence = round(max(r.confidence, 0.0), 2)
+    return DetectedItem("assessment", result=r, evidence=evidence)
+
+
+def read_post(text: str, data: dict, today: date, course_hint: str | None = None) -> PostReading:
+    year = date.fromisoformat(data["semester"]["start"]).year
+    author, posted, title, body = read_header(text, year)
+    reading = PostReading(text=text, author=author, title=title,
+                          posted=posted.isoformat(timespec="minutes") if posted else None)
+    ref = posted.date() if posted else today
+    reading.reference_date = ref.isoformat()
+
+    all_lines = ([title] if title else []) + body
+    is_short = posted is None and len(sentences(all_lines)) <= 2 and len(text) < 220
+    if is_short:
+        item = improve_short(ap.parse(text, data, today, course_hint), text, data, today)
+        reading.items.append(item)
+        reading.course = item.result.course
+        return reading
+
+    reading.course, reading.course_reason = find_course(author, text, data)
+    if reading.course is None and course_hint:
+        reading.course, reading.course_reason = course_hint, "chosen by you"
+    course = next((c for c in data["courses"] if c["id"] == reading.course), None)
+
+    # TITLE mode: the title names one assessment -> the whole post is about it.
+    title_type = assessment_type(title or "")
+    if title and title_type and len(title) < 60:
+        reading.mode = "title"
+        whole = "\n".join(body)
+        date_line = next((l for l in body if re.match(r"\s*date\s*:", l, re.I)), None)
+        in_title, in_body = explicit_dates(title, year), explicit_dates(whole, year)
+        by_class = cc.class_relative_date(title + "\n" + whole, data, course, ref)
+        if date_line:
+            when = find_date(date_line, ref)
+        elif in_title or in_body:
+            when = (in_title or in_body)[0]
+        else:
+            when = by_class or relative_date(whole, ref)
+        time_line = next((l for l in body if re.match(r"\s*time\s*:", l, re.I)), whole)
+        start, end = find_time(time_line)
+        number = ap.title_number(title.replace("-", " "))
+        topics = find_coverage(whole) + (cc.match_topics(whole, course) if course else [])
+        item = _build(data, reading.course, title_type, number, when, start, end, topics,
+                      find_details(whole), [title] + [s for s in sentences(body)[:2]], ref, today, title)
+        if by_class and when and by_class != when:
+            item.result.warnings.insert(0, f"“Next class” would be {by_class:%a %b %d}, "
+                                           f"but the post says {when:%a %b %d}. Using the written date.")
+        reading.items.append(item)
+    else:
+        reading.mode = "scan"
+        found: dict[tuple, DetectedItem] = {}
+        for sec in sections(all_lines):
+            sec_text = "\n".join(sec)
+            sec_dates = explicit_dates(sec_text, year)
+            sec_date = sec_dates[0] if len(set(sec_dates)) == 1 else None
+            for s in sentences(sec):
+                when = find_date(s, ref) or cc.class_relative_date(s, data, course, ref) or sec_date
+                # class moved online / cancelled
+                if NO_CLASS_RE.search(s) and when and course:
+                    key = ("class", when)
+                    if key not in found:
+                        found[key] = DetectedItem("class_change", change={
+                            "course": course["id"], "date": when.isoformat(), "kind": "no_class",
+                            "note": "asynchronous" if "asynchronous" in s.lower() else "class cancelled"},
+                            evidence=[s])
+                    continue
+                etype = assessment_type(s)
+                if not etype:
+                    continue
+                key = (etype, when)
+                if key in found:
+                    item = found[key]
+                    item.evidence.append(s)
+                    for t in find_coverage(s) + (cc.match_topics(s, course) if course else []):
+                        if t not in item.result.topics:
+                            item.result.topics.append(t)
+                    item.result.details.update(find_details(s))
+                    continue
+                start, end = find_time(s)
+                label = {"quiz": "Quiz", "exam": "Exam", "presentation": "Presentation",
+                         "final_exam": "Final exam"}[etype]
+                if etype == "quiz" and "assessment" in s.lower():
+                    label = "Assessment"
+                topics = find_coverage(s) + (cc.match_topics(s, course) if course else [])
+                found[key] = _build(data, reading.course, etype, None, when, start, end, topics,
+                                    find_details(s), [s], ref, today, label)
+        reading.items = sorted(found.values(), key=lambda i: (i.change or {}).get("date") or i.result.date or "")
+        # An item with no date duplicates a dated one of the same type: drop it.
+        dated_types = {i.result.event_type for i in reading.items if i.kind == "assessment" and i.result.date}
+        reading.items = [i for i in reading.items if i.kind != "assessment" or i.result.date
+                         or i.result.event_type not in dated_types]
+
+    # Location changes worth knowing ("Location: Lab 210")
+    if course:
+        usual = {m["location"].lower() for m in course["meetings"]}
+        for m in re.finditer(r"location:\s*([^\n]+)", text, re.I):
+            place = m.group(1).strip(" .")
+            if place.lower() not in usual:
+                reading.warnings.append(f"Class location mentioned: {place} "
+                                        f"(syllabus says {', '.join(x['location'] for x in course['meetings'])}).")
+    if not reading.items:
+        reading.warnings.append("No quizzes, exams or class changes found in this post.")
+    return reading
+
+
+# ---------------------------------------------------------------------------
+# Short messages: what a student types after hearing it in class
+# ---------------------------------------------------------------------------
+
+def improve_short(r: ParseResult, text: str, data: dict, today: date) -> DetectedItem:
+    """Add course knowledge to the one-line parser's result:
+    * course from the topics when only a nickname was used ("algorithms" is 463,
+      but "genetic algorithms" is a 441 lecture)
+    * schedule topic names ("CSPs" -> "Constraint Satisfaction Problems")
+    * "next class" -> the course's next meeting day
+    """
+    notes = []
+    course_id = r.course
+    topic_course = cc.course_from_topics(text, data)
+    if topic_course and topic_course != r.course and not course_codes_in(text, data):
+        course_id = topic_course
+        notes.append(f"Course guessed from the topics: {ap.course_code(data, topic_course)}.")
+    course = next((c for c in data["courses"] if c["id"] == course_id), None)
+
+    # Same coverage rules as full posts ("lecture notes 4 and 5" -> "Lecture notes 4–5"),
+    # plus schedule topic names; the one-line parser's rough phrases are the fallback.
+    precise = find_coverage(text) + (cc.match_topics(text, course) if course else [])
+    topics = precise or list(r.topics)
+
+    when = date.fromisoformat(r.date) if r.date else None
+    by_class = cc.class_relative_date(text, data, course, today)
+    if by_class and when and by_class != when:
+        notes.append(f"“Next class” would be {by_class:%a %b %d}; using {when:%a %b %d} as written.")
+    when = when or by_class
+
+    changed = course_id != r.course or (r.date is None and when) or topics != r.topics
+    if changed and r.event_type and r.intent in ("add", "update"):
+        item = _build(data, course_id, r.event_type, r.event_number, when, r.time, None, topics,
+                      r.details, [text], today, today, None)
+        item.result.text = text
+        item.result.warnings = notes + item.result.warnings
+        return item
+    r.topics = topics
+    r.warnings = notes + r.warnings
+    return DetectedItem("assessment", result=r, evidence=[text])

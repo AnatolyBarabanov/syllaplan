@@ -1,0 +1,178 @@
+CMPSC 470 001: Compiler Construction
+
+Fall 2026, Section 001
+
+Professor: Dr. Taoufik Ennoure
+
+Email: tqe5153@psu.edu
+
+Office hours: By Appointments
+
+Course: CMPSC 470 Section: 001
+
+Day/Time: Monday, Wednesday, and Friday: 4:40 pm - 5:30 pm
+
+Location: Zoom. Link: https://psu.zoom.us/my/taoufikennoure
+
+Course Duration: August 24 2026 - December 11 2026
+
+Course Description: 
+
+Compiler design and implementation: scanning, parsing, semantic analysis, optimization (including static analysis), code generation, garbage collection, and error detection. CMPSC 470 Compiler Construction (3) The primary topics of this course are areas of compiler construction that are applicable both in building compilers and in many other areas of computer science. Both the concepts and the implementation of these techniques will be emphasized. The study of these topics should improve students' skills in programming, debugging, and software engineering. The course builds on concepts learned in earlier courses in programming, data structures, and computer organization.
+
+Student Learning Outcomes:
+
+The course will help students learn how compilers translate a higher-level language (such as Python) into platform-specific assembly language. After completion of this course, students should be able to:
+
+Explain how a lexical analyzer tokenizes a high-level programming language using regular expressions.
+
+Construct top-down and bottom-up parsers and build an Abstract Syntax Tree (AST) using a context-free grammar.
+
+Analyze source code to perform semantic analysis, including type checking and symbol-table processing.
+
+Explain and demonstrate how code generation works in an interpreter.
+
+Prerequisites
+
+The course has the following prerequisite courses: CMPSC 221 (Object-Oriented Programming with Web-based Applications), CMPSC 312 (Computer Organization and Architecture), CMPSC 462 (Data Structures), and CMPSC 469 (Formal Languages with Applications).
+
+Textbooks and Other Course Materials
+
+Alfred V. Aho, Monica S. Lam, Ravi Sethi, and Jefferey D. Ullman, Compilers: Principles, Techniques and Tools (2nd Edition), Addison Wesley, ISBN 0321486811, 2006.
+Anthony J. Dos Reis, Writing Interpreters and Compilers for the Raspberry Pi Using Python
+Andrew W. Apple, Jens Palsberg, Modern Compiler Implementation in Java (2nd edition)
+Course Schedule
+
+You can find/see the tentative schedule in Canvas. Topics that will be covered are:
+
+• Introduction to Compilers, basic concepts
+
+• Regular Expressions
+
+• Lexical Analyzers
+
+• Context-Free Grammars
+
+• Finite Automata: NFA, DFA
+
+• Top-down Parser: recursive-descent
+
+• Bottom-up Parser
+
+• Semantic Analysis
+
+• Code generation
+
+• Intermediate language: Bytecode
+
+• Interpreter
+
+• Miscellaneous
+
+As the instructor for this course, I reserve the right to adjust this schedule in any way that serves the
+
+Educational needs of the students enrolled in this course.
+
+For the Academic Calendar, please see:
+
+https://abington.psu.edu/registrar/academic-calendar
+
+Grading
+
+Grade point distribution is as follows:
+
+Homework: 25%
+
+Quizzes: 10%
+
+Exams: 25%
+
+Discussions/Reflections: 10%
+
+Final: 30%
+
+Grade Distribution
+
+A from 93%
+
+A- from 90%
+
+B+ from 87%
+
+B from 83%
+
+B- from 80%
+
+C+ from 75%
+
+C from 70%
+
+D from 60%
+
+F below 60%.
+
+Late Submission Policy
+
+1) Homework and quiz assignments may be submitted up to one week after the original due date. Late submissions will receive a maximum penalty of 30%.
+
+Each assignment will therefore remain available for a total of two weeks:
+
+Week 1: Submit by the original due date for full credit.
+
+Week 2: Submit late with up to a 30% penalty.
+
+At the end of the second week, the assignment will close, and no further submissions will be accepted. Any assignment that has not been submitted by that time will receive a grade of 0.
+
+2) Discussions are open for one week only to ensure timely participation and meaningful interaction, which are the primary goals of discussion-based assessments.
+
+3) Late submissions are NOT accepted for exams or the FINAL.
+
+General Class Policies
+
+Important due dates, exams, homework, notices, and announcements will be communicated through Canvas (or email). Students are responsible for ensuring that their email and Canvas are properly set up to receive these communications and notifications. Students are responsible for checking for these frequently.
+
+• Proper class etiquette is expected. Students with disruptive behavior may be asked to leave the online meeting room.
+
+• Classes will be video recorded. To opt out, contact the instructor beforehand for instructions.
+
+• No make-up for missed exams and projects.
+
+For a religious holiday, a medical appointment, or other unavoidable circumstances, please notify the instructor by email in advance. No exceptions.
+
+• Disputes of graded materials are allowed for one week after they are returned or discussed in class. No adjustment is allowed afterward.
+
+• Appointments outside of regular office hours must be arranged in advance via email.
+
+• Beyond the time for the class meetings, students are expected to spend a considerable number of hours per week of their own time in course-related activities, including reading required materials, completing assignments, preparing for exams, etc.
+
+• These descriptions, timelines and policies are subject to change at the instructor’s discretion.
+
+Students With Disabilities
+
+Penn State welcomes students with disabilities into the University’s educational programs. Every Penn State campus has an office for students with disabilities. Tiffany Ostrowski is the Student Disability Resources Coordinator at the Abington Campus. Her contact information is tmo5227@psu.edu, 215-881-7962. Her office is located at 223 Sutherland. In order to receive consideration for reasonable accommodations, you must contact the appropriate disability services office at the campus where you are officially enrolled, participate in an intake interview, and provide documentation: http://equity.psu.edu/sdr/guidelines. If the documentation supports your request for reasonable accommodations, Student Disability Resources will provide you with an accommodation letter. Please share this letter with your instructors and discuss the accommodations with them as early as possible in your courses. You must follow this process for every semester that you request accommodations.
+
+Counseling and Psychological Services (CAPS)
+
+Many students face personal challenges or have psychological needs that may interfere with their academic progress, social development, and/or emotional well-being. The university offers a variety of confidential services to help you through difficult times, including individual and group counseling, crisis intervention, consultations, and mental health screenings. These services are provided by clinicians who welcome all students and embrace a philosophy respectful of diversity and inclusion. Students can view all the services and resources that CAPS offers at https://www.abington.psu.edu/CAPS and schedule an appointment by emailing abingtoncaps@psu.edu. As always, everyone has access to 24/7 emergency mental health crisis support via the Penn State Crisis Line at 1-877-229-6400. You can contact the CAPS Coordinator, Karen Gould, Psy.D., directly at her office (103 Cloverly), phone: 215-881-7577, and email: ksg17@psu.edu.
+
+Academic Integrity
+
+Definitions and expectations: Academic integrity is the pursuit of scholarly activity in an open, honest, and responsible manner. Academic integrity is a fundamental guiding principle for all academic activity at Pennsylvania State University, and all members of the University community are expected to act in accordance with it. Consistent with this expectation, the University’s Code of Conduct states that all students should act with personal integrity, respect other students’ dignity, rights and property, and help create and maintain an environment in which all can succeed through the fruits of their efforts. Academic Integrity includes a commitment not to engage in or tolerate acts of falsification, misrepresentation, or deception. Such acts of dishonesty violate the fundamental ethical principles of the University community and compromise the worth of work completed by others. For details on the Academic Integrity Policy, please also see: https://abington.psu.edu/academic-integrity-policy
+
+The Center for Student Achievement
+
+The Center for Student Achievement, located at 315 Sutherland Building, is a resource to aid students in achieving academic success. Professional and peer tutors with an extensive background in a variety of areas are available to assist students in math, writing, English, ESL, languages, sciences, accounting, and statistics. The center also offers regular workshops on study skills, time management, and other topics. Tutoring will be available both online and in person this Fall. The office of the Center for Student Achievement will be open to students from Tuesday through Thursday starting September 7, 2020. For details, please visit:
+
+https://www.abington.psu.edu/center-student-achievement
+
+or email to Kaitlin Wolfert, achieve-ab@psu.edu, 
+
+or call at 215-881-7538 to make an appointment. Free online tutoring is available through NetTutor for all Penn State Abington students. Register by visiting www.nettutor.com, clicking the “Students” button, and following the log-in directions.
+
+Statement on harassment, assault, rape, domestic violence, discrimination, and hate crimes:
+
+If you encounter personal problems, please reach out for help. This specifically includes being the victim of sexual assault, domestic violence, harassment based on sex or gender, discrimination based on race or national origin, or hate speech of any kind. If you are the victim of any of these types of violations, immediately call campus security (215-881-7575) or see the Director of Student Affairs (Gina Kaufman, 106 Sutherland, 215-881- 7346). You may also seek out the campus nurse (Michele Scott, 215-881- 7350,mus959@psu.edu)
+
+In 103 Lares, the campus psychologist (Dr. Karen Gould, 215- 881-7577, ksg17@psu.edu); or stop by the Counseling and Psychological Services Center in 103 Cloverly, any time. You can call PSU’s Sexual Assault and Relationship Violence Hotline (800-550-7575) or the Victim Services Center of Montgomery County’s 24-hour crisis hotline (888-521-0983). You can also access an overview of Abington College’s full range of counseling services at http://abington.psu.edu/counseling-services. The university’s code of conduct states
+
+All students should act with personal integrity, respect other students’ dignity, rights, and property, and help create and maintain an environment in which all can succeed through the fruits of their efforts. Violations of this principle can result in a range of sanctions, from a warning to expulsion. Note that Title IX makes it clear that violence and harassment based on sex and gender are Civil Rights offenses subject to the same kinds of accountability and the same kinds of support applied to offenses against other protected categories such as race, national origin, etc.

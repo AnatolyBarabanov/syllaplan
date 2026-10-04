@@ -1,0 +1,86 @@
+# SyllaPlan
+
+AI study planner: reads syllabi, plans study time, and keeps the plan current
+when professors announce changes. CMPSC 441 final project.
+
+## Run
+    pip install -r requirements.txt
+    streamlit run app.py
+
+## Files
+| File | What it does | Owner |
+|---|---|---|
+| app.py | Streamlit UI (all pages) | Anatoly |
+| ui_components.py | HTML/CSS pieces matching the design mockup | Anatoly |
+| services.py | Logic layer: plain data in/out (reusable by a future web backend) | Anatoly |
+| store.py | Saves your changes to state.json | Anatoly |
+| announcement_parser.py | NLP: short messages -> structured changes | Anatoly |
+| post_parser.py | NLP: full Canvas posts -> list of detected items | Anatoly |
+| estimates.py | Estimated quizzes from syllabus rules and announced patterns | Anatoly |
+| course_context.py | "Next class" dates and topic matching against the syllabus schedule | Anatoly |
+| evaluate_posts.py | Accuracy on real announcements | Anatoly |
+| tagging.py | Word tags (COURSE/TYPE/DATE/TIME/TOPIC), tokenizer, rule-based tagger | Anatoly |
+| hmm_tagger.py | HMM tagger: training, Viterbi, forward-backward confidence, evaluation | Anatoly |
+| labeled_announcements.jsonl | Labeled training data for the HMM (grows from the Label data page) | Team |
+| syllabus_augment.py | Training sentences generated from syllabus topics (distant supervision) | Anatoly |
+| syllabi/ | The original syllabi (5 of Anatoly's courses + Alex's CMPSC 446) for testing the extractor | Team |
+| answer_key_extra.json | Answer key for extra syllabi (CMPSC 446), kept out of Anatoly's calendar | Alex |
+| seed_labels.txt, build_dataset.py | Starter labels in [words|TAG] notation and the script that builds the JSONL | Anatoly |
+| changes.py | Applies / undoes changes, keeps history | Anatoly |
+| loader.py | Free time, busy time, deadlines | Shared |
+| interfaces.py | extract_syllabus() -> Alex, schedule() -> Erji | Alex / Erji |
+| syllaplan_fall2026.json | Course data (also the test labels; verify by hand) | Shared |
+
+## Plugging in
+- Alex: replace the body of `extract_syllabus()` in interfaces.py. Return a course dict in the JSON format.
+- Erji: replace the body of `schedule()` in interfaces.py. The current body is a placeholder.
+- The UI does not need to change for either.
+
+## Notes
+- "Reset all data" in Settings restores the original syllabus data.
+- The demo date is fixed (Settings) so the presentation always shows the same week.
+- Parts of this code were drafted with AI assistance (disclose in the report).
+
+## Announcements (Add change page)
+- Paste a whole Canvas post (keep the "Posted ..." line) or type a one-line message.
+- "Heard it in class" tab: quick form (course, type, next class or a date, topics from the syllabus).
+- post_parser.py finds the course from the instructor's name, the post date, and every
+  quiz/exam/presentation/class change in the post. Each item can be applied separately.
+- estimates.py places ESTIMATED quizzes from syllabus rules ("every 2 weeks on Wednesday")
+  and from announced quizzes; a confirmed quiz re-anchors the rest.
+- Evaluate on real posts: `python evaluate_posts.py` (test set: announcement_tests.json + samples/).
+  The current posts were used during development - add new posts for an honest score.
+
+## The HMM word tagger
+- Every word of an announcement gets a tag: COURSE, TYPE, DATE, TIME, TOPIC or O.
+- Hidden states = tags, observations = words. Transition and emission probabilities are
+  counted from labeled_announcements.jsonl (with smoothing; unseen words use their shape).
+- Viterbi finds the most likely tag sequence; forward-backward gives the model's confidence
+  per word. The app only lets the HMM add a span when it is >= 90% sure, and offers
+  (never silently applies) topics the HMM finds that the rules missed.
+- `python hmm_tagger.py` prints the comparison (rules vs HMM vs both, leave-one-source-out),
+  the learning curve, and what the HMM learned. `python hmm_tagger.py "some sentence"` tags one sentence.
+- Label more data on the "Label data" page; the HMM retrains when you save.
+- The starter labels were drafted with AI assistance: check them before reporting results.
+
+## Using the syllabus
+- **Training sentences from the syllabus** (syllabus_augment.py): sentence patterns from real
+  announcements are filled with real syllabus topics, so their labels are known for free.
+  They are used for training only (weight 0.25 each) and never for testing.
+  Result on real announcements (leave-one-source-out): HMM 53% -> 58% F1 overall,
+  dates 43% -> 61%, topics 24% -> 32%; Rules+HMM beats rules alone on topics (91% vs 88%).
+  Lesson learned: topic phrases containing "and" or a course nickname made the HMM worse,
+  so they are filtered out.
+- **What a quiz probably covers** (course_context.predict_coverage): the lectures taught since
+  the previous quiz or exam. Checked against 3 real announcements: all exact (two of them
+  assume lecture note N = schedule week N in CMPSC 463 - confirm this).
+  Shown as "Probably covers" on the dashboard, in the Courses table, and in Add change.
+
+## Working together (GitHub)
+- Everyone works on their own branch and their own files, then opens a pull request:
+  - Alex: `alex/extractor` (extract_syllabus in interfaces.py, plus your own new files)
+  - Erji: `erji/scheduler` (schedule in interfaces.py, plus your own new files)
+  - Anatoly: `anatoly/app` (app, announcement reader, HMM)
+- Pull `main` before you start each day: `git pull origin main`
+- Don't commit `state.json` (it holds your personal app data); it's in .gitignore.
+- Labeled data (`labeled_announcements.jsonl`) is shared: pull before labeling, push right after, to avoid conflicts.

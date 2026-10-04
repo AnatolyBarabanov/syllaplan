@@ -1,0 +1,164 @@
+Tu/Thu Senior IT IST440.001/CMPSC 488.001 Combined Capstone Course Fall 2026
+
+Please note that the specifics of this Course Syllabus are subject to change. Instructors will notify students of any changes and students will be responsible for abiding by them. Even if you print this syllabus, please check the online version often. 
+
+Instructors: Mr. Joe Oakes 
+Title: Associate Teaching Professor & Program Chair for the Abington Cybersecurity Program
+Phone and Office Hours:  Tuesday/Thursday 11:00-1:00 PM, Friday 12:00-1:00 PM. Academic Building: 325, Office Phone #: 215-881-7448
+Office Directions: http://abington.psu.edu/directions-penn-state-abington
+E-mails and Teams Chat jxo19@psu.edu,
+Personal Meeting Rooms: https://psu.zoom.us/my/joakes 
+Class Meeting Times: Tuesday and Thursday, 9:05 am-10:20 am, Classroom Academic Building 306
+Course: Credits 3
+
+Start Date: 08/24/26 - 12/11/26 Thanksgiving holiday, we will not have class: Nov 23-27
+
+This is a required IST 440W/CMPSC 488 course, and you must receive a C or better to fulfill the major course requirements.
+
+Course Description
+
+This is the final course in the major taken by CMPSC and IST students. It is intended to provide them with the opportunity to use the breadth of skills they have developed across all of their college experiences and courses to develop a practical solution to a problem. This course is a development-intensive course, and students are expected to produce deliverables that are purposeful, usable, and well-written.
+
+Course Objectives
+
+To apply all your educational skills towards a professional team project and produce a body of work, written and developed. I will guide students through the steps of an applied practice of simulating a canning process. The course is divided into four key project learning modules: Discovery, Design, Development, and Deployment
+
+Team Projects
+
+PSA students will work on a technology team project covering a simulated brewery and using AI, image processing, and robotics to detect aluminum can defects and removal from the manufacturing production line.
+
+Suggested Text
+
+There are many textbooks covering using Safari O'Reilly books login first https://libraries.psu.edu/databases#S 
+Online video learning log first https://linkedinlearning.psu.edu/ 
+
+Tentative Teamwork Project Schedule 
+
+Module 1: Discovery Weeks: 4
+Outcome: Working knowledge & problem definition
+ Module 2: Design Weeks: 4   
+Outcome: Attack blueprint and project proposal
+Module 3: Development Weeks: 4
+Outcome: Functional Project for handling can defects 
+Module 4: Deployment Weeks: 4
+Outcome: Final report, presentation, and reflection
+Grade Calculation
+
+50% of the Project work is the sprint deliverables shown above
+35% Project Presentations
+15% Review of Student's Semester: Professional Conduct, Participation, Preparation, Teamwork, Leadership, Knowledge Sharing, Collaboration, Communication, and Quality of Submissions. 
+2026 Schedule
+
+Course Requirements
+Professionalism: It is expected that everyone pursues the highest levels of professional excellence in the classroom and in their work. All documentation produced will include proper structure, formatting, and identification - cover page, header, footer, enumerated headings, borders, table of contents page, table of figures, document title, revisions section, document version number, client name, Penn State Abington, course number, course section, course semester, author name, legends, diagram captions with numbers and descriptions, pagination using X of Y format, long date format on all pages, trademarks, conclusion, references cited page, proof read, spell checked, and grammar checked. All project materials completed by the group MUST be reviewed by each team member.
+
+Commitment: Your personal dedication to expanding intellectually. Complete all homework and group assignments with due diligence and complete them on time. Become interactive and involved with the lecture and group discussions.
+
+Teamwork: You will be required to work together on a team to pursue a solution to a problem. Begin by first defining the problem, then break the problem into small manageable tasks and assign each task to a member of the team. Interpersonal communication within the team must be managed and coordinated.
+
+Leadership: Everyone will participate in the activity of leading. This role requires personal organization, project management, group motivation, interpersonal communication, and learning how to inspire others.
+
+Communication: There are many methods available for group communication and communication with the instructor. Also on Canvas, there are group threaded discussion and chat areas where group members can collaborate on the project. If needed share your cell phone number, email address or Instant Messaging identity with your group team members. It is important that you configure your Penn State access account to forward your e-mail to whatever account you normally use. You should check your E-mail account regularly for class messages.
+
+Course Prerequisites
+
+This is the capstone course so you should be a 7th or 8th semester standing computer science senior.
+
+Grading Policy
+
+Team deliverables must be turned into the Canvas dropbox area on-time on the assignment due date. 
+
+Late Policy: Assignments submitted up to 48 hours late will receive a 25% grade deduction. No late assignments will be accepted after 48 hours without prior approval from the instructor.
+
+If your semester bill is not paid following the Penn State time frame your access to email and Canvas will be disconnected and the course grades will be withheld until account settlement with the Bursar office.
+
+Grading Scale Grade Value Calculation:
+
+93-100 A
+90-92.9 A-
+87.0-89.9 B+
+83.0-86.9 B
+80-82.9 B-
+75-79.9 C+
+70-74.9 C
+60-69.9 D
+<60 F
+
+“A” (Excellent) indicates exceptional achievement
+“B” (Good) indicates substantial achievement
+“C” (Satisfactory) indicates acceptable but substandard achievement
+“D” (Poor) indicates inadequate achievement
+
+Participation and Preparation
+
+Grade: A 100% Near perfect attendance, high level of preparation, participates actively without needing to be called upon. You cannot receive an A if you miss more than three classes without excuse, no matter how good your participation is. You will not receive an A just for attending or even for responding only when called upon. “A” work is reserved for those individuals who come to class well prepared, having done the reading and sought to absorb it. “A” students bring questions to the class, engage their fellow students and not just the professor, and generally make a significant contribution to the success of the class.
+
+Grade: B 90% Missed few classes, often did the readings but not always, participated at times. Came to class prepared on most days, but not all. Actively followed the class discussion even though they did not say as much as “A” work students.
+
+Grade: C 70% Missed class often, seldom did readings, participated only when called upon. Note: you can get a C even if you attend every class if you never participate.
+
+Grade: F 0% Generally, this grade can only be “achieved” by working diligently to consistently miss class and showing a total disregard for class preparation.
+
+Make sure that your notification settings alert you to Canvas Announcements because I will use this mechanism as the primary means to announce the details of both scheduled and ad hoc sessions.
+
+Attendance Policy
+
+Student attendance history can be viewed using canvas. Attendance is mandatory unless it meets the university policy for excused absences. For every two unexcused absences, your total grade will be deducted 10%. PSU Attendance Policy 
+
+Exam Policy
+
+There are no exams. This is an applied project assignment-based course. 
+
+Academic Integrity
+
+Academic integrity is the pursuit of scholarly activity in an open, honest, and responsible manner. Academic integrity is a basic guiding principle for all academic activity at the Pennsylvania State University, and all members of the University community are expected to act in accordance with this principle. Consistent with this expectation, the University’s Code of Conduct states that all students should act with personal integrity, respect other students’ dignity, rights, and property, and help create and maintain an environment in which all can succeed through the fruits of their efforts.  
+Academic integrity includes a commitment not to engage in or tolerate acts of falsification, misrepresentation, or deception. Such acts of dishonesty violate the fundamental ethical principles of the University community and compromise the worth of work completed by others.  
+The following practices constitute, for the purposes of this policy, violations of academic integrity:  
+* Cheating * Submitting previous work  
+* Copying on a test * Tampering with work  
+* Plagiarism * Ghosting  
+* Acts of aiding and abetting * Altering exams  
+* Unauthorized possession * Computer program theft  
+A student caught committing any of these violations will be subject to a sanction ranging from a document official warning to the failure of the course. In extreme cases, failure due to violations of academic integrity will be noted on the student’s official transcript as an XF and become part of his or her permanent record.
+
+Academic dishonesty including global or patchwork plagiarism will be dealt with according to university policy which includes sanctions ranging from a reduced assignment grade to an XF listed on the students’ transcript depending on the severity of the offense and prior history of the offender.
+
+Disability Policy
+
+Penn State encourages persons with disabilities to participate in its programs and activities.  If you anticipate needing any type of accommodation or have a question about disability services, please contact http://abington.psu.edu/disability-services Office for Disability Services http://equity.psu.edu/ods/
+
+Resources
+
+Find extensive information and links to many Penn State and resources (including the Penn State libraries, video conferencing tools, technology and software, writing and research, and much more) on the Resources page
+
+Classroom Etiquette
+
+Your cell phone ring volume should be turned off during class. No playing computer/Internet games during class, instant messaging, or surfing web sites not relevant to class topics and material! Disruptive behavior in class will not be tolerated and the student will be asked to leave the classroom for that meeting period. If a pattern of disruptive behavior exists then disciplinary measures will be administrated.
+
+Course Preparations
+
+Class sessions will involve interactive discussions.  It is necessary and expected that the necessary reading assignment preparation as detailed in the course calendar will be completed prior to the first class meeting of the week.  It is also important that each student will review any and all handout materials on a look-ahead basis prior to each class session. 
+
+Classroom Behavior
+
+Classroom behavior should be representative of a room full of adults who have devoted considerable time, money, and energy to the pursuit of their education and personal betterment. Being on time, having read the assigned reading, and possessing the appropriate course materials always promotes success. Discussing, and sometimes disagreeing with others, is paramount to the educational process but all comments need to be rooted in mutual respect and tolerance. Civility in dealing with our fellow students is expected.  Intolerance, profanity, harassment of any kind, and disrespect are characteristics not worthy of any of us and will not be tolerated.  Individuals demonstrating uncivil behavior will be asked to leave.
+
+Office of Student Conduct http://studentaffairs.psu.edu/conduct/
+
+Canceled class
+
+Canceled class periods will only occur if the instructor experiences an unforeseeable situation which interferes with his attendance and the finding of a substitute. In this situation, students will be notified via university e-mail, Canvas announcement, and/or a sign posted on the door of the classroom as soon as possible. The missed class time will be made up at a later date using some mutually agreed upon supplement.
+
+School Closing
+
+If the class meeting is canceled everyone will be notified via their email address in Canvas. A message notification using Canvas will also be sent out and it will be posted on Canvas. Snow closing call: 215-881-SNOW or 215-881-7669 Closing #323 day #2323 evening classes
+
+ Weather Emergencies http://abington.psu.edu/weather-emergencies 
+
+ Classroom Security Plan
+
+In the event of an emergency of any kind, such as a fire drill, the class will congregate outside of the building in the parking lot.  If you anticipate needing special assistance in evacuating the building, please inform your instructor, who will attempt to accommodate your special needs. Campus Security: 215-881-7575, Campus Nurse: 215-881-7350.
+
+PSUALERT
+
+PSUALERT is a service designed to alert the Penn State community via text messages to cell phones when situations arise on campus that affect the ability of the campus -- students, faculty, and staff -- to function normally. It is recommended that all students be registered for alerts relevant to our campus (https://psualert.psu.edu/psualert/).

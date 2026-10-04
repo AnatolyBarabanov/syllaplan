@@ -1,0 +1,568 @@
+CMPSC 441-001: Artificial Intelligence
+
+Fall 2026, Iqra Ameer
+
+Office Location:    315, Academic Building   
+
+Office Phone:        215-881-7330
+
+Email ID:                 iqa5148@psu.edu
+
+Student Hours:         T, Th: 3:00 PM – 4:30 PM (Zoom or in-person – Appointment only – through Starfish), M : 4:30 PM – 6:30 PM (Zoom – Appointment only – through Starfish)
+
+Class Meeting Hours:  T, Th:  12:05 PM – 1:20 PM
+
+Classroom: Woodland Building 345
+
+Course Description
+Problem solving, search techniques including local search and genetic algorithms, knowledge representation, planning, learning, and neural networks. CMPSC 441 Artificial Intelligence (1) The primary goals of this course are (2) to provide the students with an introduction to Artificial Intelligence concentrating on some fundamental areas of AI and (3) to provide the students with a working knowledge of LISP so that they can investigate some basic problems in AI using LISP as a vehicle language.
+
+ 
+
+Course Objectives
+To gain familiarity with the foundations and the history of Artificial Intelligence
+To learn how to solve problems through various search strategies
+To develop skills in evolutionary computing
+To develop knowledge of LISP
+To develop skills in learning from observations and statistical learning
+To develop skills to solve practical problems using Artificial Intelligence algorithms
+ 
+
+Course Activities
+Classes will often begin with a discussion of homework and the reading assignment, followed by lecture or group activities to grapple with new concepts. The homework will be posted on Canvas, which will be introduced on the first day of class. In addition to individual homework, there will be individual/team projects to explore datasets related to different disciplines. This course requires reading, electronic assignments, projects, midterm exam and a comprehensive final examination.
+
+ 
+
+Course Materials
+We will be reading texts from many sources. Most discussions will be from:
+
+Artificial Intelligence: A Modern Approach by Stuart Russell, Peter Norvig 3rd edition.
+To install Python on your computer, visit https://www.python.org/downloads/ and download Python 3.x.x.
+Python IDE: To download PyCharm IDE, visit https://www.jetbrains.com/pycharm/
+Get familiar with http://www.pythontutor.com/. We will be using this tool often to visualize our codes
+ 
+
+Use of electronics
+Computers, laptops, and other similar computing devices may be used during the class period provided the student is working related to CMPSC-441 coursework. Please put your Laptop, cell phones, pagers and other devices in silent mode before class starts.
+
+Course Evaluation
+Homework will be assigned on almost every meeting day. The handwritten parts, if any, of homework are due at the beginning of class. The electronic submission part is also due by the beginning of class or as specified in the canvas assignment.  You will receive full credit on homework if the homework is complete and on time, even if there are a few acceptable mistakes.
+
+ 
+
+GRADING EVALUATION
+
+Assignments, Case Studies & Participation
+
+20%
+
+Quizzes
+
+15%
+
+Midterm Exam
+
+15%
+
+Individual Project
+
+10%
+
+Final Group Project
+
+15%
+
+Final Exam
+
+25%
+
+ 
+
+Grade
+
+Percentage
+
+A
+
+93-100
+
+A-
+
+90-92
+
+B+
+
+87-89
+
+B
+
+84-86
+
+B-
+
+80-83
+
+C+
+
+77-79
+
+C
+
+70-76
+
+D
+
+60-69
+
+F
+
+Below 60
+
+ 
+
+Assignments: The due date for the assignments will be announced by the instructor.
+
+Projects:
+
+Each project requires a report submission. The instructor would define the format of the report.
+For the final project, students may choose their own project title/domain after a discussion with the instructor. The instructor would define the project scope.
+Students need to perform a formal presentation for the final project.
+ 
+
+Total Projects: 2 (1 individual project and 1 group project).
+
+ 
+
+Final Project Deliverables due dates:  will be announced by the instructor.
+
+ 
+
+Course Policies
+
+We will meet for 2 hours and 30 minutes a week. Lectures will be in-person.
+Course materials, including assignments & projects, will be posted in Canvas. Check frequently.
+Assignments have to be submitted on time. 5% of points would be detected per day if submitted past the deadline. Late assignments are accepted without penalty in a case of a verifiable medical or other emergency. Don’t modify your assignment after class unless you are ok with the late penalty.
+The individual/team projects will generally be available 2 weeks in advance of the due date. During team projects, you will pair with another student/s (varies for each project) to complete the project. Project pairings may be revised or discontinued at the discretion of the instructor. Each partner will earn grades based on their individual contributions to their project/assignment.
+Programming projects/assignments require a minimum set of source code comments as part of the grading rubric for the assignment.
+You should be reading the textbook/web sources prior to attending the class, prepare to review the materials you have read and ask insightful questions about the material and contribute to the discussion of the design and implementation of the concepts we cover.
+Appointments for office hours must be prearranged in advance via email.
+I expect each one of the students to have a one-to-one in-person/zoom meeting at least twice a semester to discuss their performance.
+Students have one week following the return of graded work to dispute grades. After the one-week time frame, re-grading or adjusting grades will not be performed. The
+one-week window starts from the time the material is returned to you (or made available to you), regardless if you attend the class in which it is returned or not.
+I do not scale grades. There are opportunities for assignments resubmission and some extra credit from time to time. Take advantage of the extra credit opportunities as they arise.
+Extra credits that are awarded to only you are discrimination. Don't ask for it; you won't get it. "Doing extra work" to bring up a poor overall grade is not offered. There is a large amount of work in this class to sufficiently determine your aptitude for this material.
+ 
+
+Usage of AI tools:
+
+The instructor will provide guidance on the use and permission of AI tools for each assignment and project. AI tools may be employed to enhance learning and support your academic work, provided their use is transparent and ethical. Students must disclose any AI tools used in their assignments and projects, ensuring that all AI-generated content is appropriately cited and integrated into their original work. It is essential that AI aids, rather than replaces, your own intellectual effort and creativity. Plagiarism, unauthorized assistance, and misrepresentation of AI contributions are prohibited and will result in disciplinary action. For any questions or clarifications on this policy, students should consult the instructor.
+
+ 
+
+Course Schedule
+Date
+
+ 
+
+Topics
+
+Quizzes
+
+08/25/26
+
+T
+
+Syllabus, Introduction to Books and Online Tools
+
+Introduction to artificial intelligence
+
+ 
+
+08/27/26
+
+Th
+
+Agents and Environments
+
+ 
+
+09/01/26
+
+T
+
+Uninformed Search - I
+
+ 
+
+09/03/26
+
+Th
+
+Uninformed Search- II
+
+ 
+
+09/08/26
+
+T
+
+Informed Search - I
+
+ 
+
+09/10/26
+
+Th
+
+Informed Search - II - Heuristic Functions
+
+Quiz-1
+
+09/15/26
+
+T
+
+Search Optimization - Genetic Algorithms
+
+ 
+
+09/17/26
+
+Th
+
+Individual Project Presentation
+
+ 
+
+09/22/26
+
+T
+
+Individual Project Presentation
+
+ 
+
+09/24/26
+
+Th
+
+Constraint Satisfaction Problems
+
+ 
+
+09/29/26
+
+T
+
+Game Playing and Adversarial Search
+
+Quiz-2
+
+10/01/26
+
+Th
+
+Probability; Bayes Rule
+
+ 
+
+10/06/26
+
+T
+
+In-Class Assignment 
+
+Quiz-3
+
+10/08/26
+
+Th
+
+Probabilistic Reasoning: Bayes Networks	
+ 
+
+10/13/26
+
+T
+
+Exam-1
+
+ 
+
+10/15/26
+
+Th
+
+Final Project Proposal
+
+ 
+
+10/20/26
+
+T
+
+Probabilistic Reasoning over time: Markov Models
+
+ 
+
+10/22/26
+
+Th
+
+Probabilistic Reasoning over time: Hidden Markov Models  
+
+ 
+
+10/27/26
+
+T
+
+Probabilistic Reasoning over time: In-Class Assignment
+
+ 
+
+10/29/26
+
+Th
+
+Markov Decision Processes
+
+Quiz-4
+
+11/03/26
+
+T
+
+Reinforcement Learning - I
+
+ 
+
+11/05/26
+
+Th
+
+Reinforcement Learning – II
+
+ 
+
+11/10/26
+
+T
+
+Reinforcement Learning and LLMs  
+
+ 
+
+11/12/26
+
+Th
+
+Knowledge, Reasoning and Planning (Propositional Logic)  
+
+Quiz-5
+
+11/17/26
+
+T
+
+Knowledge, Reasoning and Planning (FOL Logic and inference)  
+
+ 
+
+11/19/26
+
+Th
+
+Peer Review of Final Project
+
+Quiz-6
+
+11/24/26
+
+T
+
+Thanksgiving Holiday (No classes)
+
+ 
+
+11/26/26
+
+Th
+
+Thanksgiving Holiday (No classes)
+
+ 
+
+12/01/26
+
+T
+
+LISP
+
+ 
+
+12/03/26
+
+Th
+
+Machine Learning Algorithms – Introduction, Dataset
+
+ 
+
+12/08/26
+
+T
+
+Final Project Presentations
+
+ 
+
+12/10/26
+
+Th
+
+Final Project Presentations
+
+ 
+
+To be Decided
+
+ 
+
+Final Exam
+
+ 
+
+ 
+
+Weather Cancellations
+
+In the event that a class is cancelled due to inclement weather, please log in to our Canvas site prior to class time to see if an alternate online assignment has been posted.
+
+ 
+
+Attendance Policy:
+
+Attendance is mandatory.  Student attendance history will be recorded and can be viewed using Canvas. If you are unable to attend class due to illness or circumstance beyond your control, you must notify the instructor by e-mail or phone before class. If you have less than 70% attendance, you will be directly awarded ‘F’ grade.
+
+ 
+
+Examination and Assignment Policy:
+
+Missed quizzes without prior instructor notification will result in a zero-grade value. The student has 3 days to make arrangements with the instructor to schedule a make-up quiz.  Missed final exam without prior instructor notification and approval will result in a zero-grade value.
+
+ 
+
+Other Policies and Statements:
+
+ 
+
+Academic Integrity:
+
+Academic integrity is the pursuit of scholarly activity in an open, honest, and responsible manner. Academic integrity is a basic guiding principle for all academic activity at the Pennsylvania State University, and all members of the University community are expected to act in accordance with this principle. Consistent with this expectation, the University Code of Conduct states that all students should act with personal integrity, respect other students’ dignity, rights, and property, and help create and maintain an environment in which all can succeed through the fruits of their efforts. Academic integrity includes a commitment not to engage in or tolerate acts of falsification, misrepresentation, or deception. Such acts of dishonesty violate the fundamental ethical principles of the University community and compromise the worth of work completed by others. The following practices constitute, for the purpose of this policy, violations of academic integrity: Cheating, submitting previous work, copying on a test, tampering with work, plagiarism, ghosting, acts of aiding and abetting, altering exams, unauthorized possession, computer program theft. 
+
+A student caught committing any of these violations will be subject to a sanction ranging from a document official warning to failure of the course. In extreme cases, failure due to violations of academic integrity will be noted on the student’s official transcript as an XF and become part of his or her permanent record. A student has the right to contest an instructor’s accusation and/or sanction and may seek a hearing before the College Academic Integrity Committee. 
+
+ 
+
+For additional details, go to the following websites:
+
+https://www.abington.psu.edu/academic-integrity-policy
+
+https://undergrad.psu.edu/aappm/sanctioning-guidelines.html
+
+ 
+
+Disability Access Statement:
+
+It is Penn State's policy not to discriminate against qualified students with documented disabilities in its educational programs. If you have a disability-related circumstance that requires any type of accommodation or have a question about disability services, please contact Eva Klein, Room 119 Sutherland, 215-881-7387.
+
+ 
+
+Learning Center Free peer and professional tutoring and study skill coaching are available at the Learning Center (Room 315 Sutherland, 215-881-7538). To find out how the Learning Center can help you, visit http://abington.psu.edu/learning-center
+
+ 
+
+Students with disabilities participating in internship, practicum, student teaching, or other experiential learning opportunities as part of their degree requirements may also be eligible for reasonable accommodations to ensure equal access and opportunity. These accommodations are determined through an interactive process involving the student, their University supervisor, and the site supervisor. Student Disability Resources can assist students with identifying potential barriers, facilitating accommodation requests, and coordinating with University supervisors to promote inclusive learning experiences.
+
+ 
+
+Nondiscrimination Statement:
+
+The Pennsylvania State University is committed to equal access to programs, facilities, admission, and employment for all persons.  It is the policy of the University to maintain an environment free of harassment and free of discrimination against any person because of age, race, color, ancestry, national origin, religion, creed, service in the uniformed services (as defined in state and federal law), veteran status, sex, sexual orientation, marital or family status, pregnancy, pregnancy-related conditions, physical or mental disability, gender, perceived gender, gender identity, genetic information or political ideas.  Discriminatory conduct and harassment, as well as sexual misconduct and relationship violence, violate the dignity of individuals, impede the realization of the University’s educational mission, and will not be tolerated.
+
+ 
+
+Direct all inquiries regarding the nondiscrimination policy to:
+
+Affirmative Action Office
+
+The Pennsylvania State University
+
+328 Boucke Building
+
+University Park, PA 16802-5901
+
+Email: aao@psu.edu
+
+Tel: (814) 863-0471
+
+ 
+
+Diversity Statement:
+
+I consider this classroom to be a place where you will be treated with respect.  All members of this class are expected to contribute to a respectful, welcoming, and inclusive environment for every other member of the class.  Penn State is “committed to creating an educational environment which is free from intolerance directed toward individuals or groups and strives to create and maintain an environment that fosters respect for others,” as stated in Policy AD29 Statement on Intolerance.
+
+ 
+
+Mandated Reporting Statement:
+
+Penn State’s policies require me, as a faculty member, to share information about incidents of sex-based discrimination and harassment (discrimination, harassment, sexual harassment, sexual misconduct, dating violence, domestic violence, stalking, and retaliation) with Penn State’s Title IX coordinator or deputy coordinators, regardless of whether the incidents are stated to me in person or shared by students as part of their coursework.  For more information regarding the University's policies and procedures for responding to reports of sexual or gender-based harassment or misconduct, please visit http://titleix.psu.edu.
+
+Additionally, I am required to make a report on any reasonable suspicion of child abuse in accordance with the Pennsylvania Child Protective Services Law.
+
+ 
+
+Safe Zone Statement:
+
+I am a member of the Penn State Safe Zone Ally Network, and I am available to listen to and support you in a safe and private manner.  As a Safe Zone Ally, I can help you connect with resources on campus to address problems you may face that interfere with your academic and social success on campus as it relates to issues surrounding sexual orientation and gender identity.  My goal is to help you be successful and to maintain a safe and equitable campus.
+
+For more information, visit studentaffairs.psu.edu/lgbtqa
+
+ 
+
+Penn State Principles
+
+The Pennsylvania State University is a community dedicated to personal and academic excellence. The Penn State Principles were developed to embody the values that we hope our students, faculty, staff, administration, and alumni possess. At the same time, the University is strongly committed to freedom of expression. Consequently, these Principles do not constitute University policy and are not intended to interfere in any way with an individual’s academic or personal freedoms. We hope, however, that individuals will voluntarily endorse these common principles, thereby contributing to the traditions and scholarly heritage left by those who preceded them and will thus leave Penn State a better place for those who follow.
+
+ 
+
+I will respect the dignity of all individuals within the Penn State community.  The University is committed to creating and maintaining an educational environment that respects the right of all individuals to participate fully in the community. Actions motivated by hate, prejudice, or intolerance violate this principle. I will not engage in any behaviors that compromise or demean the dignity of individuals or groups, including intimidation, stalking, harassment, discrimination, taunting, ridiculing, insulting, or acts of violence. I will demonstrate respect for others by striving to learn from differences between people, ideas, and opinions and by avoiding behaviors that inhibit the ability of other community members to feel safe or welcome as they pursue their academic goals.
+
+ 
+
+I will practice academic integrity.  Academic integrity is a basic guiding principle for all academic activity at Penn State University, allowing the pursuit of scholarly activity in an open, honest, and responsible manner. In accordance with the University Code of Conduct, I will practice integrity in regard to all academic assignments. I will not engage in or tolerate acts of falsification, misrepresentation, or deception because such acts of dishonesty violate the fundamental ethical principles of the University community and compromise the worth of work completed by others.
+
+ 
+
+I will demonstrate social and personal responsibility.  The University is a community that promotes learning; any behaviors that are inconsistent with that goal are unacceptable. Irresponsible behaviors, including alcohol or drug abuse and the use of violence against people or property, undermine the educational climate by threatening the physical and mental health of members of the community. I will exercise personal responsibility for my actions, and I will make sure that my actions do not interfere with the academic and social environment of the University. I will maintain a high standard of behavior by adhering to the Code of Conduct and respecting the rights of others.
+
+ 
+
+I will be responsible for my own academic progress and agree to comply with all University policies.  The University allows students to identify and achieve their academic goals by providing the information needed to plan the chosen program of study and the necessary educational opportunities, but students assume final responsibility for course scheduling, program planning, and the successful completion of graduation requirements. I will be responsible for seeking the academic and career information needed to meet my educational goals by becoming knowledgeable about the relevant policies, procedures, and rules of the University and academic program, by consulting and meeting with my adviser, and by successfully completing all of the requirements for graduation.
+
+ 
+
+Penn State Values
+
+Integrity: We act with integrity and honesty in accordance with the highest academic, professional, and ethical standards.
+
+Respect: We respect and honor the dignity of each person, embrace civil discourse, and foster a diverse and inclusive community.
+
+Responsibility: We act responsibly, and we are accountable for our decisions, actions, and consequences.
+
+Discovery: We seek and create new knowledge and understanding, and foster creativity and innovation for the benefit of our communities, society, and the environment.
+
+Excellence: We strive for excellence in all our endeavors as individuals, an institution, and a leader in higher education.
+
+Community: We work together for the betterment of our University, the communities we serve, and the world.

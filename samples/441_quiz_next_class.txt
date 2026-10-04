@@ -1,0 +1,15 @@
+Iqra Ameer
+AUTHORTEACHER
+Posted Sep 24 3:39pm
+
+
+Quiz in next class (sep 29, 2026)
+Hi all, 
+
+We will have a quiz in the next class. Lectures included in the quiz:
+
+Informed Search - II - Heuristic Functions
+
+Search Optimization - Genetic Algorithms
+
+Constraint Satisfaction Problems

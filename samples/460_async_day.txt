@@ -1,0 +1,68 @@
+Gina Mejía-Madrid
+* AUTHORTEACHER
+Posted Sep 21 2:11pm
+| Last edited Sep 21 2:13pm
+
+
+Tomorrow, Tuesday, September 22th, will be our asynchronous class day.
+CMPSC 460 | PROGRAMMING LANGUAGES
+Asynchronous Class Day
+Tuesday, September 22, 2026
+Dear Students,
+I hope you had a wonderful weekend and that you are enjoying the course and everything we have been learning so far!
+As indicated in both the course syllabus and LionPATH, our course follows the instructional format described below:
+Course Instructional Format
+76% In Person | 24% Remote
+Tomorrow, Tuesday, September 22, will be our asynchronous class day.
+What Does This Mean?
+You do NOT need to come to Lab 210 tomorrow.
+Instead, please use our asynchronous class time to work independently on your semester project, prepare your presentation, and review your DrRacket programming exercises.
+
+1. Semester Project: Complete Steps 2–5
+Please continue developing your semester project and complete Steps 2 through 5.
+Prepare a PowerPoint presentation summarizing your project progress from Step 1 through Step 5.
+Your presentation must include at least ONE slide for EACH step.
+Required PowerPoint Presentation Structure
+Slide	Project Step	Required Content
+1	Step 1: Research (SLR)	Summarize your Systematic Literature Review (SLR). Include your main research findings, the relevance of your research to your project, and links to your research articles and sources.
+2	Step 2	Summarize the work completed for Step 2. Include your main findings, decisions, and relevant project deliverables.
+3	Step 3	Summarize the work completed for Step 3. Include relevant diagrams, screenshots, or other supporting evidence of your progress.
+4	Step 4	Summarize the work completed for Step 4. Explain your progress and include the corresponding project deliverables.
+5	Step 5	Summarize the work completed for Step 5. Include your results, supporting evidence, and current project progress.
+Important: Your presentation must contain a minimum of five content slides, one for each project step. You may include additional slides if necessary.
+On Thursday, September 24, some students will be invited to present their project progress in class. Please come prepared to explain your work and answer questions.
+
+2. Begin Step 6: AI Agent Development
+Please begin working on Step 6 of your semester project.
+Start creating your AI agents using either Microsoft Copilot or Google AI Studio.
+Your goal is to begin developing your AI agents and incorporate them into your company's functional organizational structure.
+Initial Requirements for Step 6
+1. Identify which AI agents your software development company needs.
+2. Begin creating your AI agents using Microsoft Copilot or Google AI Studio.
+3. Define the name, role, and main responsibilities of each agent.
+4. Explain how each agent will support your software development company and semester project.
+5. Incorporate your AI agents into your company's functional organizational structure, showing how they interact with the different roles or departments.
+Remember: You do not need to finish Step 6 tomorrow. However, you should begin creating your AI agents and defining their roles within your organization.
+
+3. Prepare for Thursday's DrRacket Assessment
+On Thursday, September 24, we will have a short assessment covering the first 35 DrRacket programming exercises.
+Please review Exercises 1–35 and make sure you understand how to:
+* Write and execute Racket programs.
+* Apply the programming concepts practiced in the exercises.
+* Explain how your code works.
+* Identify and correct programming errors.
+Please use tomorrow's asynchronous class time to review your previous work, practice independently, and prepare for the assessment.
+
+4. We Meet Again Thursday, September 24
+Date: Thursday, September 24, 2026
+Instructional Format: In Person
+Location: Lab 210
+Please come prepared for:
+* Your semester project presentation covering Steps 1–5.
+* A discussion of your progress on Step 6 and the development of your AI agents.
+* A short DrRacket assessment covering Exercises 1–35.
+Final Reminder
+Please take advantage of tomorrow's asynchronous class time. This is an important opportunity to complete your SLR, advance your semester project, practice your programming exercises, and prepare for Thursday's class.
+I am looking forward to seeing your progress and learning more about your projects!
+Have a wonderful evening, enjoy your asynchronous learning day tomorrow, and I will see you on Thursday, September 24, in Lab 210.
+Best regards, Dr. Gina Mejía-Madrid

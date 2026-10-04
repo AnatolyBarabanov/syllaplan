@@ -1,0 +1,247 @@
+{
+  "note": "Real announcements, expected answers labeled by hand. 'split' says how honest each score is: 'dev' = used while building the reader; 'held-out' = first run before any fix (record that result).",
+  "tests": [
+    {
+      "id": "463-quiz3",
+      "file": "samples/463_quiz3.txt",
+      "course": "CMPSC 463",
+      "source": "Canvas announcement",
+      "expected": [
+        {
+          "kind": "assessment",
+          "course": "CMPSC463",
+          "event_type": "quiz",
+          "date": "2026-09-30",
+          "time": null,
+          "topics": [
+            "Lecture notes 4–5"
+          ],
+          "matched_event": "CMPSC463-est-quiz-3"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "463-midterm",
+      "file": "samples/463_midterm.txt",
+      "course": "CMPSC 463",
+      "source": "Canvas announcement",
+      "expected": [
+        {
+          "kind": "assessment",
+          "course": "CMPSC463",
+          "event_type": "exam",
+          "date": "2026-10-07",
+          "time": "11:15",
+          "topics": [
+            "Lecture notes 1–6"
+          ],
+          "matched_event": "CMPSC463-midterm"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "460-async-day",
+      "file": "samples/460_async_day.txt",
+      "course": "CMPSC 460",
+      "source": "Canvas announcement",
+      "expected": [
+        {
+          "kind": "class_change",
+          "course": "CMPSC460",
+          "date": "2026-09-22"
+        },
+        {
+          "kind": "assessment",
+          "course": "CMPSC460",
+          "event_type": "presentation",
+          "date": "2026-09-24",
+          "time": null,
+          "topics": [
+            "Project steps 1–5"
+          ],
+          "matched_event": null
+        },
+        {
+          "kind": "assessment",
+          "course": "CMPSC460",
+          "event_type": "quiz",
+          "date": "2026-09-24",
+          "time": null,
+          "topics": [
+            "Exercises 1–35",
+            "DrRacket"
+          ],
+          "matched_event": "CMPSC460-quiz-week-5"
+        }
+      ],
+      "split": "dev"
+    },
+    {
+      "id": "441-quiz-next-class",
+      "file": "samples/441_quiz_next_class.txt",
+      "course": "CMPSC 441",
+      "source": "Canvas announcement",
+      "split": "dev",
+      "held_out_first_run": "course OK; date MISSED (date was in the title, 'next class' not understood); topics MISSED (lecture titles on separate lines)",
+      "expected": [
+        {
+          "kind": "assessment",
+          "course": "CMPSC441",
+          "event_type": "quiz",
+          "date": "2026-09-29",
+          "time": null,
+          "topics": [
+            "Informed Search - II - Heuristic Functions",
+            "Search Optimization - Genetic Algorithms",
+            "Constraint Satisfaction Problems"
+          ],
+          "matched_event": "CMPSC441-quiz-2"
+        }
+      ]
+    },
+    {
+      "id": "spoken-1",
+      "text": "Quiz next class on genetic algorithms and CSPs",
+      "today": "2026-09-24",
+      "source": "typed after class",
+      "split": "dev",
+      "expected": [
+        {
+          "kind": "assessment",
+          "course": "CMPSC441",
+          "event_type": "quiz",
+          "date": "2026-09-29",
+          "time": null,
+          "topics": [
+            "Search Optimization - Genetic Algorithms",
+            "Constraint Satisfaction Problems"
+          ],
+          "matched_event": "CMPSC441-quiz-2"
+        }
+      ]
+    },
+    {
+      "id": "spoken-2",
+      "text": "441 quiz in the next class",
+      "today": "2026-09-24",
+      "source": "typed after class",
+      "split": "dev",
+      "expected": [
+        {
+          "kind": "assessment",
+          "course": "CMPSC441",
+          "event_type": "quiz",
+          "date": "2026-09-29",
+          "time": null,
+          "topics": [],
+          "matched_event": "CMPSC441-quiz-2"
+        }
+      ]
+    },
+    {
+      "id": "spoken-3",
+      "text": "Quiz in the next lecture for compilers on lexical analyzers",
+      "today": "2026-09-24",
+      "source": "typed after class",
+      "split": "dev",
+      "expected": [
+        {
+          "kind": "assessment",
+          "course": "CMPSC470",
+          "event_type": "quiz",
+          "date": "2026-09-25",
+          "time": null,
+          "topics": [
+            "Lexical Analyzers"
+          ],
+          "matched_event": null
+        }
+      ]
+    },
+    {
+      "id": "spoken-4",
+      "text": "463 quiz next Wednesday on lecture notes 4 and 5",
+      "today": "2026-09-24",
+      "source": "typed after class",
+      "split": "dev",
+      "expected": [
+        {
+          "kind": "assessment",
+          "course": "CMPSC463",
+          "event_type": "quiz",
+          "date": "2026-09-30",
+          "time": null,
+          "topics": [
+            "Lecture notes 4–5"
+          ],
+          "matched_event": "CMPSC463-est-quiz-3"
+        }
+      ]
+    },
+    {
+      "id": "spoken-5",
+      "text": "Racket quiz this Thursday",
+      "today": "2026-09-21",
+      "source": "typed after class",
+      "split": "dev",
+      "expected": [
+        {
+          "kind": "assessment",
+          "course": "CMPSC460",
+          "event_type": "quiz",
+          "date": "2026-09-24",
+          "time": null,
+          "topics": [],
+          "matched_event": "CMPSC460-quiz-week-5"
+        }
+      ]
+    }
+  ],
+  "coverage_checks": [
+    {
+      "id": "441-quiz2",
+      "course": "CMPSC441",
+      "date": "2026-09-29",
+      "type": "quiz",
+      "as_of": "2026-09-24",
+      "expected": [
+        "Informed Search - II - Heuristic Functions",
+        "Search Optimization - Genetic Algorithms",
+        "Constraint Satisfaction Problems"
+      ],
+      "evidence": "Dr. Ameer's post lists exactly these lectures"
+    },
+    {
+      "id": "463-quiz3",
+      "course": "CMPSC463",
+      "date": "2026-09-30",
+      "type": "quiz",
+      "as_of": "2026-09-24",
+      "expected": [
+        "The Master Method",
+        "QuickSort: pivots, Randomized QuickSort"
+      ],
+      "evidence": "Post says Lecture notes 4 and 5",
+      "assumption": "lecture note N = week N of the syllabus schedule (confirm with the course)"
+    },
+    {
+      "id": "463-midterm",
+      "course": "CMPSC463",
+      "date": "2026-10-07",
+      "type": "exam",
+      "as_of": "2026-09-24",
+      "expected": [
+        "Getting Started: Algorithm, Karatsuba Multiplication, MergeSort",
+        "Asymptotic Notation: Big-O, Big-Omega, Big-Theta",
+        "Divide-and-Conquer: Counting Inversions, Strassen's Matrix Multiplication",
+        "The Master Method",
+        "QuickSort: pivots, Randomized QuickSort",
+        "Linear-Time Selection: RSelect, DSelect"
+      ],
+      "evidence": "Post says Lecture notes 1-6",
+      "assumption": "lecture note N = week N of the syllabus schedule (confirm with the course)"
+    }
+  ]
+}

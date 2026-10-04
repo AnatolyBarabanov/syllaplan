@@ -1,0 +1,13 @@
+# Personal app state (each person's own changes, saved by the app)
+state.json
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+# Streamlit secrets
+.streamlit/secrets.toml
+# OS / editors
+.DS_Store
+.vscode/
+.idea/

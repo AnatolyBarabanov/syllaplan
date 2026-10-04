@@ -1,0 +1,485 @@
+{
+  "note": "Extra answer-key courses for testing the syllabus extractor. Same format as syllaplan_fall2026.json courses. Drafted with AI assistance from the syllabus text: verify by hand.",
+  "flags": [
+    "CMPSC 446: Thanksgiving rows disagree with the university calendar (11/19 and 11/24 marked as holiday; Peer Review on 11/26, which is Thanksgiving Day).",
+    "CMPSC 446: the 12/10/26 row has no weekday letter.",
+    "CMPSC 446: same template as CMPSC 441 (same instructor) - a good check that rules built on 441 generalize."
+  ],
+  "courses": [
+    {
+      "id": "CMPSC446",
+      "code": "CMPSC 446",
+      "section": null,
+      "title": "Data Mining",
+      "instructor": "Iqra Ameer",
+      "owner": "Alex (teammate) - not part of Anatoly's schedule",
+      "meetings": [
+        {
+          "days": [
+            "TU",
+            "TH"
+          ],
+          "start": "10:35",
+          "end": "11:50",
+          "location": "Woodland Building 345",
+          "modality": "in_person"
+        }
+      ],
+      "grading": [
+        {
+          "component": "assignments_participation",
+          "label": "Assignments, Case Studies & Participation",
+          "weight": 0.2
+        },
+        {
+          "component": "quizzes",
+          "label": "Quizzes",
+          "weight": 0.15,
+          "count": 6
+        },
+        {
+          "component": "midterm_exam",
+          "label": "Midterm Exam",
+          "weight": 0.15
+        },
+        {
+          "component": "individual_project",
+          "label": "Individual Project",
+          "weight": 0.1
+        },
+        {
+          "component": "final_group_project",
+          "label": "Final Group Project",
+          "weight": 0.15
+        },
+        {
+          "component": "final_exam",
+          "label": "Final Exam",
+          "weight": 0.25
+        }
+      ],
+      "recurring": [
+        {
+          "type": "assignment",
+          "grading_component": "assignments_participation",
+          "rule": "Homework assigned almost every meeting day; due at the beginning of class unless Canvas says otherwise.",
+          "dates": null
+        }
+      ],
+      "schedule": [
+        {
+          "date": "2026-08-25",
+          "week": null,
+          "topic": "Introduction to the Course, Introduction to Data Mining, DM/KDD Process"
+        },
+        {
+          "date": "2026-08-27",
+          "week": null,
+          "topic": "Intro to Data Mining, Data Types"
+        },
+        {
+          "date": "2026-09-01",
+          "week": null,
+          "topic": "Data Understanding, Basic stats, and Visualizations"
+        },
+        {
+          "date": "2026-09-03",
+          "week": null,
+          "topic": "Data preprocessing, Data cleaning, Data integration"
+        },
+        {
+          "date": "2026-09-08",
+          "week": null,
+          "topic": "Data Integration, Dimensionality Reduction"
+        },
+        {
+          "date": "2026-09-10",
+          "week": null,
+          "topic": "Data Reduction, Normalization, Discretization"
+        },
+        {
+          "date": "2026-09-15",
+          "week": null,
+          "topic": "Frequent Itemset Mining, Apriori Algorithm"
+        },
+        {
+          "date": "2026-09-17",
+          "week": null,
+          "topic": "Individual Project Presentation"
+        },
+        {
+          "date": "2026-09-22",
+          "week": null,
+          "topic": "Individual Project Presentation"
+        },
+        {
+          "date": "2026-09-24",
+          "week": null,
+          "topic": "Frequent Pattern Growth Algorithm"
+        },
+        {
+          "date": "2026-09-29",
+          "week": null,
+          "topic": "Interestingness Measures"
+        },
+        {
+          "date": "2026-10-01",
+          "week": null,
+          "topic": "Constraint-Based Pattern Mining"
+        },
+        {
+          "date": "2026-10-06",
+          "week": null,
+          "topic": "Sequential Pattern Mining, Generalized Sequential Pattern"
+        },
+        {
+          "date": "2026-10-08",
+          "week": null,
+          "topic": "Introduction to Clustering, Similarity Measures"
+        },
+        {
+          "date": "2026-10-13",
+          "week": null,
+          "topic": "Exam-1"
+        },
+        {
+          "date": "2026-10-15",
+          "week": null,
+          "topic": "Final Project Proposal and Presentation"
+        },
+        {
+          "date": "2026-10-20",
+          "week": null,
+          "topic": "Final Project Proposal and Presentation"
+        },
+        {
+          "date": "2026-10-22",
+          "week": null,
+          "topic": "Clustering, K-means Clustering"
+        },
+        {
+          "date": "2026-10-27",
+          "week": null,
+          "topic": "K-medoids Algorithm"
+        },
+        {
+          "date": "2026-10-29",
+          "week": null,
+          "topic": "Hierarchical Clustering"
+        },
+        {
+          "date": "2026-11-03",
+          "week": null,
+          "topic": "BIRCH"
+        },
+        {
+          "date": "2026-11-05",
+          "week": null,
+          "topic": "DBSCAN"
+        },
+        {
+          "date": "2026-11-10",
+          "week": null,
+          "topic": "Graph-based Clustering"
+        },
+        {
+          "date": "2026-11-12",
+          "week": null,
+          "topic": "Natural Language Processing/Introduction to Machine Learning"
+        },
+        {
+          "date": "2026-11-17",
+          "week": null,
+          "topic": "Introduction to Classification, Decision Tree Learning"
+        },
+        {
+          "date": "2026-11-19",
+          "week": null,
+          "topic": "Thanksgiving Holiday (No classes)"
+        },
+        {
+          "date": "2026-11-24",
+          "week": null,
+          "topic": "Thanksgiving Holiday (No classes)"
+        },
+        {
+          "date": "2026-11-26",
+          "week": null,
+          "topic": "Peer Review"
+        },
+        {
+          "date": "2026-12-01",
+          "week": null,
+          "topic": "Bayes Classification, Ensemble Methods"
+        },
+        {
+          "date": "2026-12-03",
+          "week": null,
+          "topic": "Revision"
+        },
+        {
+          "date": "2026-12-08",
+          "week": null,
+          "topic": "Final Project Presentations"
+        },
+        {
+          "date": "2026-12-10",
+          "week": null,
+          "topic": "Final Project Presentations"
+        }
+      ],
+      "events": [
+        {
+          "id": "CMPSC446-quiz-1",
+          "course": "CMPSC446",
+          "type": "quiz",
+          "title": "Quiz-1",
+          "date": "2026-09-15",
+          "time": null,
+          "date_precision": "exact",
+          "window": null,
+          "week": null,
+          "grading_component": "quizzes",
+          "weight": 0.025,
+          "weight_derived": true,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 446 syllabus",
+            "text": "09/15/26 ... Quiz-1"
+          },
+          "notes": "Weight assumes the 6 quizzes count equally."
+        },
+        {
+          "id": "CMPSC446-quiz-2",
+          "course": "CMPSC446",
+          "type": "quiz",
+          "title": "Quiz-2",
+          "date": "2026-09-29",
+          "time": null,
+          "date_precision": "exact",
+          "window": null,
+          "week": null,
+          "grading_component": "quizzes",
+          "weight": 0.025,
+          "weight_derived": true,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 446 syllabus",
+            "text": "09/29/26 ... Quiz-2"
+          },
+          "notes": "Weight assumes the 6 quizzes count equally."
+        },
+        {
+          "id": "CMPSC446-quiz-3",
+          "course": "CMPSC446",
+          "type": "quiz",
+          "title": "Quiz-3",
+          "date": "2026-10-08",
+          "time": null,
+          "date_precision": "exact",
+          "window": null,
+          "week": null,
+          "grading_component": "quizzes",
+          "weight": 0.025,
+          "weight_derived": true,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 446 syllabus",
+            "text": "10/08/26 ... Quiz-3"
+          },
+          "notes": "Weight assumes the 6 quizzes count equally."
+        },
+        {
+          "id": "CMPSC446-quiz-4",
+          "course": "CMPSC446",
+          "type": "quiz",
+          "title": "Quiz-4",
+          "date": "2026-11-03",
+          "time": null,
+          "date_precision": "exact",
+          "window": null,
+          "week": null,
+          "grading_component": "quizzes",
+          "weight": 0.025,
+          "weight_derived": true,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 446 syllabus",
+            "text": "11/03/26 ... Quiz-4"
+          },
+          "notes": "Weight assumes the 6 quizzes count equally."
+        },
+        {
+          "id": "CMPSC446-quiz-5",
+          "course": "CMPSC446",
+          "type": "quiz",
+          "title": "Quiz-5",
+          "date": "2026-11-12",
+          "time": null,
+          "date_precision": "exact",
+          "window": null,
+          "week": null,
+          "grading_component": "quizzes",
+          "weight": 0.025,
+          "weight_derived": true,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 446 syllabus",
+            "text": "11/12/26 ... Quiz-5"
+          },
+          "notes": "Weight assumes the 6 quizzes count equally."
+        },
+        {
+          "id": "CMPSC446-quiz-6",
+          "course": "CMPSC446",
+          "type": "quiz",
+          "title": "Quiz-6",
+          "date": "2026-12-03",
+          "time": null,
+          "date_precision": "exact",
+          "window": null,
+          "week": null,
+          "grading_component": "quizzes",
+          "weight": 0.025,
+          "weight_derived": true,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 446 syllabus",
+            "text": "12/03/26 ... Quiz-6"
+          },
+          "notes": "Weight assumes the 6 quizzes count equally."
+        },
+        {
+          "id": "CMPSC446-individual-project-presentation",
+          "course": "CMPSC446",
+          "type": "presentation",
+          "title": "Individual Project Presentation",
+          "date": "2026-09-17",
+          "time": null,
+          "date_precision": "range",
+          "window": {
+            "start": "2026-09-17",
+            "end": "2026-09-22"
+          },
+          "week": null,
+          "grading_component": "individual_project",
+          "weight": 0.1,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 446 syllabus",
+            "text": "09/17/26 Th Individual Project Presentation / 09/22/26 T Individual Project Presentation"
+          }
+        },
+        {
+          "id": "CMPSC446-exam-1",
+          "course": "CMPSC446",
+          "type": "exam",
+          "title": "Exam-1 (Midterm)",
+          "date": "2026-10-13",
+          "time": null,
+          "date_precision": "exact",
+          "window": null,
+          "week": null,
+          "grading_component": "midterm_exam",
+          "weight": 0.15,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 446 syllabus",
+            "text": "10/13/26 T Exam-1"
+          },
+          "notes": "Grading table says 'Midterm Exam'; course activities say 'midterm exams' (plural)."
+        },
+        {
+          "id": "CMPSC446-final-project-proposal",
+          "course": "CMPSC446",
+          "type": "presentation",
+          "title": "Final Project Proposal and Presentation",
+          "date": "2026-10-15",
+          "time": null,
+          "date_precision": "range",
+          "window": {
+            "start": "2026-10-15",
+            "end": "2026-10-20"
+          },
+          "week": null,
+          "grading_component": "final_group_project",
+          "weight": null,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 446 syllabus",
+            "text": "10/15/26 Th / 10/20/26 T Final Project Proposal and Presentation"
+          }
+        },
+        {
+          "id": "CMPSC446-peer-review",
+          "course": "CMPSC446",
+          "type": "project_deliverable",
+          "title": "Peer Review",
+          "date": "2026-11-26",
+          "time": null,
+          "date_precision": "exact",
+          "window": null,
+          "week": null,
+          "grading_component": "final_group_project",
+          "weight": null,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 446 syllabus",
+            "text": "11/26/26 Th Peer Review"
+          },
+          "notes": "CONFLICT: Nov 26, 2026 is Thanksgiving Day (break Nov 22-28). The syllabus also marks 11/19 as a holiday. Likely shifted by a week - confirm with the instructor."
+        },
+        {
+          "id": "CMPSC446-final-project-presentation",
+          "course": "CMPSC446",
+          "type": "presentation",
+          "title": "Final Project Presentations",
+          "date": "2026-12-08",
+          "time": null,
+          "date_precision": "range",
+          "window": {
+            "start": "2026-12-08",
+            "end": "2026-12-10"
+          },
+          "week": null,
+          "grading_component": "final_group_project",
+          "weight": null,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 446 syllabus",
+            "text": "12/08/26 T / 12/10/26 Final Project Presentations"
+          }
+        },
+        {
+          "id": "CMPSC446-final-exam",
+          "course": "CMPSC446",
+          "type": "final_exam",
+          "title": "Final Exam (comprehensive, online via third party)",
+          "date": null,
+          "time": null,
+          "date_precision": "unknown",
+          "window": {
+            "start": "2026-12-14",
+            "end": "2026-12-17"
+          },
+          "week": null,
+          "grading_component": "final_exam",
+          "weight": 0.25,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 446 syllabus",
+            "text": "To be Decided ... Final Exam"
+          },
+          "notes": "Date TBD; conducted online through a third party."
+        }
+      ],
+      "source_file": "syllabi/CMPSC446_DataMining_Alex.txt"
+    }
+  ]
+}

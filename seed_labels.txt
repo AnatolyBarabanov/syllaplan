@@ -1,0 +1,71 @@
+# SyllaPlan - starter labels for the word tagger.
+# Format:  group <TAB> sentence with [words|TAG] marks.  Unmarked words are O.
+# Tags: COURSE TYPE DATE TIME TOPIC.  Lines starting with # are ignored.
+# These were drafted with AI assistance from the team's real announcements:
+# CHECK EVERY LINE before using the data for results.
+#
+# --- CMPSC 463 Canvas post: Quiz-3 ---
+post-463-quiz3	[Quiz-3|TYPE]
+post-463-quiz3	We are going to have a [Quiz|TYPE] on [Sept. 30 (Wednesday)|DATE].
+post-463-quiz3	The coverage for this [Quiz|TYPE] is [Lecture note-4|TOPIC] and [Lecture note-5|TOPIC].
+post-463-quiz3	You are permitted to use any PDF file or your paper notes.
+post-463-quiz3	You are not allowed to use Colab, any website, or application.
+post-463-quiz3	You can take the [quiz|TYPE] only in person at the classroom or at my office.
+post-463-quiz3	There will be 5 Questions for 15 minutes.
+# --- CMPSC 463 Canvas post: Mid-term ---
+post-463-midterm	[Mid-term Exam|TYPE]
+post-463-midterm	Date: [Oct 7, 2026 (Wednesday)|DATE].
+post-463-midterm	Time: [11:15am - 12:05pm|TIME] (50 minutes) (We are going to have [mid-term exam|TYPE] at the class time)
+post-463-midterm	Major coverage: [Lecture notes 1-6|TOPIC] (subject to change based on course progress)
+post-463-midterm	Number of questions: 15
+post-463-midterm	Designated seating will be used for the [midterm exam|TYPE].
+# --- CMPSC 460 Canvas post: asynchronous day ---
+post-460-async	[Tomorrow, Tuesday, September 22th|DATE], will be our asynchronous class day.
+post-460-async	[CMPSC 460|COURSE] | [PROGRAMMING LANGUAGES|COURSE]
+post-460-async	Prepare a PowerPoint [presentation|TYPE] summarizing your project progress from [Step 1 through Step 5|TOPIC].
+post-460-async	On [Thursday, September 24|DATE], some students will be invited to present their project progress in class.
+post-460-async	Start creating your AI agents using either Microsoft Copilot or Google AI Studio.
+post-460-async	On [Thursday, September 24|DATE], we will have a short [assessment|TYPE] covering the [first 35 DrRacket programming exercises|TOPIC].
+post-460-async	Please review [Exercises 1–35|TOPIC] and make sure you understand how to:
+post-460-async	A short [DrRacket|TOPIC] [assessment|TYPE] covering [Exercises 1–35|TOPIC].
+post-460-async	Your semester project [presentation|TYPE] covering [Steps 1–5|TOPIC].
+post-460-async	Date: [Thursday, September 24, 2026|DATE]
+post-460-async	Have a wonderful evening, enjoy your asynchronous learning day [tomorrow|DATE], and I will see you on [Thursday, September 24|DATE], in Lab 210.
+# --- CMPSC 441 Canvas post: quiz in next class ---
+post-441-quiz	[Quiz|TYPE] in [next class (sep 29, 2026)|DATE]
+post-441-quiz	We will have a [quiz|TYPE] in the [next class|DATE].
+post-441-quiz	Lectures included in the [quiz|TYPE]:
+post-441-quiz	[Informed Search - II - Heuristic Functions|TOPIC]
+post-441-quiz	[Search Optimization - Genetic Algorithms|TOPIC]
+post-441-quiz	[Constraint Satisfaction Problems|TOPIC]
+# --- Typed after class ---
+typed-1	[Quiz|TYPE] [next class|DATE] on [genetic algorithms|TOPIC] and [CSPs|TOPIC]
+typed-2	[441|COURSE] [quiz|TYPE] in the [next class|DATE]
+typed-3	[Quiz|TYPE] in the [next lecture|DATE] for [compilers|COURSE] on [lexical analyzers|TOPIC]
+typed-4	[463|COURSE] [quiz|TYPE] [next Wednesday|DATE] on [lecture notes 4 and 5|TOPIC]
+typed-5	[Racket|COURSE] [quiz|TYPE] [this Thursday|DATE]
+typed-6	She said [quiz|TYPE] on [HMMs|TOPIC] [next class|DATE]
+# --- Short messages from the first parser tests ---
+short-1	[Quiz|TYPE] [next Wednesday|DATE] on [lectures 1 and 2|TOPIC]
+short-2	[441|COURSE] [quiz|TYPE] moved from [Tuesday|DATE] to [next Thursday|DATE], covers [HMMs|TOPIC]
+short-3	[CMPSC 463|COURSE] [midterm|TYPE] is on [October 7|DATE]
+short-4	No [quiz|TYPE] in [460|COURSE] [this Thursday|DATE]
+short-5	[Compilers|COURSE] [exam|TYPE] on [Oct 21|DATE] covering [lexical analysis|TOPIC] and [parsing|TOPIC]
+short-6	[Homework 4|TYPE] for [algorithms|COURSE] due [Friday|DATE] at [11:59 pm|TIME]
+short-7	[463|COURSE] [quiz|TYPE] [in two weeks on Wednesday|DATE]
+short-8	The [441|COURSE] [final exam|TYPE] will be [December 15|DATE]
+short-9	[Programming languages|COURSE] [quiz|TYPE] [tomorrow|DATE]
+short-10	[441|COURSE] [quiz|TYPE] on [lectures 3-5|TOPIC] [next week Tuesday|DATE]
+short-11	[Midterm 2|TYPE] for [463|COURSE] postponed to [Nov 4|DATE]
+short-12	[Capstone|COURSE] [presentation|TYPE] [Dec 10|DATE]
+short-13	[AI|COURSE] [quiz|TYPE] pushed [back a week|DATE]
+short-14	[Exam-1|TYPE] for [AI|COURSE] moved to [10/15|DATE]
+short-15	[Quiz 4|TYPE] in [441|COURSE] is cancelled
+# --- Messages the first parser had never seen (it got 3 of 7 wrong) ---
+unseen-1	[Quiz|TYPE] on [Monday|DATE] for [compilers|COURSE]
+unseen-2	The [algorithms|COURSE] [quiz|TYPE] is [next Wed|DATE], [chapters 4-6|TOPIC]
+unseen-3	Reminder: [AI|COURSE] [midterm|TYPE] [next Tuesday|DATE]!
+unseen-4	[Dr. Mejia|COURSE] said the [quiz|TYPE] [this week|DATE] will be on [Thursday|DATE]
+unseen-5	[Monday's|DATE] [463|COURSE] [quiz|TYPE] moved to [Friday|DATE]
+unseen-6	[463|COURSE] [test|TYPE] [after Thanksgiving|DATE]
+unseen-7	[Exam 1|TYPE] in [CMPSC441|COURSE] rescheduled to [10/20|DATE]

@@ -1,0 +1,1713 @@
+{
+  "schema_version": "1.0",
+  "generated": "2026-10-01",
+  "provenance": "Drafted with AI assistance from the original syllabi; must be manually verified before use as ground truth.",
+  "semester": {
+    "term": "Fall 2026",
+    "start": "2026-08-24",
+    "end": "2026-12-11",
+    "finals": {
+      "start": "2026-12-14",
+      "end": "2026-12-17"
+    },
+    "breaks": [
+      {
+        "name": "Labor Day (no classes)",
+        "start": "2026-09-07",
+        "end": "2026-09-07"
+      },
+      {
+        "name": "Thanksgiving (no classes)",
+        "start": "2026-11-22",
+        "end": "2026-11-28"
+      }
+    ],
+    "week_numbering": "Week 1 = Aug 24. Thanksgiving week is not counted. Week 15 = Dec 7-11, week 16 = finals week.",
+    "weeks": {
+      "1": {
+        "start": "2026-08-24",
+        "end": "2026-08-28"
+      },
+      "2": {
+        "start": "2026-08-31",
+        "end": "2026-09-04"
+      },
+      "3": {
+        "start": "2026-09-07",
+        "end": "2026-09-11"
+      },
+      "4": {
+        "start": "2026-09-14",
+        "end": "2026-09-18"
+      },
+      "5": {
+        "start": "2026-09-21",
+        "end": "2026-09-25"
+      },
+      "6": {
+        "start": "2026-09-28",
+        "end": "2026-10-02"
+      },
+      "7": {
+        "start": "2026-10-05",
+        "end": "2026-10-09"
+      },
+      "8": {
+        "start": "2026-10-12",
+        "end": "2026-10-16"
+      },
+      "9": {
+        "start": "2026-10-19",
+        "end": "2026-10-23"
+      },
+      "10": {
+        "start": "2026-10-26",
+        "end": "2026-10-30"
+      },
+      "11": {
+        "start": "2026-11-02",
+        "end": "2026-11-06"
+      },
+      "12": {
+        "start": "2026-11-09",
+        "end": "2026-11-13"
+      },
+      "13": {
+        "start": "2026-11-16",
+        "end": "2026-11-20"
+      },
+      "14": {
+        "start": "2026-11-30",
+        "end": "2026-12-04"
+      },
+      "15": {
+        "start": "2026-12-07",
+        "end": "2026-12-11"
+      },
+      "16": {
+        "start": "2026-12-14",
+        "end": "2026-12-18"
+      }
+    }
+  },
+  "courses": [
+    {
+      "id": "CMPSC441",
+      "code": "CMPSC 441",
+      "section": "001",
+      "title": "Artificial Intelligence",
+      "instructor": "Iqra Ameer",
+      "meetings": [
+        {
+          "days": [
+            "TU",
+            "TH"
+          ],
+          "start": "12:05",
+          "end": "13:20",
+          "location": "Woodland Building 345",
+          "modality": "in_person"
+        }
+      ],
+      "grading": [
+        {
+          "component": "assignments_participation",
+          "label": "Assignments, Case Studies & Participation",
+          "weight": 0.2
+        },
+        {
+          "component": "quizzes",
+          "label": "Quizzes",
+          "weight": 0.15,
+          "count": 6
+        },
+        {
+          "component": "midterm_exam",
+          "label": "Midterm Exam",
+          "weight": 0.15
+        },
+        {
+          "component": "individual_project",
+          "label": "Individual Project",
+          "weight": 0.1
+        },
+        {
+          "component": "final_group_project",
+          "label": "Final Group Project",
+          "weight": 0.15
+        },
+        {
+          "component": "final_exam",
+          "label": "Final Exam",
+          "weight": 0.25
+        }
+      ],
+      "recurring": [
+        {
+          "type": "assignment",
+          "grading_component": "assignments_participation",
+          "rule": "Homework assigned almost every meeting day; due at the beginning of class unless Canvas says otherwise.",
+          "dates": null
+        }
+      ],
+      "schedule": [
+        {
+          "date": "2026-08-25",
+          "week": null,
+          "topic": "Syllabus; Introduction to artificial intelligence"
+        },
+        {
+          "date": "2026-08-27",
+          "week": null,
+          "topic": "Agents and Environments"
+        },
+        {
+          "date": "2026-09-01",
+          "week": null,
+          "topic": "Uninformed Search - I"
+        },
+        {
+          "date": "2026-09-03",
+          "week": null,
+          "topic": "Uninformed Search - II"
+        },
+        {
+          "date": "2026-09-08",
+          "week": null,
+          "topic": "Informed Search - I"
+        },
+        {
+          "date": "2026-09-10",
+          "week": null,
+          "topic": "Informed Search - II - Heuristic Functions"
+        },
+        {
+          "date": "2026-09-15",
+          "week": null,
+          "topic": "Search Optimization - Genetic Algorithms"
+        },
+        {
+          "date": "2026-09-17",
+          "week": null,
+          "topic": "Individual Project Presentation"
+        },
+        {
+          "date": "2026-09-22",
+          "week": null,
+          "topic": "Individual Project Presentation"
+        },
+        {
+          "date": "2026-09-24",
+          "week": null,
+          "topic": "Constraint Satisfaction Problems"
+        },
+        {
+          "date": "2026-09-29",
+          "week": null,
+          "topic": "Game Playing and Adversarial Search"
+        },
+        {
+          "date": "2026-10-01",
+          "week": null,
+          "topic": "Probability; Bayes Rule"
+        },
+        {
+          "date": "2026-10-06",
+          "week": null,
+          "topic": "In-Class Assignment"
+        },
+        {
+          "date": "2026-10-08",
+          "week": null,
+          "topic": "Probabilistic Reasoning: Bayes Networks"
+        },
+        {
+          "date": "2026-10-13",
+          "week": null,
+          "topic": "Exam-1"
+        },
+        {
+          "date": "2026-10-15",
+          "week": null,
+          "topic": "Final Project Proposal"
+        },
+        {
+          "date": "2026-10-20",
+          "week": null,
+          "topic": "Probabilistic Reasoning over time: Markov Models"
+        },
+        {
+          "date": "2026-10-22",
+          "week": null,
+          "topic": "Probabilistic Reasoning over time: Hidden Markov Models"
+        },
+        {
+          "date": "2026-10-27",
+          "week": null,
+          "topic": "Probabilistic Reasoning over time: In-Class Assignment"
+        },
+        {
+          "date": "2026-10-29",
+          "week": null,
+          "topic": "Markov Decision Processes"
+        },
+        {
+          "date": "2026-11-03",
+          "week": null,
+          "topic": "Reinforcement Learning - I"
+        },
+        {
+          "date": "2026-11-05",
+          "week": null,
+          "topic": "Reinforcement Learning - II"
+        },
+        {
+          "date": "2026-11-10",
+          "week": null,
+          "topic": "Reinforcement Learning and LLMs"
+        },
+        {
+          "date": "2026-11-12",
+          "week": null,
+          "topic": "Knowledge, Reasoning and Planning (Propositional Logic)"
+        },
+        {
+          "date": "2026-11-17",
+          "week": null,
+          "topic": "Knowledge, Reasoning and Planning (FOL Logic and inference)"
+        },
+        {
+          "date": "2026-11-19",
+          "week": null,
+          "topic": "Peer Review of Final Project"
+        },
+        {
+          "date": "2026-12-01",
+          "week": null,
+          "topic": "LISP"
+        },
+        {
+          "date": "2026-12-03",
+          "week": null,
+          "topic": "Machine Learning Algorithms - Introduction, Dataset"
+        },
+        {
+          "date": "2026-12-08",
+          "week": null,
+          "topic": "Final Project Presentations"
+        },
+        {
+          "date": "2026-12-10",
+          "week": null,
+          "topic": "Final Project Presentations"
+        }
+      ],
+      "events": [
+        {
+          "id": "CMPSC441-quiz-1",
+          "course": "CMPSC441",
+          "type": "quiz",
+          "title": "Quiz-1",
+          "date": "2026-09-10",
+          "time": null,
+          "date_precision": "exact",
+          "window": null,
+          "week": null,
+          "grading_component": "quizzes",
+          "weight": 0.025,
+          "weight_derived": true,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 441 syllabus",
+            "text": "09/10/26 ... Quiz-1"
+          },
+          "notes": "Topics not stated in syllabus; weight assumes the 6 quizzes count equally."
+        },
+        {
+          "id": "CMPSC441-quiz-2",
+          "course": "CMPSC441",
+          "type": "quiz",
+          "title": "Quiz-2",
+          "date": "2026-09-29",
+          "time": null,
+          "date_precision": "exact",
+          "window": null,
+          "week": null,
+          "grading_component": "quizzes",
+          "weight": 0.025,
+          "weight_derived": true,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 441 syllabus",
+            "text": "09/29/26 ... Quiz-2"
+          },
+          "notes": "Topics not stated in syllabus; weight assumes the 6 quizzes count equally."
+        },
+        {
+          "id": "CMPSC441-quiz-3",
+          "course": "CMPSC441",
+          "type": "quiz",
+          "title": "Quiz-3",
+          "date": "2026-10-06",
+          "time": null,
+          "date_precision": "exact",
+          "window": null,
+          "week": null,
+          "grading_component": "quizzes",
+          "weight": 0.025,
+          "weight_derived": true,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 441 syllabus",
+            "text": "10/06/26 ... Quiz-3"
+          },
+          "notes": "Topics not stated in syllabus; weight assumes the 6 quizzes count equally."
+        },
+        {
+          "id": "CMPSC441-quiz-4",
+          "course": "CMPSC441",
+          "type": "quiz",
+          "title": "Quiz-4",
+          "date": "2026-10-29",
+          "time": null,
+          "date_precision": "exact",
+          "window": null,
+          "week": null,
+          "grading_component": "quizzes",
+          "weight": 0.025,
+          "weight_derived": true,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 441 syllabus",
+            "text": "10/29/26 ... Quiz-4"
+          },
+          "notes": "Topics not stated in syllabus; weight assumes the 6 quizzes count equally."
+        },
+        {
+          "id": "CMPSC441-quiz-5",
+          "course": "CMPSC441",
+          "type": "quiz",
+          "title": "Quiz-5",
+          "date": "2026-11-12",
+          "time": null,
+          "date_precision": "exact",
+          "window": null,
+          "week": null,
+          "grading_component": "quizzes",
+          "weight": 0.025,
+          "weight_derived": true,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 441 syllabus",
+            "text": "11/12/26 ... Quiz-5"
+          },
+          "notes": "Topics not stated in syllabus; weight assumes the 6 quizzes count equally."
+        },
+        {
+          "id": "CMPSC441-quiz-6",
+          "course": "CMPSC441",
+          "type": "quiz",
+          "title": "Quiz-6",
+          "date": "2026-11-19",
+          "time": null,
+          "date_precision": "exact",
+          "window": null,
+          "week": null,
+          "grading_component": "quizzes",
+          "weight": 0.025,
+          "weight_derived": true,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 441 syllabus",
+            "text": "11/19/26 ... Quiz-6"
+          },
+          "notes": "Topics not stated in syllabus; weight assumes the 6 quizzes count equally."
+        },
+        {
+          "id": "CMPSC441-individual-project-presentation",
+          "course": "CMPSC441",
+          "type": "presentation",
+          "title": "Individual Project Presentation",
+          "date": "2026-09-17",
+          "time": null,
+          "date_precision": "range",
+          "window": {
+            "start": "2026-09-17",
+            "end": "2026-09-22"
+          },
+          "week": null,
+          "grading_component": "individual_project",
+          "weight": 0.1,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 441 syllabus",
+            "text": "09/17/26 Th Individual Project Presentation / 09/22/26 T Individual Project Presentation"
+          },
+          "notes": "Presentations span two class days; the student's own day is not specified."
+        },
+        {
+          "id": "CMPSC441-exam-1",
+          "course": "CMPSC441",
+          "type": "exam",
+          "title": "Exam-1 (Midterm)",
+          "date": "2026-10-13",
+          "time": null,
+          "date_precision": "exact",
+          "window": null,
+          "week": null,
+          "grading_component": "midterm_exam",
+          "weight": 0.15,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 441 syllabus",
+            "text": "10/13/26 T Exam-1"
+          },
+          "notes": "Grading table calls it 'Midterm Exam'; schedule calls it 'Exam-1'."
+        },
+        {
+          "id": "CMPSC441-final-project-proposal",
+          "course": "CMPSC441",
+          "type": "project_deliverable",
+          "title": "Final Group Project Proposal slides (2-3 slides)",
+          "date": "2026-10-14",
+          "time": "23:59",
+          "date_precision": "exact",
+          "window": null,
+          "week": null,
+          "grading_component": "final_group_project",
+          "weight": 0.015,
+          "weight_derived": true,
+          "topics": [],
+          "source": {
+            "file": "Final project assignment",
+            "text": "10/14/2026. @ 11:59 pm. Final Group Project Proposal slide (2-3 slide) (10 points)"
+          },
+          "notes": "Syllabus schedule also lists 'Final Project Proposal' in class on 10/15. Weight = 10/100 points x 15%."
+        },
+        {
+          "id": "CMPSC441-final-project-peer-evaluation",
+          "course": "CMPSC441",
+          "type": "project_deliverable",
+          "title": "Final Group Project - Peer evaluation (50% completion)",
+          "date": "2026-11-20",
+          "time": null,
+          "date_precision": "exact",
+          "window": null,
+          "week": null,
+          "grading_component": "final_group_project",
+          "weight": 0.03,
+          "weight_derived": true,
+          "topics": [],
+          "source": {
+            "file": "Final project assignment",
+            "text": "11/20/2026. Final Group Project – Peer evaluation (20 points) (50 % completion)"
+          },
+          "notes": "Conflicts: syllabus lists 'Peer Review of Final Project' on 11/19; assignment also says report due 10:00 pm on 04/15/2026 (likely a typo). Confirm with instructor."
+        },
+        {
+          "id": "CMPSC441-final-project-submission",
+          "course": "CMPSC441",
+          "type": "project_deliverable",
+          "title": "Final Project - Video, report and code submission (Canvas)",
+          "date": "2026-12-07",
+          "time": null,
+          "date_precision": "exact",
+          "window": null,
+          "week": null,
+          "grading_component": "final_group_project",
+          "weight": 0.03,
+          "weight_derived": true,
+          "topics": [],
+          "source": {
+            "file": "Final project assignment",
+            "text": "12/07/2026 – Video, Final reports and codes submission in CANVAS (20 points)"
+          }
+        },
+        {
+          "id": "CMPSC441-final-project-presentation",
+          "course": "CMPSC441",
+          "type": "presentation",
+          "title": "Final Project Presentation (12 min incl. demo)",
+          "date": "2026-12-08",
+          "time": null,
+          "date_precision": "range",
+          "window": {
+            "start": "2026-12-08",
+            "end": "2026-12-10"
+          },
+          "week": null,
+          "grading_component": "final_group_project",
+          "weight": 0.075,
+          "weight_derived": true,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 441 syllabus",
+            "text": "12/08/26 T Final Project Presentations / 12/10/26 Th Final Project Presentations"
+          },
+          "notes": "Team's presentation day not specified. Weight = 50/100 points x 15%."
+        },
+        {
+          "id": "CMPSC441-final-exam",
+          "course": "CMPSC441",
+          "type": "final_exam",
+          "title": "Final Exam (comprehensive)",
+          "date": null,
+          "time": null,
+          "date_precision": "unknown",
+          "window": {
+            "start": "2026-12-14",
+            "end": "2026-12-17"
+          },
+          "week": null,
+          "grading_component": "final_exam",
+          "weight": 0.25,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 441 syllabus",
+            "text": "To be Decided ... Final Exam"
+          },
+          "notes": "Date TBD; window = university finals week."
+        }
+      ],
+      "source_file": "ae15a9bb-attachment.txt"
+    },
+    {
+      "id": "CMPSC463",
+      "code": "CMPSC 463",
+      "section": null,
+      "title": "Design and Analysis of Algorithms",
+      "instructor": "Janghoon Yang",
+      "meetings": [
+        {
+          "days": [
+            "MO",
+            "WE",
+            "FR"
+          ],
+          "start": "11:15",
+          "end": "12:05",
+          "location": "Woodland Building 342",
+          "modality": "in_person"
+        }
+      ],
+      "grading": [
+        {
+          "component": "assignments",
+          "label": "Assignments",
+          "weight": 0.2
+        },
+        {
+          "component": "quiz_participation",
+          "label": "Quiz & Participation",
+          "weight": 0.2
+        },
+        {
+          "component": "midterm_exam",
+          "label": "Midterm Exam (7th week)",
+          "weight": 0.15
+        },
+        {
+          "component": "project_1",
+          "label": "Project-1 (Individual)",
+          "weight": 0.15
+        },
+        {
+          "component": "project_2",
+          "label": "Project-2 (Group)",
+          "weight": 0.15
+        },
+        {
+          "component": "early_final_exam",
+          "label": "Early Final Exam (13th week)",
+          "weight": 0.15
+        }
+      ],
+      "recurring": [
+        {
+          "type": "quiz",
+          "grading_component": "quiz_participation",
+          "rule": "Quiz every 2 weeks on Wednesday (subject to change)",
+          "dates": null,
+          "notes": "Starting week not stated; add each quiz when announced."
+        },
+        {
+          "type": "assignment",
+          "grading_component": "assignments",
+          "rule": "Due dates announced when assigned.",
+          "dates": null
+        }
+      ],
+      "schedule": [
+        {
+          "date": null,
+          "week": 1,
+          "topic": "Getting Started: Algorithm, Karatsuba Multiplication, MergeSort"
+        },
+        {
+          "date": null,
+          "week": 2,
+          "topic": "Asymptotic Notation: Big-O, Big-Omega, Big-Theta"
+        },
+        {
+          "date": null,
+          "week": 3,
+          "topic": "Divide-and-Conquer: Counting Inversions, Strassen's Matrix Multiplication"
+        },
+        {
+          "date": null,
+          "week": 4,
+          "topic": "The Master Method"
+        },
+        {
+          "date": null,
+          "week": 5,
+          "topic": "QuickSort: pivots, Randomized QuickSort"
+        },
+        {
+          "date": null,
+          "week": 6,
+          "topic": "Linear-Time Selection: RSelect, DSelect"
+        },
+        {
+          "date": null,
+          "week": 7,
+          "topic": "Graph Basics: Generic Graph Search"
+        },
+        {
+          "date": null,
+          "week": 8,
+          "topic": "Graph Search: BFS, DFS, Structure of the Web"
+        },
+        {
+          "date": null,
+          "week": 9,
+          "topic": "Dijkstra's Algorithm and heap implementation"
+        },
+        {
+          "date": null,
+          "week": 10,
+          "topic": "Search Trees and Hash Tables"
+        },
+        {
+          "date": null,
+          "week": 11,
+          "topic": "Greedy Algorithms: A Scheduling Problem"
+        },
+        {
+          "date": null,
+          "week": 12,
+          "topic": "Prim's and Kruskal's MST Algorithms"
+        },
+        {
+          "date": null,
+          "week": 13,
+          "topic": "P, NP, and NP-hard: MST vs TSP, NP-Hardness recipe"
+        },
+        {
+          "date": null,
+          "week": 14,
+          "topic": "Efficient Inexact Algorithms: Maximum coverage, 2-OPT for TSP, Local search"
+        },
+        {
+          "date": null,
+          "week": 15,
+          "topic": "Final Project Presentation"
+        }
+      ],
+      "schedule_note": "Schedule shows the sequence of content, not an absolute schedule.",
+      "events": [
+        {
+          "id": "CMPSC463-midterm",
+          "course": "CMPSC463",
+          "type": "exam",
+          "title": "Midterm Exam",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-10-05",
+            "end": "2026-10-09"
+          },
+          "week": 7,
+          "grading_component": "midterm_exam",
+          "weight": 0.15,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 463 syllabus",
+            "text": "Mid-term will be on the 7th week (Exact date will be announced by the instructor, subject to change)"
+          }
+        },
+        {
+          "id": "CMPSC463-early-final",
+          "course": "CMPSC463",
+          "type": "final_exam",
+          "title": "Early Final Exam",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-11-16",
+            "end": "2026-11-20"
+          },
+          "week": 13,
+          "grading_component": "early_final_exam",
+          "weight": 0.15,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 463 syllabus",
+            "text": "Early final exam will be on the 13th week (Exact date will be announced by the instructor, subject to change)"
+          },
+          "notes": "Final is in week 13, not finals week."
+        },
+        {
+          "id": "CMPSC463-project-1",
+          "course": "CMPSC463",
+          "type": "project_deliverable",
+          "title": "Project-1 (Individual)",
+          "date": null,
+          "time": null,
+          "date_precision": "unknown",
+          "window": null,
+          "week": null,
+          "grading_component": "project_1",
+          "weight": 0.15,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 463 syllabus",
+            "text": "Assignment and project due dates will be announced when the work is assigned."
+          }
+        },
+        {
+          "id": "CMPSC463-project-2",
+          "course": "CMPSC463",
+          "type": "project_deliverable",
+          "title": "Project-2 (Group)",
+          "date": null,
+          "time": null,
+          "date_precision": "unknown",
+          "window": null,
+          "week": null,
+          "grading_component": "project_2",
+          "weight": 0.15,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 463 syllabus",
+            "text": "Assignment and project due dates will be announced when the work is assigned."
+          }
+        },
+        {
+          "id": "CMPSC463-final-project-presentation",
+          "course": "CMPSC463",
+          "type": "presentation",
+          "title": "Final Project Presentation",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-12-07",
+            "end": "2026-12-11"
+          },
+          "week": 15,
+          "grading_component": "project_2",
+          "weight": null,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 463 syllabus",
+            "text": "15: Final Project Presentation"
+          },
+          "notes": "Weight included in Project-2. Schedule shows sequence, not absolute dates."
+        }
+      ],
+      "source_file": "e2eec044-attachment.txt"
+    },
+    {
+      "id": "CMPSC470",
+      "code": "CMPSC 470",
+      "section": "001",
+      "title": "Compiler Construction",
+      "instructor": "Taoufik Ennoure",
+      "meetings": [
+        {
+          "days": [
+            "MO",
+            "WE",
+            "FR"
+          ],
+          "start": "16:40",
+          "end": "17:30",
+          "location": "Zoom",
+          "modality": "online"
+        }
+      ],
+      "grading": [
+        {
+          "component": "homework",
+          "label": "Homework",
+          "weight": 0.25
+        },
+        {
+          "component": "quizzes",
+          "label": "Quizzes",
+          "weight": 0.1
+        },
+        {
+          "component": "exams",
+          "label": "Exams",
+          "weight": 0.25,
+          "count": null
+        },
+        {
+          "component": "discussions",
+          "label": "Discussions/Reflections",
+          "weight": 0.1
+        },
+        {
+          "component": "final",
+          "label": "Final",
+          "weight": 0.3
+        }
+      ],
+      "recurring": [
+        {
+          "type": "exam",
+          "grading_component": "exams",
+          "rule": "Number and dates of exams not given; schedule is in Canvas.",
+          "dates": null
+        },
+        {
+          "type": "quiz",
+          "grading_component": "quizzes",
+          "rule": "Not given in syllabus.",
+          "dates": null
+        },
+        {
+          "type": "assignment",
+          "grading_component": "homework",
+          "rule": "Late up to one week with max 30% penalty.",
+          "dates": null
+        }
+      ],
+      "schedule": [
+        {
+          "date": null,
+          "week": null,
+          "order": 1,
+          "topic": "Introduction to Compilers, basic concepts"
+        },
+        {
+          "date": null,
+          "week": null,
+          "order": 2,
+          "topic": "Regular Expressions"
+        },
+        {
+          "date": null,
+          "week": null,
+          "order": 3,
+          "topic": "Lexical Analyzers"
+        },
+        {
+          "date": null,
+          "week": null,
+          "order": 4,
+          "topic": "Context-Free Grammars"
+        },
+        {
+          "date": null,
+          "week": null,
+          "order": 5,
+          "topic": "Finite Automata: NFA, DFA"
+        },
+        {
+          "date": null,
+          "week": null,
+          "order": 6,
+          "topic": "Top-down Parser: recursive-descent"
+        },
+        {
+          "date": null,
+          "week": null,
+          "order": 7,
+          "topic": "Bottom-up Parser"
+        },
+        {
+          "date": null,
+          "week": null,
+          "order": 8,
+          "topic": "Semantic Analysis"
+        },
+        {
+          "date": null,
+          "week": null,
+          "order": 9,
+          "topic": "Code generation"
+        },
+        {
+          "date": null,
+          "week": null,
+          "order": 10,
+          "topic": "Intermediate language: Bytecode"
+        },
+        {
+          "date": null,
+          "week": null,
+          "order": 11,
+          "topic": "Interpreter"
+        },
+        {
+          "date": null,
+          "week": null,
+          "order": 12,
+          "topic": "Miscellaneous"
+        }
+      ],
+      "schedule_note": "Topic order only; tentative schedule is in Canvas.",
+      "events": [
+        {
+          "id": "CMPSC470-final-exam",
+          "course": "CMPSC470",
+          "type": "final_exam",
+          "title": "Final Exam",
+          "date": null,
+          "time": null,
+          "date_precision": "unknown",
+          "window": {
+            "start": "2026-12-14",
+            "end": "2026-12-17"
+          },
+          "week": null,
+          "grading_component": "final",
+          "weight": 0.3,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 470 syllabus",
+            "text": "Final: 30%"
+          },
+          "notes": "No date given; late submissions not accepted for exams or the final."
+        }
+      ],
+      "source_file": "e63eebd8-attachment.txt"
+    },
+    {
+      "id": "CMPSC488",
+      "code": "CMPSC 488",
+      "cross_listed": [
+        "IST 440W"
+      ],
+      "section": "001",
+      "title": "Combined Capstone Course",
+      "instructor": "Joe Oakes",
+      "meetings": [
+        {
+          "days": [
+            "TU",
+            "TH"
+          ],
+          "start": "09:05",
+          "end": "10:20",
+          "location": "Academic Building 306",
+          "modality": "in_person"
+        }
+      ],
+      "grading": [
+        {
+          "component": "sprint_deliverables",
+          "label": "Sprint deliverables",
+          "weight": 0.5
+        },
+        {
+          "component": "presentations",
+          "label": "Project Presentations",
+          "weight": 0.35
+        },
+        {
+          "component": "professional_review",
+          "label": "Review of semester (conduct, participation, teamwork)",
+          "weight": 0.15
+        }
+      ],
+      "recurring": [],
+      "schedule": [
+        {
+          "date": null,
+          "week": null,
+          "order": 1,
+          "topic": "Module 1: Discovery: Working knowledge & problem definition"
+        },
+        {
+          "date": null,
+          "week": null,
+          "order": 2,
+          "topic": "Module 2: Design: Attack blueprint and project proposal"
+        },
+        {
+          "date": null,
+          "week": null,
+          "order": 3,
+          "topic": "Module 3: Development: Functional project for handling can defects"
+        },
+        {
+          "date": null,
+          "week": null,
+          "order": 4,
+          "topic": "Module 4: Deployment: Final report, presentation, and reflection"
+        }
+      ],
+      "notes": "No exams. Late work: 25% off up to 48 hours, not accepted after.",
+      "events": [
+        {
+          "id": "CMPSC488-discovery-deliverable",
+          "course": "CMPSC488",
+          "type": "project_deliverable",
+          "title": "Module 1: Discovery sprint deliverable",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-09-15",
+            "end": "2026-09-17"
+          },
+          "week": 4,
+          "grading_component": "sprint_deliverables",
+          "weight": 0.125,
+          "weight_derived": true,
+          "topics": [
+            "Working knowledge & problem definition"
+          ],
+          "source": {
+            "file": "Capstone syllabus",
+            "text": "Module 1: Discovery Weeks: 4  Outcome: Working knowledge & problem definition"
+          },
+          "notes": "Week estimated by counting 4-week modules from week 1; weight assumes 4 equal sprints."
+        },
+        {
+          "id": "CMPSC488-design-deliverable",
+          "course": "CMPSC488",
+          "type": "project_deliverable",
+          "title": "Module 2: Design sprint deliverable",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-10-13",
+            "end": "2026-10-15"
+          },
+          "week": 8,
+          "grading_component": "sprint_deliverables",
+          "weight": 0.125,
+          "weight_derived": true,
+          "topics": [
+            "Attack blueprint and project proposal"
+          ],
+          "source": {
+            "file": "Capstone syllabus",
+            "text": "Module 2: Design Weeks: 4  Outcome: Attack blueprint and project proposal"
+          },
+          "notes": "Week estimated by counting 4-week modules from week 1; weight assumes 4 equal sprints."
+        },
+        {
+          "id": "CMPSC488-development-deliverable",
+          "course": "CMPSC488",
+          "type": "project_deliverable",
+          "title": "Module 3: Development sprint deliverable",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-11-10",
+            "end": "2026-11-12"
+          },
+          "week": 12,
+          "grading_component": "sprint_deliverables",
+          "weight": 0.125,
+          "weight_derived": true,
+          "topics": [
+            "Functional project for handling can defects"
+          ],
+          "source": {
+            "file": "Capstone syllabus",
+            "text": "Module 3: Development Weeks: 4  Outcome: Functional project for handling can defects"
+          },
+          "notes": "Week estimated by counting 4-week modules from week 1; weight assumes 4 equal sprints."
+        },
+        {
+          "id": "CMPSC488-deployment-deliverable",
+          "course": "CMPSC488",
+          "type": "project_deliverable",
+          "title": "Module 4: Deployment sprint deliverable",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-12-08",
+            "end": "2026-12-10"
+          },
+          "week": 15,
+          "grading_component": "sprint_deliverables",
+          "weight": 0.125,
+          "weight_derived": true,
+          "topics": [
+            "Final report, presentation, and reflection"
+          ],
+          "source": {
+            "file": "Capstone syllabus",
+            "text": "Module 4: Deployment Weeks: 4  Outcome: Final report, presentation, and reflection"
+          },
+          "notes": "Week estimated by counting 4-week modules from week 1; weight assumes 4 equal sprints. Module 4 would need weeks 13-16, but classes end in week 15."
+        },
+        {
+          "id": "CMPSC488-project-presentations",
+          "course": "CMPSC488",
+          "type": "presentation",
+          "title": "Project Presentations",
+          "date": null,
+          "time": null,
+          "date_precision": "unknown",
+          "window": null,
+          "week": null,
+          "grading_component": "presentations",
+          "weight": 0.35,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "Capstone syllabus",
+            "text": "35% Project Presentations"
+          },
+          "notes": "Dates not given."
+        }
+      ],
+      "source_file": "4205b857-attachment.txt"
+    },
+    {
+      "id": "CMPSC460",
+      "code": "CMPSC 460",
+      "section": null,
+      "title": "Principles of Programming Languages",
+      "instructor": "Gina Mejia",
+      "meetings": [
+        {
+          "days": [
+            "TU",
+            "TH"
+          ],
+          "start": "07:45",
+          "end": "09:00",
+          "location": "Woodland 345",
+          "modality": "in_person"
+        }
+      ],
+      "grading": [
+        {
+          "component": "assignments_participation",
+          "label": "Assignments & Participation",
+          "weight": 0.35
+        },
+        {
+          "component": "term1_exam",
+          "label": "Term-1 Exam",
+          "weight": 0.1
+        },
+        {
+          "component": "projects_1_2",
+          "label": "Project-1 and Project-2",
+          "weight": 0.2
+        },
+        {
+          "component": "final_project",
+          "label": "Final Project",
+          "weight": 0.2
+        },
+        {
+          "component": "term2_exam",
+          "label": "Term-2 Exam",
+          "weight": 0.15
+        }
+      ],
+      "recurring": [
+        {
+          "type": "assignment",
+          "grading_component": "assignments_participation",
+          "rule": "Homework almost every meeting day; electronic part due at start of class; highlighted questions due 10 pm the day before class.",
+          "dates": null
+        }
+      ],
+      "schedule": [
+        {
+          "date": null,
+          "week": 1,
+          "topic": "Syllabus, Introduction to Books and Online Tools"
+        },
+        {
+          "date": null,
+          "week": 2,
+          "topic": "Programming Paradigms: Imperative (C), Functional (Racket), Object-Oriented (C++)"
+        },
+        {
+          "date": null,
+          "week": 3,
+          "topic": "Introduction to Programming Languages; Dr Racket, Functional Thinking, Racket Definitions, Data Types"
+        },
+        {
+          "date": null,
+          "week": 4,
+          "topic": "Functions, Conditionals; Lists and basic operations"
+        },
+        {
+          "date": null,
+          "week": 5,
+          "topic": "Recursive Data Structures"
+        },
+        {
+          "date": null,
+          "week": 6,
+          "topic": "Design basic language; Functions and calculus"
+        },
+        {
+          "date": null,
+          "week": 7,
+          "topic": "Midterm exam"
+        },
+        {
+          "date": null,
+          "week": 8,
+          "topic": "Objects and Classes / Custom Types"
+        },
+        {
+          "date": null,
+          "week": 9,
+          "topic": "Programming Paradigms/Examples"
+        },
+        {
+          "date": null,
+          "week": 10,
+          "topic": "AST"
+        },
+        {
+          "date": null,
+          "week": 11,
+          "topic": "Environments/Project review"
+        },
+        {
+          "date": null,
+          "week": 12,
+          "topic": "Interpreters/Project review"
+        },
+        {
+          "date": null,
+          "week": 13,
+          "topic": "DSL"
+        },
+        {
+          "date": null,
+          "week": 14,
+          "topic": "Research AST/DSL/AI"
+        },
+        {
+          "date": null,
+          "week": 15,
+          "topic": "Project Final Presentations"
+        },
+        {
+          "date": null,
+          "week": 16,
+          "topic": "Final Exam"
+        }
+      ],
+      "events": [
+        {
+          "id": "CMPSC460-quiz-week-2",
+          "course": "CMPSC460",
+          "type": "quiz",
+          "title": "Quiz (week 2)",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-09-01",
+            "end": "2026-09-03"
+          },
+          "week": 2,
+          "grading_component": "unassigned",
+          "weight": null,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 460 syllabus",
+            "text": "Week 2 ... Quiz"
+          },
+          "notes": "Day not stated. Quizzes are not listed in the grading table.",
+          "week_lecture": "Programming Paradigms: Imperative (C), Functional (Racket), Object-Oriented (C++)"
+        },
+        {
+          "id": "CMPSC460-quiz-week-3",
+          "course": "CMPSC460",
+          "type": "quiz",
+          "title": "Quiz (week 3)",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-09-08",
+            "end": "2026-09-10"
+          },
+          "week": 3,
+          "grading_component": "unassigned",
+          "weight": null,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 460 syllabus",
+            "text": "Week 3 ... Quiz"
+          },
+          "notes": "Day not stated. Quizzes are not listed in the grading table.",
+          "week_lecture": "Introduction to Programming Languages; Dr Racket, Functional Thinking, Racket Definitions, Data Types"
+        },
+        {
+          "id": "CMPSC460-quiz-week-4",
+          "course": "CMPSC460",
+          "type": "quiz",
+          "title": "Quiz (week 4)",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-09-15",
+            "end": "2026-09-17"
+          },
+          "week": 4,
+          "grading_component": "unassigned",
+          "weight": null,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 460 syllabus",
+            "text": "Week 4 ... Quiz"
+          },
+          "notes": "Day not stated. Quizzes are not listed in the grading table.",
+          "week_lecture": "Functions, Conditionals; Lists and basic operations"
+        },
+        {
+          "id": "CMPSC460-quiz-week-5",
+          "course": "CMPSC460",
+          "type": "quiz",
+          "title": "Quiz (week 5)",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-09-22",
+            "end": "2026-09-24"
+          },
+          "week": 5,
+          "grading_component": "unassigned",
+          "weight": null,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 460 syllabus",
+            "text": "Week 5 ... Quiz"
+          },
+          "notes": "Day not stated. Quizzes are not listed in the grading table.",
+          "week_lecture": "Recursive Data Structures"
+        },
+        {
+          "id": "CMPSC460-quiz-week-6",
+          "course": "CMPSC460",
+          "type": "quiz",
+          "title": "Quiz (week 6)",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-09-29",
+            "end": "2026-10-01"
+          },
+          "week": 6,
+          "grading_component": "unassigned",
+          "weight": null,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 460 syllabus",
+            "text": "Week 6 ... Quiz"
+          },
+          "notes": "Day not stated. Quizzes are not listed in the grading table.",
+          "week_lecture": "Design basic language; Functions and calculus"
+        },
+        {
+          "id": "CMPSC460-quiz-week-7",
+          "course": "CMPSC460",
+          "type": "quiz",
+          "title": "Quiz (week 7)",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-10-06",
+            "end": "2026-10-08"
+          },
+          "week": 7,
+          "grading_component": "unassigned",
+          "weight": null,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 460 syllabus",
+            "text": "Week 7 ... Quiz"
+          },
+          "notes": "Day not stated. Quizzes are not listed in the grading table.",
+          "week_lecture": "Midterm exam"
+        },
+        {
+          "id": "CMPSC460-quiz-week-9",
+          "course": "CMPSC460",
+          "type": "quiz",
+          "title": "Quiz (week 9)",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-10-20",
+            "end": "2026-10-22"
+          },
+          "week": 9,
+          "grading_component": "unassigned",
+          "weight": null,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 460 syllabus",
+            "text": "Week 9 ... Quiz"
+          },
+          "notes": "Day not stated. Quizzes are not listed in the grading table.",
+          "week_lecture": "Programming Paradigms/Examples"
+        },
+        {
+          "id": "CMPSC460-quiz-week-10",
+          "course": "CMPSC460",
+          "type": "quiz",
+          "title": "Quiz (week 10)",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-10-27",
+            "end": "2026-10-29"
+          },
+          "week": 10,
+          "grading_component": "unassigned",
+          "weight": null,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 460 syllabus",
+            "text": "Week 10 ... Quiz"
+          },
+          "notes": "Day not stated. Quizzes are not listed in the grading table.",
+          "week_lecture": "AST"
+        },
+        {
+          "id": "CMPSC460-quiz-week-12",
+          "course": "CMPSC460",
+          "type": "quiz",
+          "title": "Quiz (week 12)",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-11-10",
+            "end": "2026-11-12"
+          },
+          "week": 12,
+          "grading_component": "unassigned",
+          "weight": null,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 460 syllabus",
+            "text": "Week 12 ... Quiz"
+          },
+          "notes": "Day not stated. Quizzes are not listed in the grading table.",
+          "week_lecture": "Interpreters/Project review"
+        },
+        {
+          "id": "CMPSC460-quiz-week-14",
+          "course": "CMPSC460",
+          "type": "quiz",
+          "title": "Quiz (week 14)",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-12-01",
+            "end": "2026-12-03"
+          },
+          "week": 14,
+          "grading_component": "unassigned",
+          "weight": null,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 460 syllabus",
+            "text": "Week 14 ... Quiz"
+          },
+          "notes": "Day not stated. Quizzes are not listed in the grading table.",
+          "week_lecture": "Research AST/DSL/AI"
+        },
+        {
+          "id": "CMPSC460-quiz-week-15",
+          "course": "CMPSC460",
+          "type": "quiz",
+          "title": "Quiz (week 15)",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-12-08",
+            "end": "2026-12-10"
+          },
+          "week": 15,
+          "grading_component": "unassigned",
+          "weight": null,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 460 syllabus",
+            "text": "Week 15 ... Quiz"
+          },
+          "notes": "Day not stated. Quizzes are not listed in the grading table.",
+          "week_lecture": "Project Final Presentations"
+        },
+        {
+          "id": "CMPSC460-midterm",
+          "course": "CMPSC460",
+          "type": "exam",
+          "title": "Midterm Exam (Term-1 Exam)",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-10-06",
+            "end": "2026-10-08"
+          },
+          "week": 7,
+          "grading_component": "term1_exam",
+          "weight": 0.1,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 460 syllabus",
+            "text": "7 Midterm exam"
+          },
+          "notes": "Assumed: 'Term-1 Exam' in grading = week 7 midterm."
+        },
+        {
+          "id": "CMPSC460-final-exam",
+          "course": "CMPSC460",
+          "type": "final_exam",
+          "title": "Final Exam (Term-2 Exam)",
+          "date": null,
+          "time": null,
+          "date_precision": "unknown",
+          "window": {
+            "start": "2026-12-14",
+            "end": "2026-12-17"
+          },
+          "week": 16,
+          "grading_component": "term2_exam",
+          "weight": 0.15,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 460 syllabus",
+            "text": "16 Final Exam"
+          },
+          "notes": "Assumed: 'Term-2 Exam' in grading = final exam."
+        },
+        {
+          "id": "CMPSC460-project-1",
+          "course": "CMPSC460",
+          "type": "project_deliverable",
+          "title": "Project-1",
+          "date": null,
+          "time": null,
+          "date_precision": "unknown",
+          "window": null,
+          "week": null,
+          "grading_component": "projects_1_2",
+          "weight": 0.1,
+          "weight_derived": true,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 460 syllabus",
+            "text": "Project-1 and Project-2 20%"
+          },
+          "notes": "Weight assumes an equal split."
+        },
+        {
+          "id": "CMPSC460-project-2",
+          "course": "CMPSC460",
+          "type": "project_deliverable",
+          "title": "Project-2",
+          "date": null,
+          "time": null,
+          "date_precision": "unknown",
+          "window": null,
+          "week": null,
+          "grading_component": "projects_1_2",
+          "weight": 0.1,
+          "weight_derived": true,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 460 syllabus",
+            "text": "Project-1 and Project-2 20%"
+          },
+          "notes": "Weight assumes an equal split."
+        },
+        {
+          "id": "CMPSC460-final-project-presentation",
+          "course": "CMPSC460",
+          "type": "presentation",
+          "title": "Final Project Presentation",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-12-08",
+            "end": "2026-12-10"
+          },
+          "week": 15,
+          "grading_component": "final_project",
+          "weight": 0.2,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 460 syllabus",
+            "text": "15 Project Final Presentations"
+          },
+          "notes": "Final project deliverable dates to be announced."
+        }
+      ],
+      "source_file": "7c75b101-CMPSC_460_DRMEJIA_FA2026.pdf"
+    }
+  ],
+  "flags": [
+    "CMPSC 460 ends 9:00 and CMPSC 488 starts 9:05 on TU/TH in different buildings (Woodland -> Academic Building).",
+    "CMPSC 441 proposal: assignment says 10/14 11:59 pm, syllabus lists it in class on 10/15.",
+    "CMPSC 441 peer evaluation: assignment says 11/20, syllabus says 11/19, plus a likely-typo date of 04/15/2026.",
+    "CMPSC 463 quizzes are 'every 2 weeks on Wednesday' with no start week; must be added as announced.",
+    "CMPSC 470 has no dates at all (schedule in Canvas); exams count unknown.",
+    "CMPSC 460 quizzes appear in the schedule but not in the grading table.",
+    "CMPSC 488 modules total 16 weeks but classes run 15 weeks; module weeks are estimates.",
+    "Items with weight_derived=true use an assumed split (e.g., equal quizzes)."
+  ]
+}

@@ -1,0 +1,481 @@
+"""
+SyllaPlan - Streamlit app.
+
+Run:
+    pip install -r requirements.txt
+    streamlit run app.py
+
+The look follows the team's design mockup. All logic lives in services.py
+(plain data in, plain data out), so a different front end can replace this
+file later without touching the AI parts.
+"""
+
+from __future__ import annotations
+
+from datetime import date, datetime, timedelta
+
+import pandas as pd
+import streamlit as st
+
+import services as S
+import store
+import ui_components as ui
+
+st.set_page_config(page_title="SyllaPlan", page_icon="🎓", layout="wide")
+st.markdown(ui.CSS, unsafe_allow_html=True)
+
+DAY_CODES = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]
+PAGES = ["Dashboard", "Week plan", "Courses", "Add change", "My schedule", "Familiarity", "Analytics",
+         "Label data", "Settings"]
+
+
+def html(fragment: str) -> None:
+    st.markdown(fragment, unsafe_allow_html=True)
+
+
+def save() -> None:
+    store.save_state(st.session_state.state)
+
+
+# ---------------------------------------------------------------------------
+# State
+# ---------------------------------------------------------------------------
+
+if "state" not in st.session_state:
+    st.session_state.state = store.load_state()
+st.session_state.setdefault("week_offset", 0)
+st.session_state.setdefault("pending", None)
+state = st.session_state.state
+today = S.today_of(state)
+colors = S.course_colors(state)
+
+# ---------------------------------------------------------------------------
+# Sidebar
+# ---------------------------------------------------------------------------
+
+with st.sidebar:
+    html('<div class="sp-brand">🎓 SyllaPlan</div>')
+    page = st.radio("Navigation", PAGES, label_visibility="collapsed")
+    st.markdown("---")
+    st.caption(f"{state['profile']['name']} · {state['profile']['role']}")
+
+
+def week_nav(key: str) -> list[date]:
+    """Previous / Today / Next controls. Returns the 7 days being shown."""
+    c1, c2, c3, c4 = st.columns([1, 1, 1, 4])
+    if c1.button("◀", key=f"{key}_prev", help="Previous week"):
+        st.session_state.week_offset -= 1
+    if c2.button("Today", key=f"{key}_today"):
+        st.session_state.week_offset = 0
+    if c3.button("▶", key=f"{key}_next", help="Next week"):
+        st.session_state.week_offset += 1
+    days = S.week_days(today + timedelta(weeks=st.session_state.week_offset))
+    week = state["data"]["semester"]["weeks"]
+    number = next((w for w, s in week.items() if s["start"] == days[0].isoformat()), None)
+    c4.markdown(f"**{days[0]:%b %d} – {days[6]:%b %d}, {days[6]:%Y}**" + (f" · Week {number}" if number else " · No classes"))
+    return days
+
+
+def session_checklist(sessions: list[dict], key: str) -> None:
+    """Tick off finished study sessions (feeds 'plan completion')."""
+    if not sessions:
+        st.caption("No study sessions planned this week.")
+        return
+    done = set(state["done_sessions"])
+    for s in sessions:
+        d = date.fromisoformat(s["day"])
+        label = f"{d:%a %b %d} · {s['start']}–{s['end']} · {s['code']} · {s['label']}"
+        checked = st.checkbox(label, value=s["id"] in done, key=f"{key}_{s['id']}")
+        if checked != (s["id"] in done):
+            (done.add if checked else done.discard)(s["id"])
+            state["done_sessions"] = sorted(done)
+            save()
+            st.rerun()
+
+
+# ---------------------------------------------------------------------------
+# Dashboard
+# ---------------------------------------------------------------------------
+
+if page == "Dashboard":
+    html(ui.greeting(state["profile"]["name"], datetime.now().hour, "Here's your study plan for the week."))
+    days = week_nav("dash")
+    stats = S.week_stats(state, days)
+    html(ui.stat_cards(stats))
+    st.write("")
+    left, right = st.columns([2.6, 1])
+    with left:
+        html(ui.calendar(days, S.week_blocks(state, days), S.week_deadlines(state, days), colors, today))
+    with right:
+        html(ui.deadlines_list(S.upcoming_deadlines(state, 5)))
+        st.write("")
+        html(ui.progress_donut(stats))
+
+# ---------------------------------------------------------------------------
+# Week plan
+# ---------------------------------------------------------------------------
+
+elif page == "Week plan":
+    st.title("Week plan")
+    days = week_nav("week")
+    show_free = st.checkbox("Show free time", value=True)
+    html(ui.calendar(days, S.week_blocks(state, days, show_free), S.week_deadlines(state, days), colors, today))
+    st.subheader("Study sessions")
+    st.caption("Tick sessions you finished. This feeds your plan completion. "
+               "(Sessions come from a placeholder scheduler until the real one is connected.)")
+    session_checklist(S.plan_week(state, days), "week")
+
+# ---------------------------------------------------------------------------
+# Courses
+# ---------------------------------------------------------------------------
+
+elif page == "Courses":
+    st.title("Courses & syllabus extraction")
+    st.caption("Upload your syllabi and review what was extracted.")
+    uploads = st.file_uploader("Upload syllabi", accept_multiple_files=True, type=["pdf", "txt", "docx"])
+    for f in uploads or []:
+        from interfaces import extract_syllabus
+        if extract_syllabus(f.name, f.getvalue()) is None:
+            st.info(f"{f.name}: automatic extraction isn't connected yet, so the prepared course data is shown.")
+
+    tab_all, tab_events, tab_weights, tab_topics = st.tabs(["All courses", "Extracted events", "Grade weights", "Topic schedule"])
+    courses = state["data"]["courses"]
+    names = {c["id"]: f"{c['code']} · {c['title']}" for c in courses}
+
+    with tab_all:
+        html(ui.course_cards(S.course_cards(state)))
+    with tab_events:
+        cid = st.selectbox("Course", list(names), format_func=names.get, key="ev_course")
+        df = pd.DataFrame(S.events_table(state, cid))
+        st.dataframe(df, hide_index=True, use_container_width=True,
+                     column_config={"Source": st.column_config.TextColumn(width="large")})
+        st.caption("“Needs confirmation” = the syllabus gives only a week or no date. Confirm it in Add change.")
+    with tab_weights:
+        rows = [{"Course": c["code"], "Component": g["label"], "Weight": f"{g['weight'] * 100:.0f}%"}
+                for c in courses for g in c["grading"]]
+        st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+    with tab_topics:
+        cid = st.selectbox("Course", list(names), format_func=names.get, key="topic_course")
+        c = next(c for c in courses if c["id"] == cid)
+        rows = [{"When": t.get("date") or (f"Week {t['week']}" if t.get("week") else f"#{t.get('order', '')}"),
+                 "Topic": t["topic"]} for t in c["schedule"]]
+        st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+
+# ---------------------------------------------------------------------------
+# Add change
+# ---------------------------------------------------------------------------
+
+elif page == "Add change":
+    st.title("Add a change")
+    st.caption("Paste a Canvas announcement or email, or type what your professor said in class.")
+    main, side = st.columns([1.8, 1])
+
+    with main:
+        tab_text, tab_quick = st.tabs(["Paste or type", "Heard it in class"])
+        with tab_text:
+            with st.form("announce", clear_on_submit=False):
+                text = st.text_area("Announcement", height=150,
+                                    placeholder="Quiz next class on genetic algorithms and CSPs\n\n"
+                                                "…or paste the whole Canvas post, including the “Posted …” line")
+                if st.form_submit_button("Read announcement", type="primary") and text.strip():
+                    st.session_state.pending = S.read_announcement(state, text)
+        with tab_quick:
+            st.caption("For quizzes announced out loud. Pick what you heard; topics come from the syllabus schedule.")
+            courses = state["data"]["courses"]
+            q1, q2 = st.columns(2)
+            q_course = q1.selectbox("Course", [c["id"] for c in courses], format_func=lambda x: S.course_code(state, x),
+                                    key="q_course")
+            q_type = q2.selectbox("What", ["quiz", "exam", "assignment", "presentation", "project_deliverable"],
+                                  format_func=lambda x: S.TYPE_LABELS.get(x, x), key="q_type")
+            nxt = S.next_class(state, q_course)
+            when_choice = st.radio("When", ["Next class", "Pick a date"], horizontal=True, key="q_when",
+                                   captions=[f"{nxt:%a %b %d}" if nxt else "no upcoming class", ""])
+            q_date = nxt if when_choice == "Next class" else st.date_input("Date", value=nxt or today, key="q_date")
+            q_topics = st.multiselect("Topics (from the syllabus)", S.course_topics(state, q_course), key="q_topics")
+            q_note = st.text_input("Anything else? (optional)", key="q_note")
+            if st.button("Preview change", key="q_go", disabled=q_date is None):
+                st.session_state.pending = S.quick_item(state, q_course, q_type, q_date, q_topics, q_note)
+
+        reading = st.session_state.pending
+        if reading is not None:
+            titles = {e["id"]: e["title"] for c in state["data"]["courses"] for e in c["events"]}
+            if reading.mode not in ("short", "quick"):
+                html(ui.post_header(reading.author, reading.posted,
+                                    S.course_code(state, reading.course) if reading.course else None,
+                                    reading.course_reason, len(reading.items)))
+            for w in reading.warnings:
+                st.info(w)
+
+            # Course unknown: ask once for the whole post.
+            if not reading.course:
+                cid = st.selectbox("Which course is this for?", [""] + [c["id"] for c in state["data"]["courses"]],
+                                   format_func=lambda x: "Choose a course" if not x else S.course_code(state, x))
+                if cid:
+                    st.session_state.pending = S.read_announcement(state, reading.text, cid)
+                    st.rerun()
+
+            for i, item in enumerate(reading.items):
+                st.write("")
+                if item.kind == "class_change":
+                    html(ui.class_change_card(item.summary(state["data"]), item.evidence[0]))
+                else:
+                    r = item.result
+                    html(ui.interpretation(S.result_dict(r), S.course_code(state, r.course) if r.course else None,
+                                           titles.get(r.matched_event)))
+                    if reading.mode not in ("short", "quick"):
+                        html(ui.evidence_note(item.evidence))
+                    # "Which one do you mean?" answered with a dropdown instead of retyping.
+                    if r.course and r.event_type and not r.matched_event and r.intent in ("move", "cancel"):
+                        options = S.link_candidates(state, r)
+                        if options:
+                            pick = st.selectbox(f"Which {r.event_type.replace('_', ' ')} do you mean?",
+                                                [""] + [o["id"] for o in options], key=f"pick_{i}",
+                                                format_func=lambda x, o=options: "Choose one" if not x else
+                                                next(v["label"] for v in o if v["id"] == x))
+                            if pick:
+                                S.choose_event(state, r, pick)
+                                st.rerun()
+                    # No topics announced: offer the syllabus prediction.
+                    if not r.topics and r.course and r.date and r.event_type in ("quiz", "exam", "final_exam"):
+                        pred = S.predicted_topics_for(state, r.course, date.fromisoformat(r.date), r.event_type,
+                                                      r.matched_event)
+                        if pred:
+                            st.info(f"Probably covers ({pred['basis']}): " + "; ".join(pred["topics"]))
+                            if st.button("Use these topics", key=f"pred_{i}"):
+                                r.topics.extend(pred["topics"])
+                                r.details["topics_predicted"] = True
+                                st.rerun()
+                    for q in r.questions:
+                        if not q.startswith(("Which course", "I couldn't find")):
+                            st.warning(q)
+                    for w in r.warnings:
+                        st.info(w)
+                ready = S.item_ready(item)
+                item.selected = st.checkbox("Include this change" if ready else "Needs an answer above first",
+                                            value=item.selected and ready, disabled=not ready, key=f"sel_{i}")
+
+            # What the language model saw: every word tagged (rules + HMM).
+            if reading.mode != "quick":
+                tags = S.tag_text(state, reading.text)
+                if reading.mode == "short":
+                    html(ui.tagged_text(tags["words"], tags["combined"]))
+                    item = reading.items[0]
+                    if item.kind == "assessment" and not item.result.topics:
+                        for phrase in S.hmm_topic_suggestions(state, reading.text, item.result.topics):
+                            if st.button(f"The HMM thinks “{phrase}” is a topic. Add it?", key=f"sugg_{phrase}"):
+                                item.result.topics.append(phrase)
+                                st.rerun()
+                else:
+                    with st.expander("How the AI read the post (word tags)"):
+                        html(ui.tagged_text(tags["words"], tags["combined"]))
+                with st.expander("Rules vs. HMM, word by word"):
+                    st.dataframe(pd.DataFrame({"Word": tags["words"], "Rules": tags["rules"], "HMM": tags["hmm"],
+                                               "HMM sure": tags["confidence"], "Used": tags["combined"]}),
+                                 hide_index=True, use_container_width=True)
+
+            chosen = [it for it in reading.items if it.selected and S.item_ready(it)]
+            b1, b2 = st.columns(2)
+            label = "Confirm change" if len(reading.items) == 1 else f"Apply {len(chosen)} selected"
+            if b1.button(label, type="primary", disabled=not chosen, use_container_width=True):
+                for it in chosen:
+                    st.toast(S.apply_item(state, it, reading.title or reading.text[:120]))
+                st.session_state.pending = None
+                save()
+                st.rerun()
+            if b2.button("Discard", use_container_width=True):
+                st.session_state.pending = None
+                st.rerun()
+
+    with side:
+        html(ui.history_list(S.history(state)[:8]))
+        if state["data"].get("history") and st.button("Undo last change"):
+            st.toast(S.undo(state) or "Nothing to undo")
+            save()
+            st.rerun()
+
+# ---------------------------------------------------------------------------
+# My schedule
+# ---------------------------------------------------------------------------
+
+elif page == "My schedule":
+    st.title("My schedule")
+    st.caption("Add your work shifts, practice and other commitments. Study sessions are planned around them.")
+    personal = state["personal"]
+    editing = st.session_state.get("editing")
+
+    head = st.columns([3, 2, 2, 2, 1, 1])
+    for col, name in zip(head, ["Event", "Days", "Time", "Type", "", ""]):
+        col.markdown(f"**{name}**")
+    for i, p in enumerate(personal):
+        c = st.columns([3, 2, 2, 2, 1, 1])
+        c[0].write(p["label"])
+        c[1].write(", ".join(p["days"]))
+        c[2].write(f"{p['start']}–{p['end']}")
+        c[3].write(p.get("type", "Personal"))
+        if c[4].button("✏️", key=f"edit_{i}", help="Edit"):
+            st.session_state.editing = i
+            st.rerun()
+        if c[5].button("🗑️", key=f"del_{i}", help="Delete"):
+            personal.pop(i)
+            st.session_state.editing = None
+            save()
+            st.rerun()
+
+    current = personal[editing] if editing is not None and editing < len(personal) else None
+    with st.form("commitment", clear_on_submit=True):
+        st.markdown("**Edit commitment**" if current else "**Add commitment**")
+        label = st.text_input("What", value=current["label"] if current else "")
+        days_sel = st.multiselect("Days", DAY_CODES, default=current["days"] if current else [])
+        c1, c2, c3 = st.columns(3)
+        start = c1.time_input("From", value=datetime.strptime(current["start"] if current else "17:00", "%H:%M").time())
+        end = c2.time_input("To", value=datetime.strptime(current["end"] if current else "18:00", "%H:%M").time())
+        kind = c3.selectbox("Type", ["Work", "Personal", "Sport", "Commute"],
+                            index=["Work", "Personal", "Sport", "Commute"].index(current.get("type", "Personal")) if current else 1)
+        if st.form_submit_button("Save" if current else "Add", type="primary"):
+            if not label or not days_sel or start >= end:
+                st.error("Add a name, at least one day, and an end time after the start time.")
+            else:
+                item = {"label": label, "days": days_sel, "start": f"{start:%H:%M}", "end": f"{end:%H:%M}", "type": kind}
+                if current:
+                    personal[editing] = item
+                else:
+                    personal.append(item)
+                st.session_state.editing = None
+                save()
+                st.rerun()
+
+# ---------------------------------------------------------------------------
+# Familiarity
+# ---------------------------------------------------------------------------
+
+elif page == "Familiarity":
+    st.title("Course familiarity")
+    st.caption("How familiar are you with each course's material? Familiar courses get less study time.")
+    changed = False
+    for c in state["data"]["courses"]:
+        col_dot, col_slider = st.columns([1.4, 4])
+        col_dot.markdown(f'<span style="color:{colors[c["id"]]}">●</span> **{c["code"]}**<br>'
+                         f'<span style="color:#6B7280;font-size:13px">{c["title"]}</span>', unsafe_allow_html=True)
+        value = col_slider.slider("New to me → Know it well", 0.0, 1.0, float(state["familiarity"][c["id"]]), 0.1,
+                                  key=f"fam_{c['id']}", label_visibility="collapsed")
+        if value != state["familiarity"][c["id"]]:
+            state["familiarity"][c["id"]] = value
+            changed = True
+    if changed:
+        save()
+    mult = S.familiarity_multipliers(state)
+    st.caption("Study-time multiplier: " + ", ".join(f"{S.course_code(state, k)} ×{v}" for k, v in mult.items()))
+
+# ---------------------------------------------------------------------------
+# Analytics
+# ---------------------------------------------------------------------------
+
+elif page == "Analytics":
+    st.title("Analytics")
+    st.subheader("Workload by week")
+    st.caption("Share of your total grade due each teaching week. Tall bars are crunch weeks: start studying earlier.")
+    wl = pd.DataFrame(S.workload_by_week(state)).set_index("label")
+    st.bar_chart(wl["weight"], y_label="% of grade due", color="#3B82F6")
+
+    st.subheader("Study sessions this semester")
+    sem = state["data"]["semester"]
+    start = date.fromisoformat(sem["start"])
+    rows = []
+    for w in range(0, 17):
+        days = S.week_days(start + timedelta(weeks=w))
+        for s in S.plan_week(state, days):
+            rows.append({"Course": s["code"], "Hours": s["minutes"] / 60, "Done": s["done"]})
+    if rows:
+        df = pd.DataFrame(rows)
+        by_course = df.groupby("Course")["Hours"].sum()
+        c1, c2 = st.columns(2)
+        c1.bar_chart(by_course, y_label="Planned hours", color="#22C55E")
+        c2.metric("Sessions marked done", f"{int(df['Done'].sum())} of {len(df)}")
+
+
+# ---------------------------------------------------------------------------
+# Label data (training data for the HMM)
+# ---------------------------------------------------------------------------
+
+elif page == "Label data":
+    st.title("Label announcements")
+    st.caption("Tag each word so the HMM can learn. Tags are pre-filled by the current model: fix the wrong ones, then save.")
+    rows = S.labeled_rows()
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Labeled sentences", len(rows))
+    c2.metric("Labeled words", sum(len(r["tokens"]) for r in rows))
+    c3.metric("Sources", len({r["group"] for r in rows}))
+
+    queue = S.unlabeled_sentences()
+    pick = st.selectbox("Sentence to label", ["Type my own"] + [f"{src}: {s}" for src, s in queue], key="lab_pick")
+    if pick == "Type my own":
+        text = st.text_input("Sentence", key="lab_text", placeholder="Quiz next class on hash tables")
+        group = st.text_input("Source name (one name per post or message)", value="typed", key="lab_group")
+    else:
+        src, text = next((s, t) for s, t in queue if f"{s}: {t}" == pick)
+        group = src
+
+    if text.strip():
+        tags = S.tag_text(state, text)
+        html(ui.tagged_text(tags["words"], tags["combined"], "Current guess"))
+        edited = st.data_editor(
+            pd.DataFrame({"Word": tags["words"], "Tag": tags["combined"]}),
+            column_config={"Word": st.column_config.TextColumn(disabled=True),
+                           "Tag": st.column_config.SelectboxColumn(options=["O", "COURSE", "TYPE", "DATE", "TIME", "TOPIC"],
+                                                                   required=True)},
+            hide_index=True, use_container_width=True, key=f"lab_edit_{text}")
+        who = st.text_input("Labeled by", value=state["profile"]["name"], key="lab_who")
+        if st.button("Save label", type="primary"):
+            n = S.save_label(text, tags["words"], list(edited["Tag"]), group.strip() or "typed", who)
+            st.toast(f"Saved. {n} labeled sentences; the HMM was retrained.")
+            st.rerun()
+
+    st.subheader("Compare rules and HMM")
+    st.caption("Leave-one-source-out: the HMM is always tested on a post or message it never trained on.")
+    if st.button("Run evaluation"):
+        res = S.evaluate_taggers(state)
+        table = []
+        for tag in ["COURSE", "TYPE", "DATE", "TIME", "TOPIC", "ALL"]:
+            table.append({"Tag": tag, **{name: f"{res[name][tag]['f1']:.0%}" for name in ("Rules", "HMM", "Rules + HMM")},
+                          "Spans": res["Rules"][tag]["n"]})
+        st.dataframe(pd.DataFrame(table), hide_index=True, use_container_width=True)
+        st.caption(f"{res['sentences']} sentences from {res['sources']} sources. "
+                   "The rules were written while looking at these sentences, so their score is optimistic.")
+
+
+# ---------------------------------------------------------------------------
+# Settings
+# ---------------------------------------------------------------------------
+
+elif page == "Settings":
+    st.title("Settings")
+    p = state["prefs"]
+    with st.form("settings"):
+        st.subheader("Profile")
+        name = st.text_input("Your name", value=state["profile"]["name"])
+        st.subheader("Study planning")
+        c1, c2 = st.columns(2)
+        day_start = c1.time_input("Earliest study time", value=datetime.strptime(p["day_start"], "%H:%M").time())
+        day_end = c2.time_input("Latest study time", value=datetime.strptime(p["day_end"], "%H:%M").time())
+        min_slot = c1.slider("Shortest useful slot (minutes)", 15, 90, p["min_slot_minutes"], 15)
+        buffer = c2.slider("Break around classes (minutes)", 0, 30, p["buffer_minutes"], 5)
+        daily_max = c1.slider("Daily maximum study hours", 1, 12, p["daily_max_hours"])
+        st.subheader("Demo")
+        demo_today = st.date_input("Today's date (fixed for the presentation)", value=today)
+        if st.form_submit_button("Save settings", type="primary"):
+            state["profile"]["name"] = name
+            state["prefs"].update({"day_start": f"{day_start:%H:%M}", "day_end": f"{day_end:%H:%M}",
+                                   "min_slot_minutes": min_slot, "buffer_minutes": buffer, "daily_max_hours": daily_max})
+            if state["demo_today"] != demo_today.isoformat():
+                state["demo_today"] = demo_today.isoformat()
+                S.refresh_estimates(state)
+            save()
+            st.toast("Settings saved")
+            st.rerun()
+
+    st.subheader("Data")
+    if st.button("Reset all data to the original syllabi"):
+        st.session_state.state = store.reset_state()
+        st.session_state.pending = None
+        st.toast("Reset to the original syllabus data")
+        st.rerun()
