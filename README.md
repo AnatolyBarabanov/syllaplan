@@ -28,12 +28,12 @@ when professors announce changes. CMPSC 441 final project.
 | seed_labels.txt, build_dataset.py | Starter labels in [words|TAG] notation and the script that builds the JSONL | Anatoly |
 | changes.py | Applies / undoes changes, keeps history | Anatoly |
 | loader.py | Free time, busy time, deadlines | Shared |
-| interfaces.py | extract_syllabus() -> Alex, schedule() -> Erji | Alex / Erji |
+| interfaces.py | extract_syllabus() -> Alex, schedule() -> Ergi | Alex / Ergi |
 | syllaplan_fall2026.json | Course data (also the test labels; verify by hand) | Shared |
 
 ## Plugging in
 - Alex: replace the body of `extract_syllabus()` in interfaces.py. Return a course dict in the JSON format.
-- Erji: replace the body of `schedule()` in interfaces.py. The current body is a placeholder.
+- Ergi: replace the body of `schedule()` in interfaces.py. The current body is a placeholder.
 - The UI does not need to change for either.
 
 ## Notes
@@ -79,7 +79,7 @@ when professors announce changes. CMPSC 441 final project.
 ## Working together (GitHub)
 - Everyone works on their own branch and their own files, then opens a pull request:
   - Alex: `alex/extractor` (extract_syllabus in interfaces.py, plus your own new files)
-  - Erji: `erji/scheduler` (schedule in interfaces.py, plus your own new files)
+  - Ergi: `ergi/scheduler` (schedule in interfaces.py, plus your own new files)
   - Anatoly: `anatoly/app` (app, announcement reader, HMM)
 - Pull `main` before you start each day: `git pull origin main`
 - Don't commit `state.json` (it holds your personal app data); it's in .gitignore.
