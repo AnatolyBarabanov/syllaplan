@@ -23,8 +23,9 @@ when professors announce changes. CMPSC 441 final project.
 | hmm_tagger.py | HMM tagger: training, Viterbi, forward-backward confidence, evaluation | Anatoly |
 | labeled_announcements.jsonl | Labeled training data for the HMM (grows from the Label data page) | Team |
 | syllabus_augment.py | Training sentences generated from syllabus topics (distant supervision) | Anatoly |
-| syllabi/ | The original syllabi (5 of Anatoly's courses + Alex's CMPSC 446) for testing the extractor | Team |
-| answer_key_extra.json | Answer key for extra syllabi (CMPSC 446), kept out of Anatoly's calendar | Alex |
+| syllabi/ | The original syllabi: 5 of Anatoly's courses, Alex's CMPSC 446, Ergi's CMPSC 412, 413 and 457 | Team |
+| answer_key_extra.json | Answer keys for the teammates' courses (446, 412, 413, 457), kept out of Anatoly's calendar | Alex |
+| syllabi/heldout/, answer_key_heldout.json, build_heldout_key.py | Held-out test set: 17 syllabi (7 departments): Anatoly's past courses, other students' Fall 2026 courses, and repeat copies of the same course. Test only: never tune rules on these | Alex |
 | seed_labels.txt, build_dataset.py | Starter labels in [words|TAG] notation and the script that builds the JSONL | Anatoly |
 | changes.py | Applies / undoes changes, keeps history | Anatoly |
 | loader.py | Free time, busy time, deadlines | Shared |
@@ -37,6 +38,7 @@ when professors announce changes. CMPSC 441 final project.
 - The UI does not need to change for either.
 
 ## Notes
+- Held-out rule: don't open syllabi/heldout/ while writing extraction rules. Run on it once the extractor is done, and report those numbers separately from the dev set (our 9 current syllabi).
 - "Reset all data" in Settings restores the original syllabus data.
 - The demo date is fixed (Settings) so the presentation always shows the same week.
 - Parts of this code were drafted with AI assistance (disclose in the report).
@@ -81,6 +83,6 @@ when professors announce changes. CMPSC 441 final project.
   - Alex: `alex/extractor` (extract_syllabus in interfaces.py, plus your own new files)
   - Ergi: `ergi/scheduler` (schedule in interfaces.py, plus your own new files)
   - Anatoly: `anatoly/app` (app, announcement reader, HMM)
-- Pull `main` before you start each day: `git pull origin main`
+- Pull the main branch (`master`) before you start each day: `git pull origin master`
 - Don't commit `state.json` (it holds your personal app data); it's in .gitignore.
 - Labeled data (`labeled_announcements.jsonl`) is shared: pull before labeling, push right after, to avoid conflicts.

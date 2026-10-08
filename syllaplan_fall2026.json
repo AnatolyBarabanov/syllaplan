@@ -572,7 +572,8 @@
           "notes": "Date TBD; window = university finals week."
         }
       ],
-      "source_file": "ae15a9bb-attachment.txt"
+      "source_file": "ae15a9bb-attachment.txt",
+      "course_type": "mixed"
     },
     {
       "id": "CMPSC463",
@@ -826,7 +827,8 @@
           "notes": "Weight included in Project-2. Schedule shows sequence, not absolute dates."
         }
       ],
-      "source_file": "e2eec044-attachment.txt"
+      "source_file": "e2eec044-attachment.txt",
+      "course_type": "mixed"
     },
     {
       "id": "CMPSC470",
@@ -995,7 +997,8 @@
           "notes": "No date given; late submissions not accepted for exams or the final."
         }
       ],
-      "source_file": "e63eebd8-attachment.txt"
+      "source_file": "e63eebd8-attachment.txt",
+      "course_type": "exam-based"
     },
     {
       "id": "CMPSC488",
@@ -1185,7 +1188,8 @@
           "notes": "Dates not given."
         }
       ],
-      "source_file": "4205b857-attachment.txt"
+      "source_file": "4205b857-attachment.txt",
+      "course_type": "project-based"
     },
     {
       "id": "CMPSC460",
@@ -1697,7 +1701,8 @@
           "notes": "Final project deliverable dates to be announced."
         }
       ],
-      "source_file": "7c75b101-CMPSC_460_DRMEJIA_FA2026.pdf"
+      "source_file": "7c75b101-CMPSC_460_DRMEJIA_FA2026.pdf",
+      "course_type": "mixed"
     }
   ],
   "flags": [

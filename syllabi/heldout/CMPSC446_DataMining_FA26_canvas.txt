@@ -1,0 +1,94 @@
+CMPSC 446: Data Mining
+Fall 2026, Iqra Ameer
+Office Location:    315, Academic Building   
+Office Phone:        215-881-7330
+Email ID:                 iqa5148@psu.edu
+Student Hours:         T, Th: 3:00 PM – 4:30 PM (Zoom or in-person – Appointment only – through Starfish), M: 4:30 PM – 6:30 PM (Zoom – Appointment only – through Starfish)
+Class Meeting Hours:  T, Th:  10:35 AM – 11:50 AM
+Classroom: Woodland Building 345
+ 
+Course Description
+Data Mining is the process of discovering patterns, correlations, and trends in large data sets. This course is designed to provide an overview of the data mining process, with an emphasis on data management, pattern discovery, and cluster analysis. Data management includes data selection, cleaning, clustering, visualization, and distributed data storage and processing. The course covers pattern mining concepts, including pattern discovery concepts, efficient pattern mining algorithms, and graph pattern mining. The classification problem is illustrated through decision tree algorithms and ensemble methods. Basic concepts of cluster analysis are introduced, followed by typical clustering algorithms, including partitioning methods, hierarchical clustering, and graph clustering. Applications of cluster analysis are also covered. The course concludes with a study of data mining in the context of graphs used to model a wide range of networks, from social networks to biological networks to web pages on the Internet.
+ 
+Course Objectives
+To provide a comprehensive introduction to data mining
+To develop a conceptual and theoretical understanding of the data mining process
+To provide hands-on experience in the implementation and evaluation of data mining algorithms and tools
+To develop an interest in data mining research
+ 
+Course Activities
+Classes will often begin with a discussion of homework and the reading assignment, followed by lecture or group activities to grapple with new concepts. The homework will be posted on Canvas, which will be introduced on the first day of class. In addition to individual homework, there will be individual/team projects to explore datasets and state-of-the-art techniques related to different disciplines. This course requires reading, electronic assignments, projects, midterm exams, and a comprehensive final examination.
+ 
+Course Materials
+We will be reading texts from many sources. Most discussions will be from:
+Data Mining: Concepts and Techniques Book by Jiawei HanLinks to an external site.
+To install Python on your computer, visit https://www.python.org/downloads/Links to an external site. and download Python 3.x.x.
+Python IDE: To download PyCharm IDE, visit https://www.jetbrains.com/pycharm/Links to an external site.
+ 
+Use of electronics
+Computers, laptops, and other similar computing devices may be used during the class period provided the student is working related to CMPSC-446 coursework. Please put your Laptop, cell phones, pagers, and other devices in silent mode before class starts.
+Course Evaluation
+Homework will be assigned on almost every meeting day. The handwritten parts, if any, of homework are due at the beginning of class. The electronic submission part is also due by the beginning of class or as specified in the canvas assignment.  You will receive full credit on homework if the homework is complete and on time, even if there are a few acceptable mistakes.
+ 
+GRADING EVALUATION
+Assignments, Case Studies & Participation
+20%
+Quizzes
+15%
+Midterm Exam
+15%
+Individual Project
+10%
+Final Group Project
+15%
+Final Exam
+25%
+ 
+ 
+Grade
+Percentage
+A
+93-100
+A-
+90-92
+B+
+87-89
+B
+84-86
+B-
+80-83
+C+
+77-79
+C
+70-76
+D
+60-69
+F
+Below 60
+ 
+Assignments: The due date for the assignments will be announced by the instructor.
+Projects:
+Each project requires a report submission. The instructor would define the format of the report.
+For the final project, students may choose their own project title/domain after a discussion with the instructor. The instructor would define the project scope.
+Students need to perform a formal presentation for the final project.
+ 
+Total Case Studies: 1 – 3 (industry-based case study)
+Total Projects: 2 (1 individual project and 1 group project).
+ 
+Final Project Deliverables due dates:  will be announced by the Instructor.
+ 
+Course Policies
+We will meet for 2 hours and 30 minutes a week. Lectures will be in-person.
+Course materials, including assignments & projects, will be posted in Canvas. Check frequently.
+Assignments have to be submitted on time. 5% of points would be detected per day if submitted past the deadline. Late assignments are accepted without penalty in a case of a verifiable medical or other emergency. Don’t modify your assignment after class unless you are ok with the late penalty.
+The individual/team projects will generally be available 2 weeks in advance of the due date. During team projects, you will pair with another student/s (varies for each project) to complete the project. Project pairings may be revised or discontinued at the discretion of the instructor. Each partner will earn grades based on their individual contributions to their project/assignment.
+Programming projects/assignments require a minimum set of source code comments as part of the grading rubric for the assignment.
+You should be reading the textbook/web sources prior to attending the class, prepare to review the materials you have read and ask insightful questions about the material, and contribute to the discussion of the design and implementation of the concepts we cover.
+Appointments for office hours must be prearranged in advance via email.
+I expect each one of the students to have a one-to-one in-person/zoom meeting at least twice a semester to discuss their performance.
+Students have one week following the return of graded work to dispute grades. After the one-week time frame, re-grading or adjusting grades will not be performed. This one-week window starts from the time the material is returned to you (or made available to you), regardless if you attend the class in which it is returned or not.
+I do not scale grades. There are opportunities for assignments resubmission and some extra credit from time to time. Take advantage of the extra credit opportunities as they arise.
+Extra credits that are awarded to only you are discrimination. Don't ask for it; you won't get it. "Doing extra work" to bring up a poor overall grade is not offered. There is a large amount of work in this class to sufficiently determine your aptitude for this material.
+ 
+Usage of AI tools:
+The instructor will provide guidance on the use and permission of AI tools for each assignment and project. AI tools may be employed to enhance learning and support your academic work, provided their use is transparent and ethical. Students must disclose any AI tools used in their assignments and projects, ensuring that all AI-generated content is appropriately cited and integrated into their original work. It is essential that AI aids, rather than replaces, your own intellectual effort and creativity. Plagiarism, unauthorized assistance, and misrepresentation of AI contributions are prohibited and will result in disciplinary action. For any questions or clarifications on this policy, students should consult the instructor.

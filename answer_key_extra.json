@@ -1,9 +1,12 @@
 {
-  "note": "Extra answer-key courses for testing the syllabus extractor. Same format as syllaplan_fall2026.json courses. Drafted with AI assistance from the syllabus text: verify by hand.",
+  "note": "Extra answer-key courses (teammates' courses) for testing the syllabus extractor; same format as syllaplan_fall2026.json plus a course_type label. Drafted with AI assistance from the syllabus text: verify by hand. SyllaPlan tracks only quizzes, exams, projects and presentations (no homework or labs).",
   "flags": [
     "CMPSC 446: Thanksgiving rows disagree with the university calendar (11/19 and 11/24 marked as holiday; Peer Review on 11/26, which is Thanksgiving Day).",
     "CMPSC 446: the 12/10/26 row has no weekday letter.",
-    "CMPSC 446: same template as CMPSC 441 (same instructor) - a good check that rules built on 441 generalize."
+    "CMPSC 446: same template as CMPSC 441 (same instructor) - a good check that rules built on 441 generalize.",
+    "CMPSC 413: dates printed with the wrong year (2025) - weekdays fit 2026.",
+    "CMPSC 412/413: 'missed quizzes' policy text but no quizzes in grading.",
+    "CMPSC 457: no meeting times; .doc format."
   ],
   "courses": [
     {
@@ -479,7 +482,474 @@
           "notes": "Date TBD; conducted online through a third party."
         }
       ],
-      "source_file": "syllabi/CMPSC446_DataMining_Alex.txt"
+      "source_file": "syllabi/CMPSC446_DataMining_Alex.txt",
+      "course_type": "mixed"
+    },
+    {
+      "id": "CMPSC412",
+      "code": "CMPSC 412",
+      "section": null,
+      "title": "Data Structures Lab",
+      "instructor": "Vinayak Elangovan",
+      "owner": "Ergi (teammate) - not part of Anatoly's schedule",
+      "course_type": "project-based",
+      "meetings": [
+        {
+          "days": [
+            "TU"
+          ],
+          "start": "10:35",
+          "end": "11:50",
+          "location": "Academic Building 210",
+          "modality": "in_person"
+        }
+      ],
+      "grading": [
+        {
+          "component": "labs",
+          "label": "In-class Lab Assignments (Lab 1-8)",
+          "weight": 0.8,
+          "count": 8
+        },
+        {
+          "component": "final_lab",
+          "label": "Final Lab Exercise",
+          "weight": 0.2
+        }
+      ],
+      "recurring": [
+        {
+          "type": "assignment",
+          "grading_component": "labs",
+          "rule": "Assignment and demonstration due dates announced by the instructor; demo each lab in person within 2 weeks of the deadline.",
+          "dates": null
+        }
+      ],
+      "schedule": [
+        {
+          "date": "2026-08-25",
+          "week": null,
+          "topic": "Introduction"
+        },
+        {
+          "date": "2026-09-01",
+          "week": null,
+          "topic": "Lab: 1 – Lists and Dictionaries"
+        },
+        {
+          "date": "2026-09-08",
+          "week": null,
+          "topic": "Lab: 2 -  Arrays and Vectors"
+        },
+        {
+          "date": "2026-09-15",
+          "week": null,
+          "topic": "Lab: 3 – Stacks, Queues and Deques"
+        },
+        {
+          "date": "2026-09-22",
+          "week": null,
+          "topic": "Lab: 4 -  Algorithm Analysis and Searching & Sorting Algorithms"
+        },
+        {
+          "date": "2026-09-29",
+          "week": null,
+          "topic": "Lab: 4 -   Algorithm Analysis and Searching & Sorting Algorithms"
+        },
+        {
+          "date": "2026-10-06",
+          "week": null,
+          "topic": "Lab: 5 - Trees"
+        },
+        {
+          "date": "2026-10-13",
+          "week": null,
+          "topic": "Lab: 5 - Trees"
+        },
+        {
+          "date": "2026-10-20",
+          "week": null,
+          "topic": "Lab: 6 -  Trees"
+        },
+        {
+          "date": "2026-10-27",
+          "week": null,
+          "topic": "Lab: 7 -  Graphs"
+        },
+        {
+          "date": "2026-11-03",
+          "week": null,
+          "topic": "Lab: 7  - Graphs"
+        },
+        {
+          "date": "2026-11-10",
+          "week": null,
+          "topic": "Lab: 8 – Data Structures comparison"
+        },
+        {
+          "date": "2026-11-17",
+          "week": null,
+          "topic": "Lab: 8 – Data Structures comparison"
+        },
+        {
+          "date": "2026-12-01",
+          "week": null,
+          "topic": "Lab: 9 – Build your own data structure (Brief overview – presentation)"
+        },
+        {
+          "date": "2026-12-08",
+          "week": null,
+          "topic": "Lab: 9 – Build your own data structure (Brief overview – presentation)"
+        }
+      ],
+      "events": [
+        {
+          "id": "CMPSC412-final-presentation",
+          "course": "CMPSC412",
+          "type": "presentation",
+          "title": "Lab 9: Build your own data structure (presentation)",
+          "date": "2026-12-01",
+          "time": null,
+          "date_precision": "range",
+          "window": {
+            "start": "2026-12-01",
+            "end": "2026-12-08"
+          },
+          "week": null,
+          "grading_component": "final_lab",
+          "weight": null,
+          "weight_derived": false,
+          "topics": [
+            "Build your own data structure"
+          ],
+          "source": {
+            "file": "CMPSC 412 syllabus",
+            "text": "12/01/2026 T / 12/08/2026 T Lab: 9 - Build your own data structure (Brief overview - presentation)"
+          }
+        },
+        {
+          "id": "CMPSC412-final-lab",
+          "course": "CMPSC412",
+          "type": "project_deliverable",
+          "title": "Lab 9: Final Lab Exercise",
+          "date": null,
+          "time": null,
+          "date_precision": "unknown",
+          "window": {
+            "start": "2026-12-07",
+            "end": "2026-12-17"
+          },
+          "week": null,
+          "grading_component": "final_lab",
+          "weight": 0.2,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 412 syllabus",
+            "text": "TBD ... Lab: 9 Final submissions / Final Exercise Deliverables due dates: will be announced"
+          },
+          "notes": "Grading table counts Labs 1-8 (80%) plus the Final Lab Exercise (20%); the schedule calls the final exercise 'Lab 9'."
+        }
+      ],
+      "source_file": "syllabi/CMPSC412_DataStructuresLab_Ergi.txt",
+      "flags": [
+        "Policy text mentions 'missed quizzes' and a 'final exam', but the grading table has neither: boilerplate, not real events.",
+        "Schedule lists 'Lab 9' (build your own data structure, presentations 12/01 and 12/08) while grading counts Labs 1-8 + Final Lab Exercise.",
+        "Labs 1-8 (80%) are graded assignments; SyllaPlan does not track homework or labs as deadlines, so they are not events here."
+      ]
+    },
+    {
+      "id": "CMPSC413",
+      "code": "CMPSC 413",
+      "section": null,
+      "title": "Algorithms Lab",
+      "instructor": "Vinayak Elangovan",
+      "owner": "Ergi (teammate) - not part of Anatoly's schedule",
+      "course_type": "project-based",
+      "meetings": [
+        {
+          "days": [
+            "TH"
+          ],
+          "start": "10:35",
+          "end": "11:50",
+          "location": "Academic Building 210",
+          "modality": "in_person"
+        }
+      ],
+      "grading": [
+        {
+          "component": "labs",
+          "label": "In-class Lab Assignments (Lab 1-8)",
+          "weight": 0.8,
+          "count": 8
+        },
+        {
+          "component": "final_lab",
+          "label": "Final Lab Exercise",
+          "weight": 0.2
+        }
+      ],
+      "recurring": [
+        {
+          "type": "assignment",
+          "grading_component": "labs",
+          "rule": "Assignment and demonstration due dates announced by the instructor; demo each lab in person within 2 weeks of the deadline.",
+          "dates": null
+        }
+      ],
+      "schedule": [
+        {
+          "date": "2026-08-27",
+          "week": null,
+          "topic": "Introduction"
+        },
+        {
+          "date": "2026-09-03",
+          "week": null,
+          "topic": "Lab: 1 Algorithm Analysis"
+        },
+        {
+          "date": "2026-09-10",
+          "week": null,
+          "topic": "Lab: 2 Sorting and Searching Algorithms Comparison"
+        },
+        {
+          "date": "2026-09-17",
+          "week": null,
+          "topic": "Lab: 3 String Matching Algorithms"
+        },
+        {
+          "date": "2026-09-24",
+          "week": null,
+          "topic": "Lab: 3 String Matching Algorithms"
+        },
+        {
+          "date": "2026-10-01",
+          "week": null,
+          "topic": "Lab: 4 Priority Queues"
+        },
+        {
+          "date": "2026-10-08",
+          "week": null,
+          "topic": "Lab: 4 Priority Queues"
+        },
+        {
+          "date": "2026-10-15",
+          "week": null,
+          "topic": "Lab: 5 Matrix Multiplication - Strassen’s Algorithm"
+        },
+        {
+          "date": "2026-10-22",
+          "week": null,
+          "topic": "Lab: 6 Data Compression Algorithm - Huffman Coding"
+        },
+        {
+          "date": "2026-10-29",
+          "week": null,
+          "topic": "Lab: 6 Data Compression Algorithm - Huffman Coding"
+        },
+        {
+          "date": "2026-11-05",
+          "week": null,
+          "topic": "Lab: 7 Red Black Tree"
+        },
+        {
+          "date": "2026-11-12",
+          "week": null,
+          "topic": "Lab: 7 Red Black Tree"
+        },
+        {
+          "date": "2026-11-19",
+          "week": null,
+          "topic": "Lab: 8 MST"
+        },
+        {
+          "date": "2026-12-03",
+          "week": null,
+          "topic": "Lab: 9 Graph Traversal and Shortest Path Algorithms"
+        },
+        {
+          "date": "2026-12-10",
+          "week": null,
+          "topic": "Lab: 9 Graph Traversal and Shortest Path Algorithms"
+        }
+      ],
+      "events": [
+        {
+          "id": "CMPSC413-final-lab",
+          "course": "CMPSC413",
+          "type": "project_deliverable",
+          "title": "Lab 9: Final Lab Exercise",
+          "date": null,
+          "time": null,
+          "date_precision": "unknown",
+          "window": {
+            "start": "2026-12-07",
+            "end": "2026-12-17"
+          },
+          "week": null,
+          "grading_component": "final_lab",
+          "weight": 0.2,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 413 syllabus",
+            "text": "TBD ... Lab: 9 Final submissions / Final Exercise Deliverables due dates: will be announced"
+          },
+          "notes": "Grading table counts Labs 1-8 (80%) plus the Final Lab Exercise (20%); the schedule calls the final exercise 'Lab 9'."
+        }
+      ],
+      "source_file": "syllabi/CMPSC413_AlgorithmsLab_Ergi.txt",
+      "flags": [
+        "WRONG YEAR: every schedule date is printed as 2025 (8/27/2025 ... 12/10/2025, 'Thanksgiving Break 11/22/25-11/28/25'), but the weekdays match Fall 2026 - stored here as 2026.",
+        "Policy text mentions 'missed quizzes' and a 'final exam', but the grading table has neither: boilerplate.",
+        "Schedule lists 'Lab 9' (Graph Traversal) while grading counts Labs 1-8 + Final Lab Exercise.",
+        "Labs 1-8 (80%) are graded assignments; SyllaPlan does not track homework or labs as deadlines, so they are not events here."
+      ]
+    },
+    {
+      "id": "CMPSC457",
+      "code": "CMPSC 457",
+      "section": null,
+      "title": "Computer Graphics Algorithms",
+      "instructor": "Yi Yang",
+      "owner": "Ergi (teammate) - not part of Anatoly's schedule",
+      "course_type": "project-based",
+      "meetings": [],
+      "grading": [
+        {
+          "component": "labs_demos",
+          "label": "Lab and Demo",
+          "weight": 0.6
+        },
+        {
+          "component": "final_project",
+          "label": "Final Project",
+          "weight": 0.2
+        },
+        {
+          "component": "participation",
+          "label": "Class Participation",
+          "weight": 0.2
+        }
+      ],
+      "recurring": [
+        {
+          "type": "assignment",
+          "grading_component": "labs_demos",
+          "rule": "Lab demo required before the lab report; late reports/demos lose 10 points per week.",
+          "dates": null
+        }
+      ],
+      "schedule": [
+        {
+          "date": null,
+          "week": 1,
+          "topic": "Chapter 1: Overview of WebGL; Chapter 2: Your First Step with WebGL"
+        },
+        {
+          "date": null,
+          "week": 2,
+          "topic": "Chapter 3: Drawing and Transforming Triangles"
+        },
+        {
+          "date": null,
+          "week": 3,
+          "topic": "Chapter 4: More transformations and Basic Animation"
+        },
+        {
+          "date": null,
+          "week": 4,
+          "topic": "Chapter 4: More transformations and Basic Animation"
+        },
+        {
+          "date": null,
+          "week": 5,
+          "topic": "Chapter 5: Using Colors and Texture Images"
+        },
+        {
+          "date": null,
+          "week": 6,
+          "topic": "Chapter 5: Using Colors and Texture Images"
+        },
+        {
+          "date": null,
+          "week": 7,
+          "topic": "Chapter 6: The OpenGL ES Shading Language (GLSL ES)"
+        },
+        {
+          "date": null,
+          "week": 8,
+          "topic": "Chapter 6: The OpenGL ES Shading Language (GLSL ES)"
+        },
+        {
+          "date": null,
+          "week": 9,
+          "topic": "Chapter 7: Toward the 3D World"
+        },
+        {
+          "date": null,
+          "week": 10,
+          "topic": "Chapter 7: Toward the 3D World"
+        },
+        {
+          "date": null,
+          "week": 11,
+          "topic": "Chapter 8: Lighting Objects"
+        },
+        {
+          "date": null,
+          "week": 12,
+          "topic": "Chapter 8: Lighting Objects"
+        },
+        {
+          "date": null,
+          "week": 13,
+          "topic": "Chapter 9: Hierarchical Objects"
+        },
+        {
+          "date": null,
+          "week": 14,
+          "topic": "Final Presentation"
+        },
+        {
+          "date": null,
+          "week": 15,
+          "topic": "Final Presentation"
+        }
+      ],
+      "events": [
+        {
+          "id": "CMPSC457-final-presentation",
+          "course": "CMPSC457",
+          "type": "presentation",
+          "title": "Final Project Presentation",
+          "date": null,
+          "time": null,
+          "date_precision": "week",
+          "window": {
+            "start": "2026-11-30",
+            "end": "2026-12-11"
+          },
+          "week": 14,
+          "grading_component": "final_project",
+          "weight": 0.2,
+          "weight_derived": false,
+          "topics": [],
+          "source": {
+            "file": "CMPSC 457 syllabus",
+            "text": "14 Final Presentation / 15 Final Presentation; Final Project -- 20% (Only submit your report after lab demo)"
+          },
+          "notes": "Weeks 14-15 (Thanksgiving week not counted). Report submitted after the demo; exact dates not given."
+        }
+      ],
+      "source_file": "syllabi/CMPSC457_ComputerGraphics_Ergi.doc",
+      "flags": [
+        "No class meeting days or times anywhere in the syllabus (only the room, Woodland 133B).",
+        "Old .doc (Word 97-2003) format; the file's metadata still carries a 1997 template title.",
+        "Number of labs not stated; schedule is chapters by week, not lab numbers."
+      ]
     }
   ]
 }

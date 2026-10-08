@@ -1,0 +1,252 @@
+CMPSC 413: Algorithms Lab
+Fall 2026, Vinayak Elangovan 
+Office Location:    Academic Building 317                                           
+Office Phone:        215-881-7852
+Email ID:                 mailto:vue9@psu.edu
+Student Hours:      T, Th: 1:00 PM – 2:30 PM (Zoom and In-person, Appointment only – through Starfish), M, W: 10:00 AM – 11:00 AM (Zoom, Appointment only – through Starfish)
+Classroom: Academic Building 210
+Class Meeting Hours:  Thursdays: 10:35 am – 11:50 am
+ 
+    1    Course Description 
+This is an upper-level course in Computer Science (CS) that is focused on design and development of efficient algorithms. Topics includes Programming with common algorithm design techniques; divide and conquer, greedy method, dynamic programming, and tree and graph traversals. 
+Concurrent: CMPSC463 
+Note: you should not take this course if you are not taking or haven't taken CMPSC 463.
+ 
+    2    Course Objectives 
+    •    To provide the students with a foundation/tool for the study of the design and analysis of algorithms
+    •    To provide the students with the ability to design and analyze efficient algorithms as needed to solve problems.
+ 
+    3    Course Activities 
+Classes will often begin with a discussion of homework and the reading assignment, followed by lecture or group activities to grapple with new concepts. The homework will be posted on Canvas, which will be introduced on the first day of class. In addition to individual homework, there will be individual/team projects to explore datasets related to different disciplines. This course requires reading, electronic assignments, projects, midterm exam and a comprehensive final examination.
+ 
+    4    Course Materials 
+We will be reading texts from many sources, but they are all free to students. Most discussions will be from:
+    •    https://runestone.academy/runestone/books/published/pythonds/index.html
+    •    Data Structures and Algorithms in Python Book by Michael H. Goldwasser, Michael T. Goodrich, and Roberto Tamassia
+    •    Data Structures and Algorithms using Python Book by Rance D. Necaise
+To install python in your computer, visit https://www.python.org/downloads/   and download Python 3.x.x.     Python IDE:  To download PyCharm IDE, visit https://www.jetbrains.com/pycharm/
+Other important sources:
+    •    http://www.pythontutor.com/
+    •    https://www.cs.usfca.edu/~galles/visualization/Algorithms.html
+    •    https://visualgo.net/en
+ 
+    5    Use of electronics 
+Please put your Laptop, cell phones, pagers and other devices in silent mode before class starts. Computers, laptops, and other similar computing devices may be used during the class period provided the student is working related to CMPSC-413 course work.   
+    6    Course Evaluation
+Homework will be assigned on almost every meeting day. The handwritten parts, if any, of homework is due at the beginning of class. The electronic submission part is also due by the beginning of class except for any highlighted questions, which are due by 10 pm on the day before class.   You will receive full credit on homework if the homework is complete and on time, even if there are a few acceptablemistakes. 
+ 
+GRADING EVALUATION
+In-class Lab Assignments (Lab:1-8)
+80%
+Final Lab Exercise
+20%
+ 
+Grade breakdown by assessment and percentage:
+Letter Grade
+Range
+A
+100% to 93%
+A-
+< 93% to 90%
+B+
+< 90% to 87%
+B
+< 87% to 83%
+B-
+< 83% to 80%
+C+
+< 80% to 77%
+C
+< 77% to 70%
+D
+< 70% to 60%
+F
+< 60% to 0%
+ 
+Course Policies
+    •    We will meet 1 hour and 15 minutes a week. Lectures will be in-person.   
+    •    Course materials, exercises, including announcements, will be posted in Canvas. Check frequently. 
+    •    Assignments have to be submitted on time. 5% of points would be detected per day if submitted past the deadline. Late assignments are accepted without penalty in a case of a verifiable medical or other emergency. Don’t modify your assignment after class, unless you are ok with the late penalty. 
+    •    Every assignment should include a paragraph with your understanding about the assignment i.e. what did you understand from this assignment?
+    •    Students need to demonstrate each lab exercises to the instructor(in-person) within 2 weeks from the submission deadline. 
+    •    Some assignments require a zoom recording submission for demonstration. The zoom recorded video or link should be submitted within the assignment submission deadline.
+    •    Each lab assignment requires a minimum set of source code comments as part of the
+grading rubric for the assignment. 
+    •    You should be reading the textbook/web sources, prior to attending the class, prepare to review the materials you have read and ask insightful questions about the material and contribute to the discussion of the design and implementation of the concepts we cover.
+    •    Appointments for office hours must be prearranged in advance, via email.
+    •    I except each one of the students to have a one-to-one in-person/zoom meeting at least twice a semester to discuss about your performance. 
+    •    Students have one week following the return of graded work to dispute grades. After
+the one-week time frame, re-grading or adjusting grades will not be performed. This
+one-week window starts from the time the material is return to you (or made available to you) regardless if you attend class in which it is returned or not.
+    •    I do not to scale grades. There are opportunities for assignments resubmission, and some extra credit from time to time. Take advantage of the extra credit opportunities as they arise.
+    •    Extra credits that are awarded to only you are discrimination. Don't ask for it; you won't get it. "Doing extra work" to bring up a poor overall grade is not offered. There is a large amount of work in this class to sufficiently determine your aptitude for this material.
+    •    Each assignment requires a report submission. Instructor would define the format of the report.
+    •    For the final lab assignment, students may choose their own project title/domain after a discussion with the instructor. Instructor would define the final exercise scope.
+Usage of AI tools:
+The instructor will provide guidance on the use and permission of AI tools for each assignment and project. AI tools may be employed to enhance learning and support your academic work, provided their use is transparent and ethical. Students must disclose any AI tools used in their assignments and projects, ensuring that all AI-generated content is appropriately cited and integrated into their original work. It is essential that AI aids, rather than replaces, your own intellectual effort and creativity. Plagiarism, unauthorized assistance, and misrepresentation of AI contributions are prohibited and will result in disciplinary action. For any questions or clarifications on this policy, students should consult the instructor.
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+    7    Course Schedule 
+ 
+8/27/2025
+Th
+Introduction 
+9/03/2025
+Th
+Lab: 1 Algorithm Analysis
+9/10/2025
+Th
+Lab: 2 Sorting and Searching Algorithms Comparison
+9/17/2025
+Th
+Lab: 3 String Matching Algorithms
+9/24/2025
+Th
+Lab: 3 String Matching Algorithms
+10/01/2025
+Th
+Lab: 4 Priority Queues
+10/08/2025
+Th
+Lab: 4 Priority Queues
+10/15/2025
+Th
+Lab: 5 Matrix Multiplication - Strassen’s Algorithm
+10/22/2025
+Th
+Lab: 6 Data Compression Algorithm - Huffman Coding
+10/29/2025
+Th
+Lab: 6 Data Compression Algorithm - Huffman Coding
+11/05/2025
+Th
+Lab: 7 Red Black Tree
+11/12/2025
+Th
+Lab: 7 Red Black Tree
+11/19/2025
+Th
+Lab: 8 MST
+ 
+ 
+Thanksgiving Break – 11/22/25 – 11/28/25
+12/03/2025
+Th
+Lab: 9 Graph Traversal and Shortest Path Algorithms
+12/10/2025
+Th
+Lab: 9 Graph Traversal and Shortest Path Algorithms
+TBD
+Th
+Lab: 9 Final Deliverables
+ 
+Assignments: Due date of Assignments and demonstration will be announced by the instructor.
+Final Exercise Deliverables due dates:  will be announced by the instructor.
+ 
+Few important deadlines:­
+Intent (Apply) to Graduate on LionPATH (https://www.registrar.psu.edu/graduation/intent.cfm)
+Monday, August 17 - Tuesday, September 15
+Classes begin
+Monday, August 24
+Regular drop  (https://www.registrar.psu.edu/registration/adding-dropping-auditing-courses.cfm)
+Deadline Saturday, August 29 at 11:59 P.M.
+Regular add (https://www.registrar.psu.edu/registration/adding-dropping-auditing-courses.cfm)
+Deadline Sunday, August 30 at 11:59 P.M.
+Late Drop (https://www.registrar.psu.edu/registration/adding-dropping-auditing-courses.cfm)
+Begins Sunday, August 30
+Final Exam Conflict (https://www.registrar.psu.edu/exams/final-exams.cfm)
+Filling period Monday, September 28 - Sunday, October 25
+Late Registration  (https://www.registrar.psu.edu/registration/late-registration.cfm)
+Begins Monday, August 31
+Late Add
+Deadline - Friday, November 13 at 11:59 P.M. 
+Late Drop (https://www.registrar.psu.edu/registration/adding-dropping-auditing-courses.cfm)
+Deadline - Friday, November 13 at 11:59 P.M.
+Declare Concurrent Majors, Minors, or Certificates -Deadline (Graduating Students)
+Deadline (Graduating Students) - Friday, November 13 
+Thanksgiving Holiday (No classes)
+Sunday, November 22 – Saturday, November 28
+Classes End
+Friday, December 11
+Final Exams
+Monday, December 14 - Thursday, December 17
+ 
+Weather Cancellations
+In the event that a class is cancelled due to inclement weather, please log in to our Canvas site prior to class time to see if an alternate, online assignment has been posted. 
+ 
+Attendance Policy:
+Attendance is mandatory.  Student attendance history will be recorded and can be viewed using Canvas. If you are unable to attend class due to illness or circumstance beyond your control, you must notify the instructor by e-mail or phone before class. If you have less than 70% attendance, you will be directly awarded ‘F’ grade.
+ 
+Examination and Assignment Policy:
+Missed quizzes without prior instructor notification will result in a zero-grade value. The student has 3 days to make arrangement with the instructor for scheduling a make-up quiz.  Missed final exam without prior instructor notification and approval will result in a zero-grade value.  Instructor will provide the details during the semester. 
+ 
+Other Polices and Statements:
+ 
+Academic Integrity: 
+This course adheres to University Senate Policy: “Academic integrity is the pursuit of scholarly activity in an open, honest, and responsible manner. Academic integrity is a basic guiding principle for all academic activity at The Pennsylvania State University, and all members of the University community are expected to act in accordance with this principle. Consistent with this expectation, the University’s Code of Conduct states that all students should act with personal integrity, respect other students’ dignity, rights, and property, and help create and maintain an environment in which all can succeed through the fruits of their efforts. Academic integrity includes a commitment by all members of the University community not to engage in or tolerate acts of falsification, misrepresentation, or deception. As academic integrity violation is an “intentional, unintentional, or attempted violation of course or assessment policies to gain an academic advantage or to advantage or disadvantage another student academically.” Unless your instructor tells you otherwise, you must complete all coursework entirely on your own, using only sources that have been permitted by your instructor, and you may not assist other students with papers, quizzes, exams, or other assessments. If your instructor allows you to use ideas, images, or word phrases created by another person (e.g., from Course Hero or Chegg) or by generative technology, such as Chat GPT, you must identify their source. You may not submit false or fabricated information, use the same academic work for credit in multiple courses, or share instructional content. Students with questions about academic integrity should ask their instructor before submitting work. 
+Students facing allegations of academic misconduct may not drop/withdraw from the affected course unless they are cleared of wrongdoing (see G-9: Academic Integrity). Attempted drops will be prevented or reversed, and students will be expected to complete course work and meet course deadlines. Students found responsible for academic integrity violations face severe academic outcomes and put themselves at jeopardy for other outcomes which may include ineligibility for Dean’s List, pass/fail elections, and grade forgiveness. Students may also face consequences from their home/major program and/or The Schreyer Honors College.
+For additional details, go to the following websites:
+https://www.abington.psu.edu/academic-integrity-policy
+https://undergrad.psu.edu/aappm/sanctioning-guidelines.html
+ 
+Disability Services:
+Students with disabilities are welcome at Penn State, and every campus has an office for student disability resources (SDR). For further information, please visit the Student Disability Resources website at http://equity.psu.edu/sdr. To receive accommodations, you must contact disability services office at Penn State Abington, complete the Introductory Questionnaire, provide documentation (available at http://equity.psu.edu/sdr/guidelines), and then participate in an intake interview. If your documentation supports your request, the campus disability services office will provide you with an accommodation letter. Please share this letter with your instructors as early as possible and discuss the accommodation with them. You will need to request a new accommodation letter for every semester. If you don't understand the process, contact the SDR Coordinator on campus for assistance.
+At the Penn State Abington campus, you can contact Chavonne Campbell, MSW, Disability Coordinator, at Sutherland 102, by phone at 215.881.7962, or by email at mailto:ccc5786@psu.edu.
+ 
+Helpful links:
+    1    Abington SDR website: https://abington.psu.edu/disability
+    1    University Park SDR website: https://equity.psu.edu/sdr
+    2    Introductory Questionnaire: https://equity.psu.edu/sdrintro
+To start the process of requesting academic accommodations for a documented disability.
+    1    Documentation guidelines: https://equity.psu.edu/sdrdocumentation
+Explanation of what documentation you need to submit.
+    1    Secure Upload Tool: https://equity.psu.edu/sdrupload
+Please do not send personal medical files through email, please upload them with this secure upload tool.
+ 
+Nondiscrimination Statement:
+The Pennsylvania State University is committed to equal access to programs, facilities, admission and employment for all persons.  It is the policy of the University to maintain an environment free of harassment and free of discrimination against any person because of age, race, color, ancestry, national origin, religion, creed, service in the uniformed services (as defined in state and federal law), veteran status, sex, sexual orientation, marital or family status, pregnancy, pregnancy-related conditions, physical or mental disability, gender, perceived gender, gender identity, genetic information or political ideas.  Discriminatory conduct and harassment, as well as sexual misconduct and relationship violence, violates the dignity of individuals, impedes the realization of the University’s educational mission, and will not be tolerated.
+Direct all inquiries regarding the nondiscrimination policy to:
+Affirmative Action Office
+The Pennsylvania State University
+328 Boucke Building
+University Park, PA 16802-5901
+Email: aao@psu.edu
+Tel: (814) 863-0471
+ 
+Diversity Statement:
+I consider this classroom to be a place where you will be treated with respect.  All members of this class are expected to contribute to a respectful, welcoming and inclusive environment for every other member of the class.  Penn State is “committed to creating an educational environment which is free from intolerance directed toward individuals or groups and strives to create and maintain an environment that fosters respect for others” as stated in Policy AD29 Statement on Intolerance (http://guru.psu.edu/policies/AD29.html).
+ 
+Mandated Reporting Statement:
+Penn State’s policies require me, as a faculty member, to share information about incidents of sex-based discrimination and harassment (discrimination, harassment, sexual harassment, sexual misconduct, dating violence, domestic violence, stalking, and retaliation) with Penn State’s Title IX coordinator or deputy coordinators, regardless of whether the incidents are stated to me in person or shared by students as part of their coursework.  For more information regarding the University's policies and procedures for responding to reports of sexual or gender-based harassment or misconduct, please visit http://titleix.psu.edu (http://titleix.psu.edu/). Additionally, I am required to make a report on any reasonable suspicion of child abuse in accordance with the Pennsylvania Child Protective Services Law (http://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/23/00.063..HTM).
+ 
+Safe Zone Statement:
+I am a member of the Penn State Safe Zone Ally Network, and I am available to listen and support you in a safe and private manner.  As a Safe Zone Ally, I can help you connect with resources on campus to address problems you may face that interfere with your academic and social success on campus as it relates to issues surrounding sexual orientation and gender identity.  My goal is to help you be successful and to maintain a safe and equitable campus.
+For more information: https://www.abington.psu.edu/safer-people-safer-places
+ 
+Penn State Principles
+The Pennsylvania State University is a community dedicated to personal and academic excellence. The Penn State Principles were developed to embody the values that we hope our students, faculty, staff, administration, and alumni possess. At the same time, the University is strongly committed to freedom of expression. Consequently, these Principles do not constitute University policy and are not intended to interfere in any way with an individual’s academic or personal freedoms. We hope, however, that individuals will voluntarily endorse these common principles, thereby contributing to the traditions and scholarly heritage left by those who preceded them and will thus leave Penn State a better place for those who follow.
+ 
+I will respect the dignity of all individuals within the Penn State community.  The University is committed to creating and maintaining an educational environment that respects the right of all individuals to participate fully in the community. Actions motivated by hate, prejudice, or intolerance violate this principle. I will not engage in any behaviors that compromise or demean the dignity of individuals or groups, including intimidation, stalking, harassment, discrimination, taunting, ridiculing, insulting, or acts of violence. I will demonstrate respect for others by striving to learn from differences between people, ideas, and opinions and by avoiding behaviors that inhibit the ability of other community members to feel safe or welcome as they pursue their academic goals.
+ 
+I will practice academic integrity.  Academic integrity is a basic guiding principle for all academic activity at Penn State University, allowing the pursuit of scholarly activity in an open, honest, and responsible manner. In accordance with the University Code of Conduct, I will practice integrity in regard to all academic assignments. I will not engage in or tolerate acts of falsification, misrepresentation or deception because such acts of dishonesty violate the fundamental ethical principles of the University community and compromise the worth of work completed by others.
+ 
+I will demonstrate social and personal responsibility.  The University is a community that promotes learning; any behaviors that are inconsistent with that goal are unacceptable. Irresponsible behaviors, including alcohol or drug abuse and the use of violence against people or property, undermine the educational climate by threatening the physical and mental health of members of the community. I will exercise personal responsibility for my actions and I will make sure that my actions do not interfere with the academic and social environment of the University. I will maintain a high standard of behavior by adhering to the Code of Conduct and respecting the rights of others.
+ 
+I will be responsible for my own academic progress and agree to comply with all University policies.  The University allows students to identify and achieve their academic goals by providing the information needed to plan the chosen program of study and the necessary educational opportunities, but students assume final responsibility for course scheduling, program planning, and the successful completion of graduation requirements. I will be responsible for seeking the academic and career information needed to meet my educational goals by becoming knowledgeable about the relevant policies, procedures, and rules of the University and academic program, by consulting and meeting with my adviser, and by successfully completing all of the requirements for graduation.
+ 
+Penn State Values
+Integrity: We act with integrity and honesty in accordance with the highest academic, professional, and ethical standards.
+Respect: We respect and honor the dignity of each person, embrace civil discourse, and foster a diverse and inclusive community.
+Responsibility: We act responsibly, and we are accountable for our decisions, actions, and their consequences.
+Discovery: We seek and create new knowledge and understanding, and foster creativity and innovation, for the benefit of our communities, society, and the environment.
+Excellence: We strive for excellence in all our endeavors as individuals, an institution, and a leader in higher education.
+Community: We work together for the betterment of our University, the communities we serve, and the world

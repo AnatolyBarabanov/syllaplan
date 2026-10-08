@@ -185,7 +185,7 @@ elif page == "Add change":
             q1, q2 = st.columns(2)
             q_course = q1.selectbox("Course", [c["id"] for c in courses], format_func=lambda x: S.course_code(state, x),
                                     key="q_course")
-            q_type = q2.selectbox("What", ["quiz", "exam", "assignment", "presentation", "project_deliverable"],
+            q_type = q2.selectbox("What", ["quiz", "exam", "final_exam", "presentation", "project_deliverable"],
                                   format_func=lambda x: S.TYPE_LABELS.get(x, x), key="q_type")
             nxt = S.next_class(state, q_course)
             when_choice = st.radio("When", ["Next class", "Pick a date"], horizontal=True, key="q_when",

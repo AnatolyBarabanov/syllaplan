@@ -6,7 +6,7 @@ signature that the app calls. Teammates replace the body with their real
 implementation; the app does not need to change.
 
     Alex  -> extract_syllabus()   (NLP: syllabus document -> course dict)
-    Erji  -> schedule()           (Search: deadlines + free time -> study sessions)
+    Ergi  -> schedule()           (Search: deadlines + free time -> study sessions)
     App   -> calls both, shows results, applies announcement changes
 """
 
@@ -44,7 +44,7 @@ def extract_syllabus(file_name: str, file_bytes: bytes) -> dict | None:
 
 
 # ---------------------------------------------------------------------------
-# Erji: scheduling
+# Ergi: scheduling
 # ---------------------------------------------------------------------------
 
 def schedule(data: dict, days: list[date], prefs: loader.Preferences,
@@ -54,7 +54,7 @@ def schedule(data: dict, days: list[date], prefs: loader.Preferences,
 
     familiarity: course id -> multiplier (1.0 = new material, lower = less time).
 
-    TODO (Erji): replace with the real search-based scheduler.
+    TODO (Ergi): replace with the real search-based scheduler.
     PLACEHOLDER ONLY so the UI has something to draw: for each upcoming
     deadline it puts one 1-hour block in the first free slot the day before.
     No optimization, no weights, no conflict handling between deadlines.

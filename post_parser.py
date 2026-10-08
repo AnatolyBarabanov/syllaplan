@@ -29,7 +29,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import announcement_parser as ap
 import course_context as cc
@@ -45,6 +45,7 @@ ASSESSMENT_TYPES = [
     (r"\b(quiz(zes)?|assessment)\b", "quiz"),
     (r"\bpresentations?\b", "presentation"),
 ]
+# (project and lab deadlines are found by deliverable_type below)
 NO_CLASS_RE = re.compile(r"\b(asynchronous class|no (in-person )?class|class (is |will be )?cancel+ed|"
                          r"do not need to come|don'?t need to come|class will be (held )?(online|remote))\b", re.I)
 NOISE_LINE = re.compile(r"^\W*(authorteacher|author|teacher|\|?\s*last edited.*|reply|like)\W*$", re.I)
@@ -227,6 +228,55 @@ def find_details(text: str) -> dict:
     return d
 
 
+DELIVERABLE_RE = re.compile(r"\b(due|submit(?:ted)?|submission|deliverables?|turn in|hand in)\b", re.I)
+WORK_LABEL_RE = re.compile(r"\b(sprint|lab|homework|hw|project|milestone|module|assignment|phase)\s*[-#:]?\s*(\d{1,2})\b", re.I)
+
+
+PROJECT_RE = re.compile(r"\b(project|proposal|deliverables?|sprint|milestone|module|final\s+(?:lab\s+)?exercise)\b", re.I)
+HOMEWORK_RE = re.compile(r"\b(labs?|homework|hw|assignments?|problem sets?)\b", re.I)
+
+# SyllaPlan plans quizzes, exams, projects and presentations - not homework or labs.
+TRACKED_TYPES = {"quiz", "exam", "final_exam", "presentation", "project_deliverable"}
+
+
+def deliverable_type(text: str) -> str | None:
+    """Project deadlines: 'Sprint 2 deliverable is due Friday', 'proposal due Oct 20'.
+    Homework and labs are recognized as 'assignment' (so they can be left out on purpose);
+    a bare 'X is due Friday' with no kind of work named is skipped as unclear."""
+    if not DELIVERABLE_RE.search(text):
+        return None
+    if PROJECT_RE.search(text):
+        return "project_deliverable"
+    if HOMEWORK_RE.search(text):
+        return "assignment"
+    if re.search(r"\breport\b", text, re.I):
+        return "project_deliverable"
+    return None
+
+
+def drop_untracked(reading: "PostReading") -> "PostReading":
+    """Leave homework and labs out of the plan, and say so."""
+    kept = [i for i in reading.items if i.kind != "assessment" or i.result.event_type in TRACKED_TYPES
+            or i.result.event_type is None]
+    if len(kept) < len(reading.items):
+        reading.warnings.append("Homework and lab assignments aren't tracked: SyllaPlan plans quizzes, exams, "
+                                "projects and presentations.")
+    reading.items = kept
+    return reading
+
+
+def work_label(text: str) -> tuple[str, int | None]:
+    """A name for the deadline and its number, e.g. ('Sprint 2', 2) or ('Proposal', None)."""
+    m = WORK_LABEL_RE.search(text)
+    if m:
+        word = {"hw": "Homework"}.get(m.group(1).lower(), m.group(1).title())
+        return f"{word} {int(m.group(2))}", int(m.group(2))
+    for word in ("proposal", "report", "deliverable", "homework", "assignment", "project"):
+        if re.search(rf"\b{word}", text, re.I):
+            return word.title(), None
+    return "Deliverable", None
+
+
 def assessment_type(text: str) -> str | None:
     low = text.lower()
     return next((t for pat, t in ASSESSMENT_TYPES if re.search(pat, low)), None)
@@ -255,6 +305,31 @@ def sections(lines: list[str]) -> list[list[str]]:
 # ---------------------------------------------------------------------------
 # Building items
 # ---------------------------------------------------------------------------
+
+SINCE_LAST_RE = re.compile(
+    r"\b(?:lectures?|material|topics?|chapters?|everything|content)\b[^.]{0,30}?\b(?:from|since|after)\s+(?:the\s+)?"
+    r"(?:(?:last|previous|prior)\s+)?(quiz|exam|test|midterm)"
+    r"(?:[^.]{0,20}?\b(?:up\s+)?(?:to|until|till|through)\s+(today|now|this\s+class|(?:the\s+)?last\s+class))?", re.I)
+
+
+def since_last_coverage(text: str, data: dict, course: dict, etype: str, when: date | None, ref: date,
+                        match: dict | None) -> dict | None:
+    """'covering the lectures from the last quiz up to today' -> the actual lecture topics.
+
+    The start is the previous quiz/exam in the course (not the one being announced); the end
+    is the post's day when it says 'up to today', otherwise the quiz day itself."""
+    m = SINCE_LAST_RE.search(text)
+    if not m:
+        return None
+    end = ref + timedelta(days=1) if m.group(2) else (when or ref)
+    kind = "quiz" if m.group(1).lower() == "quiz" else "exam"
+    cov = cc.predict_coverage(data, course, end, kind if etype == "quiz" else etype,
+                              exclude_id=match["id"] if match else None)
+    if not cov:
+        return None
+    upto = f" up to {ref:%b %d}" if m.group(2) else ""
+    return {"topics": cov["topics"], "basis": cov["basis"].replace("syllabus lectures", "post says: lectures") + upto}
+
 
 def _build(data: dict, course_id: str | None, etype: str, number: int | None, when: date | None,
            start: str | None, end: str | None, topics: list[str], details: dict, evidence: list[str],
@@ -287,6 +362,11 @@ def _build(data: dict, course_id: str | None, etype: str, number: int | None, wh
         r.confidence *= max(score, 0.6)
     else:
         r.intent = "add"
+    if course and not topics:
+        since = since_last_coverage(" ".join(evidence), data, course, etype, when, ref, match)
+        if since:
+            r.topics = since["topics"]
+            r.details["coverage_basis"] = since["basis"]
     if details.get("subject_to_change"):
         r.warnings.append("The professor says this may change.")
     if course and when:
@@ -311,7 +391,7 @@ def read_post(text: str, data: dict, today: date, course_hint: str | None = None
         item = improve_short(ap.parse(text, data, today, course_hint), text, data, today)
         reading.items.append(item)
         reading.course = item.result.course
-        return reading
+        return drop_untracked(reading)
 
     reading.course, reading.course_reason = find_course(author, text, data)
     if reading.course is None and course_hint:
@@ -319,7 +399,7 @@ def read_post(text: str, data: dict, today: date, course_hint: str | None = None
     course = next((c for c in data["courses"] if c["id"] == reading.course), None)
 
     # TITLE mode: the title names one assessment -> the whole post is about it.
-    title_type = assessment_type(title or "")
+    title_type = assessment_type(title or "") or deliverable_type(title or "")
     if title and title_type and len(title) < 60:
         reading.mode = "title"
         whole = "\n".join(body)
@@ -334,7 +414,7 @@ def read_post(text: str, data: dict, today: date, course_hint: str | None = None
             when = by_class or relative_date(whole, ref)
         time_line = next((l for l in body if re.match(r"\s*time\s*:", l, re.I)), whole)
         start, end = find_time(time_line)
-        number = ap.title_number(title.replace("-", " "))
+        number = ap.title_number(title.replace("-", " ")) or work_label(title)[1]
         topics = find_coverage(whole) + (cc.match_topics(whole, course) if course else [])
         item = _build(data, reading.course, title_type, number, when, start, end, topics,
                       find_details(whole), [title] + [s for s in sentences(body)[:2]], ref, today, title)
@@ -361,9 +441,15 @@ def read_post(text: str, data: dict, today: date, course_hint: str | None = None
                             evidence=[s])
                     continue
                 etype = assessment_type(s)
+                label, number = None, None
                 if not etype:
-                    continue
-                key = (etype, when)
+                    # A project/lab deadline needs its own date in the sentence ("due Friday, Oct 16"),
+                    # not just the section's, so general instructions don't become deadlines.
+                    etype = deliverable_type(s) if find_date(s, ref) else None
+                    if not etype:
+                        continue
+                    label, number = work_label(s)
+                key = (etype, when, number)
                 if key in found:
                     item = found[key]
                     item.evidence.append(s)
@@ -373,12 +459,13 @@ def read_post(text: str, data: dict, today: date, course_hint: str | None = None
                     item.result.details.update(find_details(s))
                     continue
                 start, end = find_time(s)
-                label = {"quiz": "Quiz", "exam": "Exam", "presentation": "Presentation",
-                         "final_exam": "Final exam"}[etype]
-                if etype == "quiz" and "assessment" in s.lower():
-                    label = "Assessment"
+                if label is None:
+                    label = {"quiz": "Quiz", "exam": "Exam", "presentation": "Presentation",
+                             "final_exam": "Final exam"}[etype]
+                    if etype == "quiz" and "assessment" in s.lower():
+                        label = "Assessment"
                 topics = find_coverage(s) + (cc.match_topics(s, course) if course else [])
-                found[key] = _build(data, reading.course, etype, None, when, start, end, topics,
+                found[key] = _build(data, reading.course, etype, number, when, start, end, topics,
                                     find_details(s), [s], ref, today, label)
         reading.items = sorted(found.values(), key=lambda i: (i.change or {}).get("date") or i.result.date or "")
         # An item with no date duplicates a dated one of the same type: drop it.
@@ -394,8 +481,9 @@ def read_post(text: str, data: dict, today: date, course_hint: str | None = None
             if place.lower() not in usual:
                 reading.warnings.append(f"Class location mentioned: {place} "
                                         f"(syllabus says {', '.join(x['location'] for x in course['meetings'])}).")
-    if not reading.items:
-        reading.warnings.append("No quizzes, exams or class changes found in this post.")
+    drop_untracked(reading)
+    if not reading.items and not reading.warnings:
+        reading.warnings.append("No quizzes, exams, projects, presentations or class changes found in this post.")
     return reading
 
 
@@ -411,6 +499,8 @@ def improve_short(r: ParseResult, text: str, data: dict, today: date) -> Detecte
     * "next class" -> the course's next meeting day
     """
     notes = []
+    if r.event_type in ("assignment", "project_deliverable") and not r.details.get("title"):
+        r.details["title"] = work_label(text)[0]          # "Homework 3", "Proposal"
     course_id = r.course
     topic_course = cc.course_from_topics(text, data)
     if topic_course and topic_course != r.course and not course_codes_in(text, data):
@@ -421,7 +511,8 @@ def improve_short(r: ParseResult, text: str, data: dict, today: date) -> Detecte
     # Same coverage rules as full posts ("lecture notes 4 and 5" -> "Lecture notes 4–5"),
     # plus schedule topic names; the one-line parser's rough phrases are the fallback.
     precise = find_coverage(text) + (cc.match_topics(text, course) if course else [])
-    topics = precise or list(r.topics)
+    # "everything since the last quiz" is a range, not a topic name: let _build resolve it.
+    topics = precise or ([] if SINCE_LAST_RE.search(text) else list(r.topics))
 
     when = date.fromisoformat(r.date) if r.date else None
     by_class = cc.class_relative_date(text, data, course, today)

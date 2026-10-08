@@ -1,0 +1,125 @@
+CMPSC 445: Applied Machine Learning in Data Science
+ 
+Fall 2026, Janghoon Yang
+Office Location: New Academic Building (NAB) 322, Abington Campus
+Email ID: jxy5427@psu.edu
+Office Hours: Tu: 11:00 AM – 2:00 PM (Appointment only – through Starfish),
+ MoWe: 4:00 PM – 5:00 PM (Appointment only – through Starfish)
+Class Meeting Hours: MoWeFr 1:25PM - 2:15PM
+Classroom: Academic Building 309
+Zoom Link: https://psu.zoom.us/j/96004920788
+ 
+1. Description of Course Content from Course Catalog
+Applied machine learning techniques are used in many different areas, such as the classification, visualization and analysis of data, clustering, and understanding of natural languages for human-computer interactions. These applications are crossing the boundaries of computer science and data science. Big technology firms have all started offering their own cloud machine learning platforms. This course will start with an overview of supervised and unsupervised learning, and introduce the associated libraries. It covers basic machine learning concepts, tasks, and workflow using an example classification problem based on K-nearest neighbors, Naïve Bayes, Support Vector Machine (SVM), K-means, and implementation using Python libraries. Natural language processing (NLP) techniques including n-gram models, grammar, parse trees, and part-of-speech tagging will be discussed. The issue of dimensionality of data will be discussed, and the task of clustering data, as well as supervised approaches for creating predictive models will be described, and learners will be able to apply Python predictive modeling methods while understanding process issues related to data generalizability (e.g. cross validation, overfitting). The course will also look at more advanced techniques, such as neural network, feed-forward network, back-propagation and deep learning with cloud AI services. Technological differences between using cloud services at a higher level of abstraction and coding locally will be discussed. Students will be able to identify the difference between a supervised (classification) and unsupervised (clustering) technique, identify which technique they need to apply for a particular dataset, manage and understand data, and engineer features to meet that need. Students will work in teams to develop web applications that use industry standard cloud services provided by one of the AI cloud service providers.
+ 
+2. Student Learning Outcomes
+After successfully completing CMPSC 445, students will demonstrate proficiency in applying machine learning techniques to address diverse problems, encompassing clustering, classification, and prediction. They will acquire a comprehensive understanding of the fundamental principles and essential procedures inherent in machine learning. Additionally, students will develop the skills to adeptly collect, clean, and pre-process data necessary for constructing machine learning models that effectively tackle real-world practical challenges. Furthermore, they will gain insight into Cloud AI services, along with a comprehensive understanding of the underlying technologies in machine learning, deep learning and natural language processing.
+ 
+3. Course Activities
+The homework will be posted on Canvas. In addition to individual homework, there will be individual/team projects to explore datasets related to different disciplines. This course may require reading, electronic assignments, quiz, in-class assignment, projects, midterm exam and a comprehensive final examination. A class may have different activities such as developing a code for machine learning, a discussion of homework, the reading assignment, followed by lecture or individual or group activities to grapple with new concepts if necessary.
+ 
+4. Course Materials
+We may read texts from many sources. Most discussions will be from some internet materials and recommended books
+Python Machine Learning by Sebastian Raschka and Vahid Mirjalili
+Python Data Science Handbook by Jake VanderPlas.
+Thoughtful Machine Learning by Matthew Kirk.
+Mastering Machine Learning with Python in Six Steps by Manohar Swamynathan.
+Hands-On Machine Learning with Scikit-Learn & TensorFlow.
+Python for Data Analysis by Wes Mckinney
+ 
+We will be using Google Colab for coding activity. Python may be accessed through Penn State instructional computing resources or installed on a personal computer. To install Python locally, visit https://www.python.org/downloads/ and download the latest Python 3.x version. Students may choose from several development environments. PyCharm can be downloaded from https://www.jetbrains.com/pycharm/ and provides a full-featured integrated development environment (IDE) for Python programming. Visual Studio Code (VS Code), a lightweight and widely used code editor with excellent Python support, can be downloaded from https://code.visualstudio.com/. Students may also install the Anaconda distribution, which includes Python, Jupyter Notebook, scientific computing libraries, and a graphical environment for package management. Installation instructions for Anaconda are available at https://docs.anaconda.com/anaconda/install/Links to an external site..
+ 
+ 
+5. Use of electronics
+Computers, laptops, and other similar computing devices may be used during the class period provided the student is working related to CMPSC-445 course work. Please put your laptop, cell phones, and other devices in silent mode before class starts.
+ 
+6. Course Evaluation
+ 
+Final course grades will be determined using the following weighted evaluation components
+ 
+GRADING EVALUATION
+Assignments
+20%
+Quiz  & Participation
+20%
+Midterm Exam (7th week)
+15%
+Project-1 (Individual)
+15%
+Project-2 (Group)
+15%
+Early Final Exam (13th week)
+15%
+ 
+Final letter grades will be assigned according to the IST grading scale below
+ 
+Letter Grade
+Range
+A
+100% to 93%
+A−
+<93% to 90%
+B+
+<90% to 87%
+B
+<87% to 83%
+B−
+<83% to 80%
+C+
+<80% to 77%
+C
+<77% to 70%
+D
+<70% to 60%
+F
+<60% to 0%
+ 
+Unless otherwise specified, decisions regarding grading and course administration will be made based on reasonable academic judgment.
+ 
+Assignments and Projects
+Assignment and project due dates will be announced when the work is assigned.
+Late homework submissions will incur a penalty of 5% per day, up to a maximum penalty of 30%.
+Late project submissions will incur a penalty of 2% per day, up to a maximum penalty of 30%.
+Late submissions will be accepted until Monday of Week 15, the final week of the course.
+Attendance
+Attendance may be recorded at the beginning of class.
+Students arriving after attendance has been taken will be marked late.
+Each late arrival will count as one-half absence.
+A student's final letter grade will be reduced by one grade step if they accumulate more than 10 absences but fewer than 16 absences (e.g., A to A−, B+ to B).
+A student's final letter grade will be reduced by two grade steps if they accumulate  15 or more absences (e.g., A to B+, C to F).
+Quizzes and Exams
+Accessing a quiz or exam from outside the virtual classroom during a scheduled assessment, without prior instructor approval, may be considered a violation of academic integrity.
+Students who miss a quiz without prior permission may receive one opportunity during the semester to make up the missed quiz. To be eligible, the student must request the make-up opportunity by 11:59 PM on the day following the originally scheduled quiz. A 10% penalty will be applied to the score earned on this make-up quiz.
+Students seeking to reschedule a quiz or exam due to legitimate circumstances must contact the instructor before the scheduled assessment date. Failure to do so may result in the loss of the opportunity to make up the assessment.
+Mid-term will be on the 7th week (Exact date will be announced by the instructor, subject to change)
+Early final exam will be on the 13th week (Exact date will be announced by the instructor, subject to change)
+There can be Quiz every 2 weeks on Wednesday (subject to change)
+ 
+Course Materials and Recordings
+Lecture recordings will be provided whenever possible.
+Course materials, assignments, project descriptions, and announcements will be posted on Canvas. Students are responsible for checking Canvas regularly.
+Projects
+1 individual project and 1 group project (No individual project is allowed for the group project)
+Individual and team projects will generally be assigned at least two weeks before their due dates.
+Project teams may be modified or reassigned at the instructor's discretion.
+Programming assignments and projects must include an appropriate level of source code documentation and comments as specified in the grading rubric.
+Office Hours and Student Meetings
+Office hour appointments must be scheduled in advance through Starfish.
+Each student is expected to meet with the instructor at least once during the semester, either in person or via Zoom, to discuss academic progress. Students requesting a Zoom meeting should contact the instructor for the meeting link.
+Grade Disputes
+Students have one week from the date graded work is returned or made available to review and contest grades.
+After this one-week period, no regrading requests or grade adjustments will be considered.
+The review period begins when the work becomes accessible to the student, regardless of class attendance on that day.
+Extra Credit
+Extra credit opportunities, if offered, will be available to the entire class.
+Individual extra credit opportunities will not be provided.
+Course Changes
+This syllabus represents a tentative course plan and may be modified as necessary to meet instructional goals and class needs.
+Any changes will be communicated to students in a timely manner.
+Use of Electronic Devices During Assessments
+During quizzes and exams, students may use only materials or applications explicitly authorized by the instructor.
+Unless otherwise stated, only a calculator and a basic note-taking application may be used.
+The use of phones, AI tools, communication platforms, web browsers, or any unauthorized software or devices during assessments is prohibited and may constitute a violation of academic integrity.
+ 
+Usage of AI tools:
+AI tools may be employed to enhance learning and support your academic work, provided their use is transparent and ethical. Students must disclose any AI tools used in their assignments and projects, ensuring that all AI-generated content is appropriately cited and integrated into their original work. It is essential that AI aids, rather than replaces, your own intellectual effort and creativity. Plagiarism, unauthorized assistance, and misrepresentation of AI contributions are prohibited and will result in disciplinary action. For any questions or clarifications on this policy, students should consult with the instructor. If your assignment submission appears to exceed the acceptable use of AI tools as outlined in the syllabus, the instructor may contact you to discuss the matter. This conversation will focus on understanding your approach and ensuring compliance with course guidelines.

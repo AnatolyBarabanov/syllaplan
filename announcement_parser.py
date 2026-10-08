@@ -62,12 +62,15 @@ COURSE_ALIASES = {
 
 # Order matters: more specific phrases first ("final exam" before "exam").
 EVENT_TYPES = [
-    (r"\b(early final|final exam|final)\b(?!\s+(project|presentation|report))", "final_exam"),
+    # "final" alone means the final exam, but not "final project / submission / lab exercise / report"
+    (r"\b(early final|final exam|final)\b(?!\s+(project|presentation|report|submissions?|lab|exercise|deliverables?|demo))", "final_exam"),
     (r"\b(midterm|exam|test)\b", "exam"),
     (r"\bquiz(zes)?\b", "quiz"),
     (r"\bpresentations?\b", "presentation"),
-    (r"\b(project|proposal|deliverable)\b", "project_deliverable"),
-    (r"\b(homework|hw|assignment|problem set|lab)\b", "assignment"),
+    (r"\bfinal\s+(lab\s+)?(exercise|project|submissions?|deliverables?)\b", "project_deliverable"),
+    (r"\blab\s*[-#:]?\s*\d+", "assignment"),                       # "Lab 5 report" is the lab itself
+    (r"\b(project|proposal|deliverables?|report|sprint|milestone|submission)\b", "project_deliverable"),
+    (r"\b(homework|hw|assignment|problem set|labs?)\b", "assignment"),
 ]
 
 CANCEL_RE = re.compile(r"\b(cancel(l?ed)?|no (quiz|exam|test|midterm)|won'?t be|will not be|called off)\b")
@@ -103,7 +106,7 @@ class ParseResult:
         what = titles.get(self.matched_event, f"new {self.event_type or 'item'}")
         when = pretty(self.date) if self.date else "date unknown"
         parts = {
-            "add": f"Add {code} {(self.event_type or 'item').replace('_', ' ')} on {when}",
+            "add": f"Add {code} {self.details.get('title') or (self.event_type or 'item').replace('_', ' ')} on {when}",
             "move": f"Move {code} {what} from {pretty(self.old_date) if self.old_date else '?'} to {when}",
             "cancel": f"Cancel {code} {what}",
             "update": f"Update {code} {what}: {when}",
@@ -174,7 +177,7 @@ def detect_course(text: str, data: dict) -> tuple[list[str], str]:
 
 def detect_type(text: str) -> tuple[str | None, int | None]:
     etype = next((t for pattern, t in EVENT_TYPES if re.search(pattern, text)), None)
-    m = re.search(r"\b(quiz|exam|midterm|test|homework|hw|assignment|project)\s*[-#]?\s*(\d{1,2})\b", text)
+    m = re.search(r"\b(quiz|exam|midterm|test|homework|hw|assignment|project|lab|sprint|milestone|module)\s*[-#:]?\s*(\d{1,2})\b", text)
     return etype, int(m.group(2)) if m else None
 
 
@@ -296,7 +299,7 @@ def event_span(ev: dict) -> tuple[date, date] | None:
 
 
 def title_number(title: str) -> int | None:
-    m = re.search(r"(?:quiz|exam|project|homework)[\s-]*(\d+)\b", title.lower())
+    m = re.search(r"(?:quiz|exam|project|homework|lab|sprint|module|milestone|assignment)[\s:#-]*(\d+)\b", title.lower())
     return int(m.group(1)) if m else None
 
 
@@ -327,9 +330,17 @@ def link_event(course: dict, etype: str, number: int | None, ref: date | None,
             score = 0.6                      # undated event: plausible match
         elif span[0] <= ref <= span[1]:
             score = 1.0
+        elif ev.get("date_precision") == "week" and monday_of(span[0]) <= ref <= monday_of(span[0]) + timedelta(days=6):
+            # The syllabus only gave the week: any day of that week (a Friday deadline) fits.
+            score = 0.95
         elif ev.get("estimated") and min(abs((ref - span[0]).days), abs((ref - span[1]).days)) <= 7:
             # An estimated quiz is a guess: an announcement within a week confirms it.
             score = 0.9 - min(abs((ref - span[0]).days), abs((ref - span[1]).days)) / 20
+        elif (number is None and not ev.get("estimated") and ev.get("status") != "confirmed"
+              and min(abs((ref - span[0]).days), abs((ref - span[1]).days)) <= 3):
+            # "Quiz next class" two days after the syllabus date: the same quiz, moved.
+            # Only for unnumbered posts, and only a few days, so weekly quizzes don't get mixed up.
+            score = 0.75 - min(abs((ref - span[0]).days), abs((ref - span[1]).days)) / 20
         elif strict:
             continue
         else:
@@ -458,8 +469,9 @@ TEST_CASES = [
      {"intent": "add", "course": "CMPSC463", "event_type": "quiz", "date": "2026-10-14", "matched_event": None}),
     ("The 441 final exam will be December 15",
      {"intent": "update", "course": "CMPSC441", "event_type": "final_exam", "date": "2026-12-15", "matched_event": "CMPSC441-final-exam"}),
+    # The 460 syllabus plans a quiz in week 6 (Sep 28 - Oct 4), so this confirms that quiz rather than adding a second one.
     ("Programming languages quiz tomorrow",
-     {"intent": "add", "course": "CMPSC460", "event_type": "quiz", "date": "2026-10-02", "matched_event": None}),
+     {"intent": "update", "course": "CMPSC460", "event_type": "quiz", "date": "2026-10-02", "matched_event": "CMPSC460-quiz-week-6"}),
     ("441 quiz on lectures 3-5 next week Tuesday",
      {"intent": "update", "course": "CMPSC441", "event_type": "quiz", "date": "2026-10-06", "matched_event": "CMPSC441-quiz-3"}),
     ("Midterm 2 for 463 postponed to Nov 4",
