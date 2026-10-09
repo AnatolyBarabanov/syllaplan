@@ -42,6 +42,7 @@ from tagging import TAGS
 BASE = Path(__file__).parent
 DATA_FILE = BASE / "labeled_announcements.jsonl"
 START, END = "<s>", "</s>"
+SHAPES = ("<year>", "<ordinal>", "<num>", "<time>", "<ACRONYM>", "<Cap>", "<lower>", "<punct>")
 
 
 # ---------------------------------------------------------------------------
@@ -104,10 +105,15 @@ class HMMTagger:
                 prev = t
             trans[prev][END] += weight
         self.counts = {t: emit[t] for t in TAGS}
+        observations = self.vocab | {shape(w) for words, _ in sentences for w in words} | set(SHAPES)
+        self._labeled = (trans, emit)          # kept so Baum-Welch can add expected counts to them
+        self._normalize(trans, emit, observations)
+        return self
 
+    def _normalize(self, trans: dict, emit: dict, observations: set[str]) -> None:
+        """Counts (whole or fractional) -> smoothed log probabilities."""
         states = TAGS
-        observations = self.vocab | {shape(w) for words, _ in sentences for w in words} | {
-            "<year>", "<ordinal>", "<num>", "<time>", "<ACRONYM>", "<Cap>", "<lower>", "<punct>"}
+        self.observations = observations
         for p in [START] + states:
             total = sum(trans[p].values()) + self.tk * (len(states) + 1)
             self.trans[p] = {t: math.log((trans[p][t] + self.tk) / total) for t in states + [END]}
@@ -115,7 +121,69 @@ class HMMTagger:
             total = sum(emit[t].values()) + self.ek * len(observations)
             self.emit[t] = {o: math.log((emit[t][o] + self.ek) / total) for o in observations}
             self.emit[t]["<other>"] = math.log(self.ek / total)
+
+    # -- semi-supervised training: Baum-Welch (EM) ------------------------------
+    def baum_welch(self, unlabeled: list[list[str]], iterations: int = 5, weight: float = 0.5) -> "HMMTagger":
+        """Improve the model with UNLABELED sentences (Rabiner's third problem).
+
+        E-step: forward-backward gives, for each unlabeled sentence, the expected number of
+                times each tag emits each word (gamma) and each tag follows each tag (xi).
+        M-step: new probabilities = labeled counts + weight * expected counts, re-normalized.
+        Starting from the supervised model keeps the tags meaning COURSE/TYPE/... (plain EM
+        from random starting points would find its own, unnamed word classes)."""
+        lab_trans, lab_emit = self._labeled
+        observations = set(self.observations) | {self._obs(w) for s in unlabeled for w in s}
+        self.history = []
+        for _ in range(iterations):
+            exp_trans, exp_emit = defaultdict(Counter), defaultdict(Counter)
+            loglik = 0.0
+            for words in unlabeled:
+                if not words:
+                    continue
+                obs = [self._obs(w) for w in words]
+                fwd, bwd, total = self._forward_backward(obs)
+                loglik += total
+                n = len(obs)
+                for i in range(n):
+                    for t in TAGS:
+                        g = math.exp(fwd[i][t] + bwd[i][t] - total)
+                        exp_emit[t][obs[i]] += g
+                        if i == 0:
+                            exp_trans[START][t] += g
+                        if i == n - 1:
+                            exp_trans[t][END] += g
+                    if i < n - 1:
+                        for p in TAGS:
+                            for t in TAGS:
+                                exp_trans[p][t] += math.exp(fwd[i][p] + self.trans[p][t] + self._e(t, obs[i + 1])
+                                                            + bwd[i + 1][t] - total)
+            self.history.append(loglik)
+            trans, emit = defaultdict(Counter), defaultdict(Counter)
+            for src, w in ((lab_trans, 1.0), (exp_trans, weight)):
+                for p, row in src.items():
+                    for t, c in row.items():
+                        trans[p][t] += w * c
+            for src, w in ((lab_emit, 1.0), (exp_emit, weight)):
+                for t, row in src.items():
+                    for o, c in row.items():
+                        emit[t][o] += w * c
+            self._normalize(trans, emit, observations)
         return self
+
+    def _forward_backward(self, obs: list[str]):
+        def lse(xs):
+            m = max(xs)
+            return m + math.log(sum(math.exp(x - m) for x in xs))
+        n = len(obs)
+        fwd = [{t: self.trans[START][t] + self._e(t, obs[0]) for t in TAGS}]
+        for i in range(1, n):
+            fwd.append({t: lse([fwd[i - 1][p] + self.trans[p][t] for p in TAGS]) + self._e(t, obs[i]) for t in TAGS})
+        bwd = [dict() for _ in range(n)]
+        bwd[-1] = {t: self.trans[t][END] for t in TAGS}
+        for i in range(n - 2, -1, -1):
+            bwd[i] = {t: lse([self.trans[t][q] + self._e(q, obs[i + 1]) + bwd[i + 1][q] for q in TAGS]) for t in TAGS}
+        total = lse([fwd[-1][t] + bwd[-1][t] for t in TAGS])
+        return fwd, bwd, total
 
     def _obs(self, word: str) -> str:
         key = norm(word)
@@ -172,6 +240,98 @@ class HMMTagger:
 
 
 # ---------------------------------------------------------------------------
+# Comparison models
+# ---------------------------------------------------------------------------
+
+class MostFrequentTag:
+    """Baseline: each word gets the tag it had most often in training; an unseen word gets the
+    most frequent tag of its shape. No context at all - what the HMM's transitions must beat."""
+
+    def train(self, sentences: list[tuple[list[str], list[str]]]) -> "MostFrequentTag":
+        by_word, by_shape = defaultdict(Counter), defaultdict(Counter)
+        for words, tags in sentences:
+            for w, t in zip(words, tags):
+                by_word[norm(w)][t] += 1
+                by_shape[shape(w)][t] += 1
+        self.word = {w: c.most_common(1)[0][0] for w, c in by_word.items()}
+        self.shape = {sh: c.most_common(1)[0][0] for sh, c in by_shape.items()}
+        return self
+
+    def tag(self, words: list[str]) -> list[str]:
+        return [self.word.get(norm(w)) or self.shape.get(shape(w), "O") for w in words]
+
+
+class SecondOrderHMM:
+    """Trigram HMM: each tag depends on the two tags before it, P(t_i | t_{i-2}, t_{i-1}).
+
+    With little data most tag triples are never seen, so the trigram estimate is mixed with
+    the bigram and single-tag estimates (linear interpolation). The three weights are set by
+    deleted interpolation, as in the TnT tagger: each training triple votes for the estimate
+    that predicts it best when that triple itself is left out.
+    Viterbi runs over PAIRS of tags (36 states instead of 6). Emissions are the same as the
+    first-order model."""
+
+    def train(self, sentences: list[tuple[list[str], list[str]]]) -> "SecondOrderHMM":
+        self.base = HMMTagger().train(sentences)            # emissions and unknown-word handling
+        uni, bi, tri = Counter(), Counter(), Counter()
+        for _, tags in sentences:
+            seq = [START, START] + list(tags) + [END]
+            for i in range(2, len(seq)):
+                uni[seq[i]] += 1
+                bi[(seq[i - 1], seq[i])] += 1
+                tri[(seq[i - 2], seq[i - 1], seq[i])] += 1
+        ctx1 = Counter()        # counts of a tag as context
+        ctx2 = Counter()        # counts of a tag pair as context
+        for (a, b, c), n in tri.items():
+            ctx2[(a, b)] += n
+        for (a, b), n in bi.items():
+            ctx1[a] += n
+        total = sum(uni.values())
+        lam = [0.0, 0.0, 0.0]
+        for (a, b, c), n in tri.items():
+            cands = [
+                (uni[c] - 1) / (total - 1) if total > 1 else 0.0,
+                (bi[(b, c)] - 1) / (ctx1[b] - 1) if ctx1[b] > 1 else 0.0,
+                (n - 1) / (ctx2[(a, b)] - 1) if ctx2[(a, b)] > 1 else 0.0,
+            ]
+            lam[cands.index(max(cands))] += n
+        s_ = sum(lam) or 1.0
+        self.lam = [x / s_ for x in lam]
+        self.uni, self.bi, self.tri, self.ctx1, self.ctx2, self.total = uni, bi, tri, ctx1, ctx2, total
+        return self
+
+    def p(self, a: str, b: str, c: str) -> float:
+        p1 = (self.uni[c] + 0.1) / (self.total + 0.1 * (len(TAGS) + 1))
+        p2 = self.bi[(b, c)] / self.ctx1[b] if self.ctx1[b] else 0.0
+        p3 = self.tri[(a, b, c)] / self.ctx2[(a, b)] if self.ctx2[(a, b)] else 0.0
+        return math.log(self.lam[0] * p1 + self.lam[1] * p2 + self.lam[2] * p3)
+
+    def tag(self, words: list[str]) -> list[str]:
+        if not words:
+            return []
+        e = self.base._e
+        obs = [self.base._obs(w) for w in words]
+        # best[(u, v)] = best score of a tag sequence whose last two tags are u, v
+        best = {(START, t): self.p(START, START, t) + e(t, obs[0]) for t in TAGS}
+        backs = []
+        for i in range(1, len(words)):
+            nxt, back = {}, {}
+            for (u, v), sc in best.items():
+                for t in TAGS:
+                    cand = sc + self.p(u, v, t) + e(t, obs[i])
+                    if cand > nxt.get((v, t), -math.inf):
+                        nxt[(v, t)], back[(v, t)] = cand, u
+            best = nxt
+            backs.append(back)
+        (u, v) = max(best, key=lambda k: best[k] + self.p(k[0], k[1], END))
+        path = [v]
+        for back in reversed(backs):
+            u, v = back[(u, v)], u
+            path.append(v)
+        return path[::-1]
+
+
+# ---------------------------------------------------------------------------
 # Data and evaluation
 # ---------------------------------------------------------------------------
 
@@ -194,6 +354,7 @@ def train_on_all(path: Path = DATA_FILE, data: dict | None = None, use_syllabus:
 
 SYLLABUS_SENTENCES = 300   # generated from syllabus topics (syllabus_augment.py)
 SYLLABUS_WEIGHT = 0.25     # each counts a quarter of a real sentence (chosen by cross-validation; see report)
+BW_WEIGHT, BW_ITERATIONS = 0.1, 1   # least harmful Baum-Welch setting (see report); not used by the app
 CONFIDENCE = 0.9   # the HMM must be at least this sure of every word in a span it adds
 
 
@@ -239,6 +400,76 @@ def score(gold: list[list[str]], pred: list[list[str]]) -> dict:
         out[tag] = {"p": prec, "r": rec, "f1": 2 * prec * rec / (prec + rec) if prec + rec else 0.0,
                     "n": t + f_n}
     return out
+
+
+UNLABELED_KEYWORDS = re.compile(
+    r"\b(quiz|exam|midterm|final|test|project|presentation|due|deadline|week|class|lecture|cover|chapter|"
+    r"monday|tuesday|wednesday|thursday|friday|today|tomorrow|next)\b|\d{1,2}/\d{1,2}", re.I)
+
+
+ABBREV = re.compile(r"\b(?:jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|dr|prof|mr|ms|no|vs|e\.g|i\.e)\.$", re.I)
+
+
+def split_sentences(text: str) -> list[str]:
+    """Split on . ! ? but not after abbreviations like 'Sept.' or 'Dr.'."""
+    out = []
+    for piece in re.split(r"(?<=[.!?])\s+", text):
+        if out and ABBREV.search(out[-1]):
+            out[-1] += " " + piece
+        else:
+            out.append(piece)
+    return out
+
+
+def unlabeled_sentences(rows: list[dict] | None = None) -> list[list[str]]:
+    """Text with no tags, for Baum-Welch: sentences from development announcement posts that
+    nobody has labeled, plus announcement-like lines from our development syllabi (schedule
+    rows, policy sentences that mention quizzes, dates or weeks). Held-out posts and held-out
+    syllabi are never used."""
+    rows = rows if rows is not None else load_rows()
+    labeled = {r["text"].strip().lower() for r in rows}
+    tests = json.loads((BASE / "announcement_tests.json").read_text(encoding="utf-8"))["tests"]
+    files = [BASE / t["file"] for t in tests if "file" in t and t.get("split", "dev") == "dev"]
+    files += sorted((BASE / "syllabi").glob("*.txt"))
+    out, seen = [], set()
+    for f in files:
+        if not f.exists():
+            continue
+        for line in f.read_text(encoding="utf-8", errors="ignore").splitlines():
+            for sent in split_sentences(line.strip()):
+                key = sent.strip().lower()
+                n = len(sent.split())
+                if 3 <= n <= 30 and key not in labeled and key not in seen and UNLABELED_KEYWORDS.search(sent):
+                    seen.add(key)
+                    out.append(tagging.words(sent))
+    return out
+
+
+def compare_models(data: dict, rows: list[dict] | None = None, unlabeled: list[list[str]] | None = None,
+                   bw_weight: float = 0.5, bw_iterations: int = 5) -> dict:
+    """Leave-one-source-out comparison of every model on the same folds."""
+    rows = rows or load_rows()
+    unlabeled = unlabeled if unlabeled is not None else unlabeled_sentences(rows)
+    groups = sorted({r["group"] for r in rows})
+    names = ["Baseline", "HMM", "HMM 2nd-order", "HMM + Baum-Welch", "Rules", "Rules + HMM", "Rules + HMM 2nd"]
+    gold, pred = [], {n: [] for n in names}
+    for g in groups:
+        train = [(r["tokens"], r["tags"]) for r in rows if r["group"] != g]
+        test = [r for r in rows if r["group"] == g]
+        models = {"Baseline": MostFrequentTag().train(train), "HMM": HMMTagger().train(train),
+                  "HMM 2nd-order": SecondOrderHMM().train(train),
+                  "HMM + Baum-Welch": HMMTagger().train(train).baum_welch(unlabeled, bw_iterations, bw_weight)}
+        for r in test:
+            gold.append(r["tags"])
+            for n in names[:4]:
+                pred[n].append(models[n].tag(r["tokens"]))
+            _, rt = tagging.rule_tag(r["text"], data)
+            post = models["HMM"].posteriors(r["tokens"])
+            pred["Rules"].append(rt)
+            pred["Rules + HMM"].append(combine(rt, pred["HMM"][-1], post))
+            # the 2nd-order model proposes spans; the 1st-order posteriors decide if they're safe
+            pred["Rules + HMM 2nd"].append(combine(rt, pred["HMM 2nd-order"][-1], post))
+    return {n: score(gold, pred[n]) for n in names} | {"unlabeled": len(unlabeled)}
 
 
 def cross_validate(data: dict, rows: list[dict] | None = None, confidence: float = CONFIDENCE,
@@ -289,18 +520,32 @@ def learning_curve(data: dict, rows: list[dict], steps=(0.25, 0.5, 0.75, 1.0)) -
 
 def report(data: dict) -> None:
     rows = load_rows()
-    res = cross_validate(data, rows)
+    unlabeled = unlabeled_sentences(rows)
+    cmp_ = compare_models(data, rows, unlabeled, BW_WEIGHT, BW_ITERATIONS)
     syl = cross_validate(data, rows, extra=syllabus_sentences(data), extra_weight=SYLLABUS_WEIGHT)
-    cols = {"Rules": res["Rules"], "HMM": res["HMM"], "HMM+syllabus": syl["HMM"],
+    cols = {"Baseline": cmp_["Baseline"], "HMM": cmp_["HMM"], "HMM-2nd": cmp_["HMM 2nd-order"],
+            "HMM+BW": cmp_["HMM + Baum-Welch"], "HMM+syll.": syl["HMM"], "Rules": cmp_["Rules"],
             "Rules+HMM": syl["Rules + HMM"]}
-    print(f"Leave-one-source-out cross-validation: {res['sentences']} real sentences from {res['sources']} sources")
-    print(f"(HMM+syllabus also trains on {SYLLABUS_SENTENCES} sentences generated from syllabus topics, "
-          f"weight {SYLLABUS_WEIGHT}; never tested on)\n")
-    print(f"{'':<12}" + "".join(f"{n:>14}" for n in cols))
-    print(f"{'Word acc.':<12}" + "".join(f"{c['word_acc']:>14.0%}" for c in cols.values()))
+    print(f"Leave-one-source-out cross-validation: {syl['sentences']} real sentences from {syl['sources']} sources")
+    print("  Baseline  = most frequent tag per word (no context)")
+    print("  HMM-2nd   = second-order (trigram) HMM, deleted interpolation")
+    print(f"  HMM+BW    = HMM + Baum-Welch on {len(unlabeled)} unlabeled sentences "
+          f"(weight {BW_WEIGHT}, {BW_ITERATIONS} round)")
+    print(f"  HMM+syll. = HMM + {SYLLABUS_SENTENCES} sentences generated from syllabus topics (weight {SYLLABUS_WEIGHT})")
+    print("  Rules+HMM = rules, plus confident HMM+syll. spans (the app's tagger)\n")
+    print(f"{'':<12}" + "".join(f"{n:>11}" for n in cols))
+    print(f"{'Word acc.':<12}" + "".join(f"{c['word_acc']:>11.0%}" for c in cols.values()))
     for tag in TAGS[:-1] + ["ALL"]:
-        print(f"{tag + ' F1':<12}" + "".join(f"{c[tag]['f1']:>14.0%}" for c in cols.values())
-              + f"   ({res['Rules'][tag]['n']} spans)")
+        print(f"{tag + ' F1':<12}" + "".join(f"{c[tag]['f1']:>11.0%}" for c in cols.values())
+              + f"   ({cmp_['Rules'][tag]['n']} spans)")
+    print("\nBaum-Welch: weight of unlabeled sentences x rounds of EM (HMM+BW, ALL F1; plain HMM "
+          f"{cmp_['HMM']['ALL']['f1']:.0%})")
+    for w, it in ((0.1, 1), (0.1, 5), (0.5, 5), (1.0, 5)):
+        r = compare_models(data, rows, unlabeled, w, it)
+        print(f"   weight {w:<4} rounds {it}:  {r['HMM + Baum-Welch']['ALL']['f1']:.0%}")
+    m = HMMTagger().train([(r["tokens"], r["tags"]) for r in rows]).baum_welch(unlabeled, 5, 0.5)
+    print("   log-likelihood of the unlabeled text per round (must rise): "
+          + ", ".join(f"{x:.0f}" for x in m.history))
     print("\nHow much should a syllabus sentence count? (HMM+syllabus, ALL F1)")
     for w in (0.1, 0.25, 0.5, 1.0):
         r = cross_validate(data, rows, extra=syllabus_sentences(data), extra_weight=w)

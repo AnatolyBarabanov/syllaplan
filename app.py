@@ -15,6 +15,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta
 
 import pandas as pd
+from pathlib import Path
 import streamlit as st
 
 import services as S
@@ -401,13 +402,18 @@ elif page == "Label data":
     st.title("Label announcements")
     st.caption("Tag each word so the HMM can learn. Tags are pre-filled by the current model: fix the wrong ones, then save.")
     rows = S.labeled_rows()
-    c1, c2, c3 = st.columns(3)
+    queue = [q for q in S.unlabeled_sentences() if f"{q[0]}: {q[1]}" not in st.session_state.get("lab_skipped", set())]
+    c1, c2, c3, c4 = st.columns(4)
     c1.metric("Labeled sentences", len(rows))
     c2.metric("Labeled words", sum(len(r["tokens"]) for r in rows))
     c3.metric("Sources", len({r["group"] for r in rows}))
+    c4.metric("Waiting in queue", len(queue))
+    st.progress(min(len(rows) / S.LABEL_GOAL, 1.0), text=f"{len(rows)} of {S.LABEL_GOAL} sentences (goal)")
+    with st.expander("Labeling rules (keep labels consistent)"):
+        st.markdown((Path(__file__).parent / "LABELING_GUIDE.md").read_text(encoding="utf-8"))
 
-    queue = S.unlabeled_sentences()
-    pick = st.selectbox("Sentence to label", ["Type my own"] + [f"{src}: {s}" for src, s in queue], key="lab_pick")
+    options = ["Type my own"] + [f"{src}: {s}" for src, s in queue]
+    pick = st.selectbox("Sentence to label", options, index=1 if len(options) > 1 else 0, key="lab_pick")
     if pick == "Type my own":
         text = st.text_input("Sentence", key="lab_text", placeholder="Quiz next class on hash tables")
         group = st.text_input("Source name (one name per post or message)", value="typed", key="lab_group")
@@ -425,9 +431,21 @@ elif page == "Label data":
                                                                    required=True)},
             hide_index=True, use_container_width=True, key=f"lab_edit_{text}")
         who = st.text_input("Labeled by", value=state["profile"]["name"], key="lab_who")
-        if st.button("Save label", type="primary"):
+        b1, b2, b3 = st.columns(3)
+        if b1.button("Save label", type="primary", use_container_width=True):
             n = S.save_label(text, tags["words"], list(edited["Tag"]), group.strip() or "typed", who)
+            st.session_state.pop("lab_pick", None)          # move on to the next sentence
             st.toast(f"Saved. {n} labeled sentences; the HMM was retrained.")
+            st.rerun()
+        if b2.button("Nothing to tag (all O)", use_container_width=True,
+                     help="For policy sentences and greetings: saves every word as O."):
+            n = S.save_all_o(text, tags["words"], group.strip() or "typed", who)
+            st.session_state.pop("lab_pick", None)
+            st.toast(f"Saved as all O. {n} labeled sentences.")
+            st.rerun()
+        if pick != "Type my own" and b3.button("Skip for now", use_container_width=True):
+            st.session_state.setdefault("lab_skipped", set()).add(pick)
+            st.session_state.pop("lab_pick", None)
             st.rerun()
 
     st.subheader("Compare rules and HMM")

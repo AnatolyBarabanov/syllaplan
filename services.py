@@ -396,18 +396,40 @@ def save_label(text: str, words: list[str], tags: list[str], group: str, who: st
     return len(rows) + 1
 
 
+LABEL_GOAL = 200
+
+
 def unlabeled_sentences() -> list[tuple[str, str]]:
-    """Sentences from the sample posts that nobody has labeled yet: (source, sentence)."""
+    """Sentences nobody has labeled yet: (source, sentence). Real posts first (samples/ and
+    samples/heldout/, newest files first), then the typed and spoken test messages."""
     import post_parser
     from pathlib import Path
+    base = Path(__file__).parent
     done = {r["text"].strip() for r in labeled_rows()}
-    out = []
-    for f in sorted((Path(__file__).parent / "samples").glob("*.txt")):
+    out, seen = [], set()
+
+    def add(src: str, sent: str) -> None:
+        sent = sent.strip()
+        if len(sent) > 3 and sent not in done and sent not in seen:
+            seen.add(sent)
+            out.append((src, sent))
+
+    files = sorted(list((base / "samples").glob("*.txt")) + list((base / "samples" / "heldout").glob("*.txt")),
+                   key=lambda f: f.stat().st_mtime, reverse=True)
+    for f in files:
         _, _, title, body = post_parser.read_header(f.read_text(encoding="utf-8"), 2026)
         for sent in post_parser.sentences(([title] if title else []) + body):
-            if sent.strip() and sent.strip() not in done and len(sent) > 3:
-                out.append((f.stem, sent))
+            add(f.stem, sent)
+    tests = json.loads((base / "announcement_tests.json").read_text(encoding="utf-8"))["tests"]
+    for t in tests:
+        if "text" in t:
+            add(t["id"], t["text"])
     return out
+
+
+def save_all_o(text: str, words: list[str], group: str, who: str) -> int:
+    """'Nothing to tag': a policy or greeting sentence, every word O."""
+    return save_label(text, words, ["O"] * len(words), group, who)
 
 
 def evaluate_taggers(state: dict) -> dict:

@@ -20,7 +20,10 @@ when professors announce changes. CMPSC 441 final project.
 | course_context.py | "Next class" dates and topic matching against the syllabus schedule | Anatoly |
 | evaluate_posts.py | Accuracy on real announcements | Anatoly |
 | tagging.py | Word tags (COURSE/TYPE/DATE/TIME/TOPIC), tokenizer, rule-based tagger | Anatoly |
-| hmm_tagger.py | HMM tagger: training, Viterbi, forward-backward confidence, evaluation | Anatoly |
+| hmm_tagger.py | HMM tagger: training, Viterbi, forward-backward confidence, Baum-Welch; baseline and second-order HMM for comparison; evaluation (`python hmm_tagger.py`, takes a few minutes) | Anatoly |
+| LABELING_GUIDE.md | Rules for tagging words consistently (also shown on the Label data page) | Team |
+| add_post.py | Adds a NEW announcement to the held-out test: saves it, runs the reader once, records the first-run score | Anatoly |
+| other_courses.py | Course data for posts from classmates' courses (from the answer keys); never enters Anatoly's calendar | Anatoly |
 | labeled_announcements.jsonl | Labeled training data for the HMM (grows from the Label data page) | Team |
 | syllabus_augment.py | Training sentences generated from syllabus topics (distant supervision) | Anatoly |
 | syllabi/ | The original syllabi: 5 of Anatoly's courses, Alex's CMPSC 446, Ergi's CMPSC 412, 413 and 457 | Team |
@@ -38,6 +41,7 @@ when professors announce changes. CMPSC 441 final project.
 - The UI does not need to change for either.
 
 ## Notes
+- New announcements: run `python add_post.py post.txt` BEFORE changing any code for them; `python evaluate_posts.py` shows the first-run score by professor.
 - Held-out rule: don't open syllabi/heldout/ while writing extraction rules. Run on it once the extractor is done, and report those numbers separately from the dev set (our 9 current syllabi).
 - "Reset all data" in Settings restores the original syllabus data.
 - The demo date is fixed (Settings) so the presentation always shows the same week.

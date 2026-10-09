@@ -12,10 +12,12 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 from datetime import date
 from pathlib import Path
 
 import estimates
+import other_courses
 import post_parser as pp
 
 BASE = Path(__file__).parent
@@ -46,7 +48,7 @@ def main() -> None:
         year = date.fromisoformat(base["semester"]["start"]).year
         _, posted, _, _ = pp.read_header(text, year)
         day = posted.date() if posted else date.fromisoformat(t["today"])
-        data = copy.deepcopy(base)
+        data = copy.deepcopy(other_courses.data_for(t["data"]["courses"]) if "data" in t else base)
         estimates.refresh(data, day)                       # what the student had that day
         got = [as_dict(i) for i in pp.read_post(text, data, day).items]
         exp = t["expected"]
@@ -82,6 +84,28 @@ def main() -> None:
         if field_n[f]:
             print(f"  {f:<14} {field_ok[f] / field_n[f]:.0%}")
     print("\nNote: these posts were used during development; new posts give the honest number.")
+    seen = [t for t in tests if t.get("first_seen")]
+    if seen:
+        ok = sum(t["first_seen"]["fields_correct"] for t in seen)
+        n = sum(t["first_seen"]["fields_total"] for t in seen)
+        print(f"\n--- Unseen posts, first run before any fix (the honest number) ---")
+        for t in seen:
+            fs = t["first_seen"]
+            print(f"  {t['id']:<34} {fs['date']}  {fs['fields_correct']}/{fs['fields_total']} fields")
+        by_prof: dict[str, list[int]] = {}
+        for t in seen:
+            text = (BASE / t["file"]).read_text(encoding="utf-8") if "file" in t else ""
+            who = t.get("author") or pp.read_header(text, 2026)[0] or "unknown"
+            who = re.sub(r"\s*\(.*?\)", "", who).strip()
+            acc = by_prof.setdefault(who, [0, 0, 0])
+            acc[0] += t["first_seen"]["fields_correct"]
+            acc[1] += t["first_seen"]["fields_total"]
+            acc[2] += 1
+        print("  by professor:")
+        for who, (c, tot, k) in sorted(by_prof.items(), key=lambda x: -x[1][2]):
+            print(f"    {who:<24} {k} post(s)  {c}/{tot} fields ({c / tot:.0%})" if tot else f"    {who:<24} {k} post(s)")
+        if n:
+            print(f"  total: {ok}/{n} fields correct ({ok / n:.0%}) on {len(seen)} posts from {len(by_prof)} professors")
     coverage_checks(base)
 
 

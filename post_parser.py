@@ -312,6 +312,13 @@ SINCE_LAST_RE = re.compile(
     r"(?:[^.]{0,20}?\b(?:up\s+)?(?:to|until|till|through)\s+(today|now|this\s+class|(?:the\s+)?last\s+class))?", re.I)
 
 
+# "It covers everything up to today" / "all the material so far": a range with no named start,
+# so it starts at the previous assessment of the same kind (or the start of the semester).
+UP_TO_RE = re.compile(
+    r"\b(?:everything|all\s+(?:of\s+)?(?:the\s+)?(?:material|lectures|topics|content|chapters))\b[^.]{0,25}?"
+    r"(?:\b(?:up\s+to|until|till|through)\s+(?:today|now|this\s+class|(?:the\s+)?last\s+class)\b|\bso\s+far\b|\bwe(?:'ve|\s+have)\s+covered\b)", re.I)
+
+
 def since_last_coverage(text: str, data: dict, course: dict, etype: str, when: date | None, ref: date,
                         match: dict | None) -> dict | None:
     """'covering the lectures from the last quiz up to today' -> the actual lecture topics.
@@ -320,7 +327,14 @@ def since_last_coverage(text: str, data: dict, course: dict, etype: str, when: d
     is the post's day when it says 'up to today', otherwise the quiz day itself."""
     m = SINCE_LAST_RE.search(text)
     if not m:
-        return None
+        if not UP_TO_RE.search(text):
+            return None
+        cov = cc.predict_coverage(data, course, ref + timedelta(days=1), etype,
+                                  exclude_id=match["id"] if match else None)
+        if not cov:
+            return None
+        return {"topics": cov["topics"],
+                "basis": cov["basis"].replace("syllabus lectures", "post says: everything") + f" up to {ref:%b %d}"}
     end = ref + timedelta(days=1) if m.group(2) else (when or ref)
     kind = "quiz" if m.group(1).lower() == "quiz" else "exam"
     cov = cc.predict_coverage(data, course, end, kind if etype == "quiz" else etype,
@@ -333,7 +347,7 @@ def since_last_coverage(text: str, data: dict, course: dict, etype: str, when: d
 
 def _build(data: dict, course_id: str | None, etype: str, number: int | None, when: date | None,
            start: str | None, end: str | None, topics: list[str], details: dict, evidence: list[str],
-           ref: date, today: date, title: str | None) -> DetectedItem:
+           ref: date, today: date, title: str | None, coverage_text: str | None = None) -> DetectedItem:
     r = ParseResult(text=" ".join(evidence)[:400], course=course_id, event_type=etype, event_number=number,
                     date=when.isoformat() if when else None, time=start, topics=topics)
     r.details = dict(details)
@@ -363,7 +377,7 @@ def _build(data: dict, course_id: str | None, etype: str, number: int | None, wh
     else:
         r.intent = "add"
     if course and not topics:
-        since = since_last_coverage(" ".join(evidence), data, course, etype, when, ref, match)
+        since = since_last_coverage(coverage_text or " ".join(evidence), data, course, etype, when, ref, match)
         if since:
             r.topics = since["topics"]
             r.details["coverage_basis"] = since["basis"]
@@ -417,7 +431,8 @@ def read_post(text: str, data: dict, today: date, course_hint: str | None = None
         number = ap.title_number(title.replace("-", " ")) or work_label(title)[1]
         topics = find_coverage(whole) + (cc.match_topics(whole, course) if course else [])
         item = _build(data, reading.course, title_type, number, when, start, end, topics,
-                      find_details(whole), [title] + [s for s in sentences(body)[:2]], ref, today, title)
+                      find_details(whole), [title] + [s for s in sentences(body)[:2]], ref, today, title,
+                      coverage_text=whole)
         if by_class and when and by_class != when:
             item.result.warnings.insert(0, f"“Next class” would be {by_class:%a %b %d}, "
                                            f"but the post says {when:%a %b %d}. Using the written date.")
@@ -512,7 +527,7 @@ def improve_short(r: ParseResult, text: str, data: dict, today: date) -> Detecte
     # plus schedule topic names; the one-line parser's rough phrases are the fallback.
     precise = find_coverage(text) + (cc.match_topics(text, course) if course else [])
     # "everything since the last quiz" is a range, not a topic name: let _build resolve it.
-    topics = precise or ([] if SINCE_LAST_RE.search(text) else list(r.topics))
+    topics = precise or ([] if SINCE_LAST_RE.search(text) or UP_TO_RE.search(text) else list(r.topics))
 
     when = date.fromisoformat(r.date) if r.date else None
     by_class = cc.class_relative_date(text, data, course, today)

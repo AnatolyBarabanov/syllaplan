@@ -288,7 +288,73 @@
     }
    ],
    "split": "dev",
-   "note": "First unseen post (Oct 6). Before any change the reader got course, type and date right but missed the link to Quiz 3 (syllabus date Oct 6, moved to Oct 8) and returned no topics for 'lectures from the last quiz up to today'. Both fixed afterwards, so it now counts as dev."
+   "note": "First unseen post (Oct 6). Before any change the reader got course, type and date right but missed the link to Quiz 3 (syllabus date Oct 6, moved to Oct 8) and returned no topics for 'lectures from the last quiz up to today'. Both fixed afterwards, so it now counts as dev.",
+   "first_seen": {
+    "date": "2026-10-06",
+    "fields_correct": 4,
+    "fields_total": 6
+   }
+  },
+  {
+   "id": "441-midterm",
+   "file": "samples/441_midterm_reminder.txt",
+   "course": "CMPSC 441",
+   "source": "Canvas announcement",
+   "expected": [
+    {
+     "kind": "assessment",
+     "course": "CMPSC441",
+     "event_type": "exam",
+     "date": "2026-10-13",
+     "time": null,
+     "topics": [
+      "Agents and Environments",
+      "Uninformed Search - I",
+      "Uninformed Search - II",
+      "Informed Search - I",
+      "Informed Search - II - Heuristic Functions",
+      "Search Optimization - Genetic Algorithms",
+      "Constraint Satisfaction Problems",
+      "Game Playing and Adversarial Search",
+      "Probability; Bayes Rule",
+      "Probabilistic Reasoning: Bayes Networks"
+     ],
+     "matched_event": "CMPSC441-exam-1"
+    }
+   ],
+   "split": "dev",
+   "first_seen": {
+    "date": "2026-10-08",
+    "fields_correct": 5,
+    "fields_total": 6
+   },
+   "note": "Unseen post (Oct 8). First run, no changes: 5 of 6 fields right; missed the topics for 'everything up to today'. Fixed afterwards, so now dev."
+  },
+  {
+   "id": "463-quiz4",
+   "file": "samples/463_quiz4.txt",
+   "course": "CMPSC 463",
+   "source": "Canvas announcement",
+   "expected": [
+    {
+     "kind": "assessment",
+     "course": "CMPSC463",
+     "event_type": "quiz",
+     "date": "2026-10-14",
+     "time": null,
+     "topics": [
+      "Lecture notes 6–7"
+     ],
+     "matched_event": "CMPSC463-est-quiz-4"
+    }
+   ],
+   "split": "heldout",
+   "first_seen": {
+    "date": "2026-10-08",
+    "fields_correct": 6,
+    "fields_total": 6
+   },
+   "note": "Unseen post (Oct 8). First run, no changes: 6 of 6 fields right, and the estimated Quiz 4 (every 2 weeks on Wednesday) was already on Oct 14."
   }
  ],
  "coverage_checks": [
@@ -334,6 +400,20 @@
    ],
    "evidence": "Post says Lecture notes 1-6",
    "assumption": "lecture note N = week N of the syllabus schedule (confirm with the course)"
+  },
+  {
+   "id": "463-quiz4",
+   "course": "CMPSC463",
+   "date": "2026-10-14",
+   "type": "quiz",
+   "as_of": "2026-10-08",
+   "expected": [
+    "Linear-Time Selection: RSelect, DSelect",
+    "Graph Basics: Generic Graph Search"
+   ],
+   "evidence": "Post says Lecture note-6 and Lecture note-7 (note 6 was also on the midterm)",
+   "assumption": "lecture note N = week N of the syllabus schedule (confirm with the course)",
+   "split": "heldout"
   }
  ]
 }
