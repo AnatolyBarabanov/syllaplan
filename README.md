@@ -41,6 +41,7 @@ when professors announce changes. CMPSC 441 final project.
 - The UI does not need to change for either.
 
 ## Notes
+- Appearance: Light / Dark / Auto buttons in the sidebar (also in Settings), and a calendar size menu next to the week buttons (Fit to screen or Compact). Streamlit's own theme is locked to light in `.streamlit/config.toml`; the app draws both themes itself.
 - New announcements: run `python add_post.py post.txt` BEFORE changing any code for them; `python evaluate_posts.py` shows the first-run score by professor.
 - Held-out rule: don't open syllabi/heldout/ while writing extraction rules. Run on it once the extractor is done, and report those numbers separately from the dev set (our 9 current syllabi).
 - "Reset all data" in Settings restores the original syllabus data.

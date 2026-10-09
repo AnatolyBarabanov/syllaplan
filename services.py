@@ -34,7 +34,10 @@ TYPE_LABELS = {"quiz": "Quiz", "exam": "Exam", "final_exam": "Final exam", "assi
 # ---------------------------------------------------------------------------
 
 def today_of(state: dict) -> date:
-    return date.fromisoformat(state["demo_today"])
+    """The real date, unless a fixed demo date is switched on in Settings (for the presentation)."""
+    if state.get("use_demo_date") and state.get("demo_today"):
+        return date.fromisoformat(state["demo_today"])
+    return date.today()
 
 
 def prefs_of(state: dict) -> loader.Preferences:

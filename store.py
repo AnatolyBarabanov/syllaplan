@@ -40,7 +40,8 @@ def default_state() -> dict:
         "prefs": {"day_start": "08:00", "day_end": "22:00", "min_slot_minutes": 30,
                   "buffer_minutes": 10, "daily_max_hours": 6},
         "done_sessions": [],
-        "demo_today": demo_today,
+        "demo_today": demo_today,        # used only when use_demo_date is on (Settings)
+        "use_demo_date": False,
     }
 
 
