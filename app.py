@@ -73,13 +73,41 @@ with st.sidebar:
     st.caption(f"{state['profile']['name']} · {state['profile']['role']}")
 
 
+def now_dt() -> datetime:
+    """The demo date (if switched on) with the real clock time; otherwise simply now."""
+    return datetime.combine(today, datetime.now().time())
+
+
+def calendar_html(days: list[date], show_free: bool, reserved_px: int, now: datetime) -> str:
+    return ui.calendar(days, S.week_blocks(state, days, show_free), S.week_deadlines(state, days), colors, today,
+                       appearance["calendar"], reserved_px=reserved_px, now=now)
+
+
 @st.fragment(run_every=60)
 def live_calendar(days: list[date], show_free: bool, reserved_px: int) -> None:
     """The week calendar, redrawn every minute so the "now" line moves (only this part reruns)."""
-    clock = datetime.now()
-    now = datetime.combine(today, clock.time())          # the demo date (if on) with the real clock
-    html(ui.calendar(days, S.week_blocks(state, days, show_free), S.week_deadlines(state, days), colors, today,
-                     appearance["calendar"], reserved_px=reserved_px, now=now))
+    html(calendar_html(days, show_free, reserved_px, now_dt()))
+
+
+@st.fragment(run_every=60)
+def dashboard_body(days: list[date]) -> None:
+    """Stats, calendar, deadlines and progress for the SAME week and the SAME moment, redrawn together."""
+    now = now_dt()
+    stats = S.week_stats(state, days, now)
+    html(ui.stat_cards(stats))
+    st.write("")
+    left, right = st.columns([2.6, 1])
+    with left:
+        html(calendar_html(days, False, 320, now))
+    with right:
+        if stats["week_status"] == "current":
+            first, title = today, "Upcoming deadlines"
+        elif stats["week_status"] == "future":
+            first, title = days[0], f"Deadlines from {days[0]:%b %d}"
+        else:
+            first, title = days[0], f"Deadlines from {days[0]:%b %d}"
+        html(ui.side_panel(S.upcoming_deadlines(state, 8, first), stats, appearance["calendar"], reserved_px=320,
+                           title=title, days=days))
 
 
 def week_nav_days() -> list[date]:
@@ -132,22 +160,15 @@ def session_checklist(sessions: list[dict], key: str) -> None:
 # ---------------------------------------------------------------------------
 
 if page == "Dashboard":
-    days = week_nav_days()
-    stats = S.week_stats(state, days)
-    n = stats["deadlines_next_2_weeks"]
-    soon = sum(1 for d in S.upcoming_deadlines(state, 50) if d["days_left"] <= 3)
+    upcoming = S.upcoming_deadlines(state, 50)
+    n = sum(1 for d in upcoming if d["days_left"] <= 14)
+    soon = sum(1 for d in upcoming if d["days_left"] <= 3)
     line = (f"{n} deadline{'s' if n != 1 else ''} in the next two weeks"
             + (f", {soon} of them within 3 days (highlighted)." if soon else ".")
             if n else "Nothing due in the next two weeks.")
     html(ui.greeting(state["profile"]["name"], datetime.now().hour, line))
-    days = week_nav("dash")
-    html(ui.stat_cards(stats))
-    st.write("")
-    left, right = st.columns([2.6, 1])
-    with left:
-        live_calendar(days, False, 320)
-    with right:
-        html(ui.side_panel(S.upcoming_deadlines(state, 8), stats, appearance["calendar"], reserved_px=320))
+    days = week_nav("dash")              # handle ◀ Today ▶ first, so everything below shows the same week
+    dashboard_body(days)
 
 # ---------------------------------------------------------------------------
 # Week plan

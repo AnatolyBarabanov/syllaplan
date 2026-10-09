@@ -286,10 +286,13 @@ def stat_cards(stats: dict) -> str:
         return (f'<div class="cell"><div class="num">{num}{extra}</div>'
                 f'<div class="lab"><i style="background:{dot}"></i>{label}</div></div>')
 
+    status = stats.get("week_status", "current")
+    free_label = {"current": "Free time left this week", "future": "Free this week", "past": "Free time left (week is over)"}[status]
+    due_label = {"current": "Still due this week", "future": "Due this week", "past": "Were due this week"}[status]
     return _clean('<div class="sp-card sp-strip">'
-                  + cell(f'{stats["free_hours"]:g}<small>h</small>', "Free this week", "#22C55E")
+                  + cell(f'{stats["free_hours"]:g}<small>h</small>', free_label, "#22C55E")
                   + cell(f'{stats["study_hours"]:g}<small>h</small>', "Study planned", "#3047FF", delta)
-                  + cell(stats["deadlines_next_2_weeks"], "Deadlines in the next 2 weeks", "var(--marker)")
+                  + cell(stats.get("deadlines_this_week", stats["deadlines_next_2_weeks"]), due_label, "var(--marker)")
                   + cell("—" if comp is None else f"{comp:.0%}", "Of last week's plan done", "#8B5CF6")
                   + "</div>")
 
@@ -298,8 +301,9 @@ def _deadline_rows(items: list[dict]) -> str:
     rows = []
     for it in items:
         d = it["days_left"]
-        urgent = d <= 3
-        badge = ("~" if it.get("estimated") else "") + ("today" if d == 0 else f"{d} day{'s' if d != 1 else ''}")
+        urgent = 0 <= d <= 3
+        badge = ("~" if it.get("estimated") else "") + (
+            "today" if d == 0 else f"{d} day{'s' if d != 1 else ''}" if d > 0 else f"{-d} day{'s' if d != -1 else ''} ago")
         when = it["when"] + (" (estimated)" if it.get("estimated") else "" if it["exact"] else " (date TBA)")
         title = f'{it["code"]} – {it["title"]}'
         covers = ""
@@ -316,15 +320,16 @@ def _deadline_rows(items: list[dict]) -> str:
     return "".join(rows)
 
 
-def deadlines_list(items: list[dict]) -> str:
+def deadlines_list(items: list[dict], title: str = "Upcoming deadlines") -> str:
     if not items:
-        return _clean('<div class="sp-card sp-dl"><h3>Upcoming deadlines</h3><p>Nothing due. Enjoy it.</p></div>')
-    return _clean(f'<div class="sp-card sp-dl"><h3>Upcoming deadlines</h3><div class="list">{_deadline_rows(items)}</div></div>')
+        return _clean(f'<div class="sp-card sp-dl"><h3>{escape(title)}</h3><p>Nothing due. Enjoy it.</p></div>')
+    return _clean(f'<div class="sp-card sp-dl"><h3>{escape(title)}</h3><div class="list">{_deadline_rows(items)}</div></div>')
 
 
-def progress_donut(stats: dict, size: int = 140) -> str:
+def progress_donut(stats: dict, size: int = 140, title: str = "Weekly progress") -> str:
     parts = [("Classes", stats["class_hours"], "#3B82F6"), ("Study", stats["study_hours"], "#22C55E"),
-             ("Personal", stats["personal_hours"], "#8B5CF6"), ("Free", stats["free_hours"], "var(--donut-free)")]
+             ("Personal", stats["personal_hours"], "#8B5CF6"),
+             ("Free left" if stats.get("week_status") == "current" else "Free", stats["free_hours"], "var(--donut-free)")]
     total = sum(p[1] for p in parts) or 1
     r, c = 52, 2 * 3.14159 * 52
     offset, arcs = 0.0, []
@@ -339,17 +344,22 @@ def progress_donut(stats: dict, size: int = 140) -> str:
     legend = "".join(f'<div class="sp-row" style="padding:4px 0;border:none"><span class="sp-dot" '
                      f'style="background:{col};border-radius:3px"></span><span>{name}</span>'
                      f'<span class="r"><b>{hrs:g} h</b></span></div>' for name, hrs, col in parts)
-    return _clean(f'<div class="sp-card sp-prog"><h3>Weekly progress</h3><div style="display:flex;gap:16px;align-items:center">'
+    return _clean(f'<div class="sp-card sp-prog"><h3>{escape(title)}</h3><div style="display:flex;gap:16px;align-items:center">'
                   f'<svg width="{size}" height="{size}" viewBox="0 0 140 140" role="img" aria-label="Week time split" style="flex:none">'
                   f'{"".join(arcs)}<text x="70" y="68" text-anchor="middle" font-size="22" font-weight="800" '
                   f'style="fill:var(--ink)">{center}</text><text x="70" y="88" text-anchor="middle" font-size="11" '
                   f'style="fill:var(--muted)">study done</text></svg><div style="flex:1;font-size:14px">{legend}</div></div></div>')
 
 
-def side_panel(items: list[dict], stats: dict, size: str = "fit", reserved_px: int = 320) -> str:
-    """Dashboard right column: deadlines (scrolling inside) above weekly progress, as tall as the window."""
+def side_panel(items: list[dict], stats: dict, size: str = "fit", reserved_px: int = 320,
+               title: str = "Upcoming deadlines", days: list[date] | None = None) -> str:
+    """Dashboard right column: deadlines (scrolling inside) above the progress of the week shown,
+    as tall as the window."""
     height = f"max(420px, calc(100vh - {reserved_px}px))" if size == "fit" else "auto"
-    return _clean(f'<div class="sp-side" style="height:{height}">{deadlines_list(items)}{progress_donut(stats, 104)}</div>')
+    prog = "This week" if stats.get("week_status") == "current" else (
+        f"Week of {days[0]:%b %d}" if days else "Weekly progress")
+    return _clean(f'<div class="sp-side" style="height:{height}">{deadlines_list(items, title)}'
+                  f'{progress_donut(stats, 104, prog)}</div>')
 
 
 # ---------------------------------------------------------------------------

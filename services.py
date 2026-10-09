@@ -139,25 +139,54 @@ def completion(sessions: list[dict], until: date) -> float | None:
     return None if not due else sum(s["done"] for s in due) / len(due)
 
 
-def week_stats(state: dict, days: list[date]) -> dict:
+def free_minutes_left(state: dict, days: list[date], now: datetime | None) -> int:
+    """Free study time in these days that has not passed yet (all of it when `now` is None)."""
+    data, prefs, personal = state["data"], prefs_of(state), state["personal"]
+    total = 0
+    for d in days:
+        if now and d < now.date():
+            continue
+        for slot in loader.free_slots(data, d, prefs, personal):
+            start = slot.start
+            if now and d == now.date():
+                if slot.end <= now.time():
+                    continue
+                start = max(start, now.time().replace(second=0, microsecond=0))
+            total += minutes(start, slot.end)
+    return total
+
+
+def week_stats(state: dict, days: list[date], now: datetime | None = None) -> dict:
+    """Numbers for the week shown. With `now`, free time counts only what is still ahead,
+    matching the calendar (which hides free time that has passed)."""
     data, prefs, personal, today = state["data"], prefs_of(state), state["personal"], today_of(state)
     sessions = plan_week(state, days)
     last_days = [d - timedelta(days=7) for d in days]
     last_sessions = plan_week(state, last_days)
 
+    in_progress = now is not None and days[0] <= now.date() <= days[-1]
+    free_m = free_minutes_left(state, days, now if in_progress else None)
+    if now is not None and days[-1] < now.date():
+        free_m = 0                                         # a past week has no free time left
     classes_m = sum(minutes(b.start, b.end) for d in days for b in loader.class_blocks(data, d))
     personal_m = sum(minutes(b.start, b.end) for d in days for b in loader.personal_blocks(personal, d))
-    free_m = sum(s.minutes for d in days for s in loader.free_slots(data, d, prefs, personal))
     study_m = sum(s["minutes"] for s in sessions)
+    # planned study that still lies ahead takes up some of the free time that is left
+    study_ahead_m = study_m if not in_progress else sum(
+        x["minutes"] for x in sessions
+        if not x["done"] and (x["day"] > now.date().isoformat()
+                              or (x["day"] == now.date().isoformat() and x["end"] > f"{now:%H:%M}")))
     last_study_m = sum(s["minutes"] for s in last_sessions)
 
     return {
-        "free_hours": round((free_m - study_m) / 60, 1),
+        "free_hours": round(max(free_m - study_ahead_m, 0) / 60, 1),
+        "week_status": "past" if now and days[-1] < now.date() else "current" if in_progress else "future",
         "study_hours": round(study_m / 60, 1),
         "study_change": None if not last_study_m else round((study_m - last_study_m) / last_study_m * 100),
         "class_hours": round(classes_m / 60, 1),
         "personal_hours": round(personal_m / 60, 1),
         "deadlines_next_2_weeks": len(active_events(state, today, today + timedelta(days=14))),
+        "deadlines_this_week": len(active_events(state, max(days[0], today) if days[-1] >= today else days[0], days[-1])),
         "completion_this_week": completion(sessions, today),
         "completion_last_week": completion(last_sessions, last_days[-1]),
         "sessions": sessions,
@@ -186,15 +215,17 @@ def predicted_topics_for(state: dict, course_id: str, day: date, etype: str, eve
                                            exclude_id=event_id)
 
 
-def upcoming_deadlines(state: dict, limit: int = 6) -> list[dict]:
+def upcoming_deadlines(state: dict, limit: int = 6, start: date | None = None) -> list[dict]:
+    """Deadlines from `start` on (default today). Days left are always counted from today."""
     today = today_of(state)
+    first = start or today
     colors = course_colors(state)
     out = []
-    for ev in active_events(state, today, today + timedelta(days=120)):
+    for ev in active_events(state, first, first + timedelta(days=120)):
         s, e = ev["_span"]
-        if e < today:
+        if e < first:
             continue
-        days_left = max((s - today).days, 0)
+        days_left = (s - today).days if s > today else (0 if e >= today else (e - today).days)
         when = f"{s:%b %d}" if s == e else f"{s:%b %d}–{e:%b %d}"
         cov = coverage(state, ev)
         out.append({"code": ev["code"], "title": ev["title"], "when": when, "exact": s == e,
