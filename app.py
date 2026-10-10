@@ -34,7 +34,36 @@ def html(fragment: str) -> None:
 
 
 def save() -> None:
+    if st.session_state.get("demo"):
+        return                                  # the demo never touches your saved data
     store.save_state(st.session_state.state)
+
+
+DEMO_DAY, DEMO_TIME = date(2026, 10, 6), (13, 30)          # the 441 "Quiz in Next Class" post, Oct 6 1:19 PM
+DEMO_POST = Path(__file__).parent / "samples" / "441_quiz3_next_class.txt"
+
+
+def start_demo() -> None:
+    """Presentation demo: a fresh copy of the course data on Oct 6 with the real 441 post loaded.
+    Your own state is put aside and comes back untouched on Exit demo."""
+    real = st.session_state.state
+    demo = store.default_state()
+    demo.update({"use_demo_date": True, "demo_today": DEMO_DAY.isoformat(), "personal": real["personal"],
+                 "profile": real["profile"], "ui": real.get("ui", {}), "familiarity": real["familiarity"]})
+    S.refresh_estimates(demo)
+    st.session_state.demo = {"backup": real, "started": datetime.now().isoformat()}
+    st.session_state.state = demo
+    st.session_state.pending = S.read_announcement(demo, DEMO_POST.read_text(encoding="utf-8"))
+    st.session_state.week_offset = 0
+    st.session_state.goto = "Add change"
+
+
+def exit_demo() -> None:
+    st.session_state.state = st.session_state.demo["backup"]
+    st.session_state.demo = None
+    st.session_state.pending = None
+    st.session_state.week_offset = 0
+    st.session_state.flash = set()
 
 
 # ---------------------------------------------------------------------------
@@ -45,6 +74,11 @@ if "state" not in st.session_state:
     st.session_state.state = store.load_state()
 st.session_state.setdefault("week_offset", 0)
 st.session_state.setdefault("pending", None)
+st.session_state.setdefault("flash", set())          # events just confirmed: they flash once on the calendar
+st.session_state.setdefault("demo", None)
+st.session_state.setdefault("nav", "Dashboard")
+if st.session_state.get("goto"):                     # a page jump asked for in the previous run
+    st.session_state.nav = st.session_state.pop("goto")
 state = st.session_state.state
 state.setdefault("use_demo_date", False)
 appearance = state.setdefault("ui", {"theme": "light", "calendar": "fit"})
@@ -60,7 +94,7 @@ colors = S.course_colors(state)
 
 with st.sidebar:
     html('<div class="sp-brand"><span class="mono">S</span>SyllaPlan</div>')
-    page = st.radio("Navigation", PAGES, label_visibility="collapsed")
+    page = st.radio("Navigation", PAGES, label_visibility="collapsed", key="nav")
     st.markdown("---")
     html('<div class="sp-side-label">Appearance</div>')
     t1, t2, t3 = st.columns(3)
@@ -70,17 +104,82 @@ with st.sidebar:
             appearance["theme"] = key
             save()
             st.rerun()
+    st.markdown("---")
+    if st.session_state.demo:
+        if st.button("Exit demo", use_container_width=True, type="primary"):
+            exit_demo()
+            st.rerun()
+    elif st.button("Presentation demo", use_container_width=True,
+                   help="Replays Oct 6: the real CMPSC 441 post, the preview, Confirm. Your own data stays as it is."):
+        start_demo()
+        st.rerun()
+    if state.get("timer"):
+        html(f'<div class="sp-side-label">Studying: {state["timer"]["label"]}</div>')
     st.caption(f"{state['profile']['name']} · {state['profile']['role']}")
 
 
 def now_dt() -> datetime:
-    """The demo date (if switched on) with the real clock time; otherwise simply now."""
+    """The demo date (if switched on) with the real clock time; otherwise simply now.
+    In the presentation demo the clock starts at 1:30 PM on Oct 6 and runs normally from there."""
+    if st.session_state.demo:
+        ran = datetime.now() - datetime.fromisoformat(st.session_state.demo["started"])
+        return datetime.combine(DEMO_DAY, datetime.min.time()).replace(hour=DEMO_TIME[0], minute=DEMO_TIME[1]) + ran
     return datetime.combine(today, datetime.now().time())
 
 
+def demo_step() -> int:
+    if st.session_state.pending is not None:
+        return 1
+    return 3 if st.session_state.state["data"].get("history") else 0
+
+
+@st.fragment(run_every=1)
+def timer_panel() -> None:
+    """The running study timer, redrawn every second."""
+    t = S.timer_status(state, now_dt())
+    if not t:
+        st.rerun(scope="app")
+        return
+    card, b1, b2 = st.columns([5, 1, 1], vertical_alignment="center")
+    card.markdown(ui.timer_card(t), unsafe_allow_html=True)
+    if b1.button("Finish", type="primary", use_container_width=True, key="timer_finish"):
+        st.toast(S.stop_timer(state, now_dt(), finished=True))
+        save()
+        st.rerun(scope="app")
+    if b2.button("Stop", use_container_width=True, key="timer_stop", help="Stop without marking the session done"):
+        st.toast(S.stop_timer(state, now_dt(), finished=False))
+        save()
+        st.rerun(scope="app")
+
+
+@st.fragment(run_every=60)
+def now_panel() -> None:
+    """What to do now: free until when, and the study session that fits."""
+    n = S.now_card(state, now_dt())
+    card, btn = st.columns([5, 1], vertical_alignment="center", gap="medium")
+    card.markdown(ui.now_card(n), unsafe_allow_html=True)
+    s = n.get("session")
+    if s and btn.button("Start studying", type="primary", use_container_width=True, key="now_start",
+                        help=f"Starts a {s['length']} timer. Finishing it marks the session done."):
+        S.start_timer(state, s, now_dt())
+        save()
+        st.rerun(scope="app")
+
+
+def study_panel() -> None:
+    if state.get("timer"):
+        timer_panel()
+    else:
+        now_panel()
+
+
 def calendar_html(days: list[date], show_free: bool, reserved_px: int, now: datetime) -> str:
-    return ui.calendar(days, S.week_blocks(state, days, show_free), S.week_deadlines(state, days), colors, today,
-                       appearance["calendar"], reserved_px=reserved_px, now=now)
+    deadlines = S.week_deadlines(state, days)
+    shown = {dl["id"] for day in deadlines.values() for dl in day}
+    fresh = st.session_state.flash & shown
+    st.session_state.flash -= fresh                   # flash once, not on every minute's redraw
+    return ui.calendar(days, S.week_blocks(state, days, show_free), deadlines, colors, today,
+                       appearance["calendar"], reserved_px=reserved_px, now=now, fresh=fresh)
 
 
 @st.fragment(run_every=60)
@@ -98,7 +197,7 @@ def dashboard_body(days: list[date]) -> None:
     st.write("")
     left, right = st.columns([2.6, 1])
     with left:
-        html(calendar_html(days, False, 320, now))
+        html(calendar_html(days, False, 430 + (50 if st.session_state.demo else 0), now))
     with right:
         if stats["week_status"] == "current":
             first, title = today, "Upcoming deadlines"
@@ -106,7 +205,8 @@ def dashboard_body(days: list[date]) -> None:
             first, title = days[0], f"Deadlines from {days[0]:%b %d}"
         else:
             first, title = days[0], f"Deadlines from {days[0]:%b %d}"
-        html(ui.side_panel(S.upcoming_deadlines(state, 8, first), stats, appearance["calendar"], reserved_px=320,
+        html(ui.side_panel(S.upcoming_deadlines(state, 8, first), stats, appearance["calendar"],
+                           reserved_px=430 + (50 if st.session_state.demo else 0),
                            title=title, days=days))
 
 
@@ -144,16 +244,28 @@ def session_checklist(sessions: list[dict], key: str) -> None:
         st.caption("No study sessions planned this week.")
         return
     done = set(state["done_sessions"])
+    running = (state.get("timer") or {}).get("session")
     for s in sessions:
         d = date.fromisoformat(s["day"])
         label = f"{d:%a %b %d} · {s['start']}–{s['end']} · {s['code']} · {s['label']}"
-        checked = st.checkbox(label, value=s["id"] in done, key=f"{key}_{s['id']}")
+        box, go = st.columns([6, 1], vertical_alignment="center")
+        if s["id"] not in done and d >= today:
+            if go.button("▶", key=f"{key}_go_{s['id']}", help="Start a study timer for this session",
+                         disabled=bool(running)):
+                S.start_timer(state, {**s, "title": f"Study for {s['code']} {s['label'].replace('Study: ', '')}"}, now_dt())
+                save()
+                st.session_state.goto = "Dashboard"
+                st.rerun()
+        checked = box.checkbox(label, value=s["id"] in done, key=f"{key}_{s['id']}")
         if checked != (s["id"] in done):
             (done.add if checked else done.discard)(s["id"])
             state["done_sessions"] = sorted(done)
             save()
             st.rerun()
 
+
+if st.session_state.demo:
+    html(ui.demo_banner(demo_step()))
 
 # ---------------------------------------------------------------------------
 # Dashboard
@@ -166,7 +278,8 @@ if page == "Dashboard":
     line = (f"{n} deadline{'s' if n != 1 else ''} in the next two weeks"
             + (f", {soon} of them within 3 days (highlighted)." if soon else ".")
             if n else "Nothing due in the next two weeks.")
-    html(ui.greeting(state["profile"]["name"], datetime.now().hour, line))
+    html(ui.greeting(state["profile"]["name"], now_dt().hour, line))
+    study_panel()
     days = week_nav("dash")              # handle ◀ Today ▶ first, so everything below shows the same week
     dashboard_body(days)
 
@@ -179,12 +292,37 @@ elif page == "Week plan":
     days = week_nav("week")
     left, right = st.columns([2.7, 1])
     with right:
-        show_free = st.toggle("Show free time", value=True)
-        st.markdown("**Study sessions**")
-        st.caption("Tick sessions you finished; this feeds plan completion. "
-                   "(Placeholder scheduler until the real one is connected.)")
-        with st.container(key="panel_week_sessions"):
-            session_checklist(S.plan_week(state, days), "week")
+        f1, f2 = st.columns([1, 1], vertical_alignment="center")
+        show_free = f1.toggle("Show free time", value=True)
+        with f2.popover("Add to calendar", use_container_width=True):
+            st.markdown("**Export to your calendar**")
+            with_study = st.toggle("Include study sessions", value=True, key="ics_study")
+            st.download_button("Download .ics file", data=S.export_ics(state, study=with_study),
+                               file_name="syllaplan.ics", mime="text/calendar", type="primary", use_container_width=True)
+            st.caption("Everything from today to finals, with a reminder the day before each deadline. "
+                       "Google Calendar: Settings → Import & export → Import. Apple Calendar: open the file. "
+                       "Export again after a change: the same items are updated, not doubled.")
+        tab_sessions, tab_details = st.tabs(["Study sessions", "Deadline details"])
+        with tab_sessions:
+            st.caption("Tick sessions you finished; this feeds plan completion. "
+                       "(Placeholder scheduler until the real one is connected.)")
+            with st.container(key="panel_week_sessions"):
+                session_checklist(S.plan_week(state, days), "week")
+        with tab_details:
+            options = S.week_event_options(state, days)
+            if not options:
+                st.caption("Nothing is due this week.")
+            else:
+                labels = {o["id"]: o["label"] for o in options}
+                eid = st.selectbox("Deadline", list(labels), format_func=labels.get, key="detail_pick",
+                                   label_visibility="collapsed")
+                d = S.event_details(state, eid)
+                with st.container(key="panel_week_details"):
+                    html(ui.event_details(d, colors[d["course"]]))
+                    if d["unsure"] and st.button("It's right, remove Double-check", key=f"ok_{eid}"):
+                        S.looks_right(state, eid)
+                        save()
+                        st.rerun()
     with left:
         live_calendar(days, show_free, 250)
 
@@ -342,8 +480,12 @@ elif page == "Add change":
             b1, b2 = st.columns(2)
             label = "Confirm change" if len(reading.items) == 1 else f"Apply {len(chosen)} selected"
             if b1.button(label, type="primary", disabled=not chosen, use_container_width=True):
+                before = len(state["data"].get("history", []))
                 for it in chosen:
                     st.toast(S.apply_item(state, it, reading.title or reading.text[:120]))
+                st.session_state.flash |= {h["event"] for h in state["data"].get("history", [])[before:] if h.get("event")}
+                if st.session_state.demo:
+                    st.session_state.goto = "Dashboard"            # demo: go see the confirmed quiz on the calendar
                 st.session_state.pending = None
                 save()
                 st.rerun()
@@ -352,12 +494,31 @@ elif page == "Add change":
                 st.rerun()
 
     with side:
-        with st.container(key="panel_history"):
-            html(ui.history_list(S.history(state)[:12]))
-        if state["data"].get("history") and st.button("Undo last change"):
-            st.toast(S.undo(state) or "Nothing to undo")
-            save()
-            st.rerun()
+        reading = st.session_state.pending
+        ready = [it for it in reading.items if it.selected and S.item_ready(it)] if reading is not None else []
+        if ready:
+            with st.container(key="panel_preview"):
+                html(ui.change_preview(S.preview_items(state, ready), colors))
+            history_box = st.expander("Change history")
+        elif reading is not None:
+            st.info("Answer the questions on the left and your week will show here before anything changes.")
+            history_box = st.expander("Change history")
+        else:
+            history_box = st.container(key="panel_history")
+        with history_box:
+            entries = S.history(state)[:12]
+            if not entries:
+                html(ui.history_list([]))
+            else:
+                html('<div class="sp-card" style="padding-bottom:4px"><h3>Change history</h3></div>')
+                for h in entries:
+                    row, btn = st.columns([5, 1], vertical_alignment="center")
+                    row.markdown(ui.history_item(h), unsafe_allow_html=True)
+                    if btn.button("Undo", key=f"undo_{h['index']}", disabled=bool(h["blocked"]),
+                                  help=h["blocked"] or "Undo just this change; later changes stay"):
+                        st.toast(S.undo_one(state, h["index"]) or "Couldn't undo that change")
+                        save()
+                        st.rerun()
 
 # ---------------------------------------------------------------------------
 # My schedule
@@ -437,26 +598,22 @@ elif page == "Familiarity":
 # ---------------------------------------------------------------------------
 
 elif page == "Analytics":
-    html(ui.page_header("Analytics", "Where your grade is due and where your study time goes."))
-    a_left, a_right = st.columns([1.6, 1], gap="large")
-    with a_left:
-        st.markdown("**Workload by week**")
-        st.caption("Share of your total grade due each teaching week. Tall bars are crunch weeks: start studying earlier.")
-        wl = pd.DataFrame(S.workload_by_week(state)).set_index("label")
-        st.bar_chart(wl["weight"], y_label="% of grade due", color="#3B82F6", height=360)
-    with a_right:
-        st.markdown("**Study sessions this semester**")
-        sem = state["data"]["semester"]
-        start = date.fromisoformat(sem["start"])
-        rows = []
-        for w in range(0, 17):
-            days = S.week_days(start + timedelta(weeks=w))
-            for s_ in S.plan_week(state, days):
-                rows.append({"Course": s_["code"], "Hours": s_["minutes"] / 60, "Done": s_["done"]})
-        if rows:
-            df = pd.DataFrame(rows)
-            st.metric("Sessions marked done", f"{int(df['Done'].sum())} of {len(df)}")
-            st.bar_chart(df.groupby("Course")["Hours"].sum(), y_label="Planned hours", color="#22C55E", height=280)
+    head, pick = st.columns([3, 2], vertical_alignment="bottom")
+    with head:
+        html(ui.page_header("Your semester at a glance", "Every week of the term, course by course. Hover a cell to see what is due."))
+    metrics = list(S.HEAT_METRICS)
+    metric = pick.radio("Show", metrics, format_func=S.HEAT_METRICS.get, horizontal=True, key="heat_metric",
+                        label_visibility="collapsed")
+    heat = S.semester_heatmap(state, metric)
+    html(ui.semester_heatmap(heat))
+    st.write("")
+    sem = state["data"]["semester"]
+    start = date.fromisoformat(sem["start"])
+    sessions = [s_ for w in range(0, 17) for s_ in S.plan_week(state, S.week_days(start + timedelta(weeks=w)))]
+    done = sum(s_["done"] for s_ in sessions)
+    extra = [{"kind": "study", "label": "Study sessions done", "title": f"{done} of {len(sessions)}",
+              "text": f"{sum(s_['minutes'] for s_ in sessions) / 60:.0f} h planned this semester"}] if sessions else []
+    html(ui.heat_picks(heat["picks"], extra))
 
 
 # ---------------------------------------------------------------------------
@@ -533,55 +690,118 @@ elif page == "Label data":
 # ---------------------------------------------------------------------------
 
 elif page == "Settings":
-    html(ui.page_header("Settings"))
+    html(ui.page_header("Settings", "Changes save as you make them."))
     p = state["prefs"]
-    set_left, set_right = st.columns([1.3, 1], gap="large")
-    with set_left.form("settings"):
-        st.subheader("Profile")
-        name = st.text_input("Your name", value=state["profile"]["name"])
-        st.subheader("Study planning")
-        c1, c2 = st.columns(2)
-        day_start = c1.time_input("Earliest study time", value=datetime.strptime(p["day_start"], "%H:%M").time())
-        day_end = c2.time_input("Latest study time", value=datetime.strptime(p["day_end"], "%H:%M").time())
-        min_slot = c1.slider("Shortest useful slot (minutes)", 15, 90, p["min_slot_minutes"], 15)
-        buffer = c2.slider("Break around classes (minutes)", 0, 30, p["buffer_minutes"], 5)
-        daily_max = c1.slider("Daily maximum study hours", 1, 12, p["daily_max_hours"])
-        st.subheader("Date")
-        use_demo = st.toggle("Use a fixed date (for the presentation demo)", value=bool(state.get("use_demo_date")),
-                             help="Off: the app follows today's real date.")
-        demo_today = st.date_input("Fixed date", value=date.fromisoformat(state.get("demo_today") or today.isoformat()),
-                                   disabled=False)
-        if st.form_submit_button("Save settings", type="primary"):
-            state["profile"]["name"] = name
-            state["prefs"].update({"day_start": f"{day_start:%H:%M}", "day_end": f"{day_end:%H:%M}",
-                                   "min_slot_minutes": min_slot, "buffer_minutes": buffer, "daily_max_hours": daily_max})
-            if state.get("demo_today") != demo_today.isoformat() or bool(state.get("use_demo_date")) != use_demo:
-                state["demo_today"], state["use_demo_date"] = demo_today.isoformat(), use_demo
+    changed = []
+
+    def segmented(label: str, options: list[str], names: dict, current: str, key: str) -> str:
+        """Button-style choice (falls back to a radio on older Streamlit)."""
+        if hasattr(st, "segmented_control"):
+            pick = st.segmented_control(label, options, format_func=names.get, default=current, key=key,
+                                        selection_mode="single")
+            return pick or current
+        return st.radio(label, options, index=options.index(current), format_func=names.get, horizontal=True, key=key)
+
+    def as_time(text: str):
+        return datetime.strptime(text, "%H:%M").time()
+
+    left, right = st.columns([1.25, 1], gap="large")
+    with left:
+        with st.container(key="setcard_study"):
+            html(ui.settings_head("clock", "Study hours", "When SyllaPlan may put study sessions in your week."))
+            c1, c2 = st.columns(2)
+            day_start = c1.time_input("Earliest study time", value=as_time(p["day_start"]), step=900, key="set_day_start")
+            day_end = c2.time_input("Latest study time", value=as_time(p["day_end"]), step=900, key="set_day_end")
+            min_slot = c1.slider("Shortest useful slot", 15, 90, p["min_slot_minutes"], 15, format="%d min",
+                                 help="Gaps shorter than this aren't used for studying.", key="set_min_slot")
+            buffer = c2.slider("Break around classes", 0, 30, p["buffer_minutes"], 5, format="%d min",
+                               help="Time kept free before and after each class (walking, a snack).", key="set_buffer")
+            daily_max = c1.slider("Most study in one day", 1, 12, p["daily_max_hours"], format="%d h",
+                                  help="Used by the scheduler when it spreads sessions over the week.", key="set_daily_max")
+            if day_start >= day_end:
+                st.error("The latest study time has to be after the earliest.")
+            else:
+                new_p = {"day_start": f"{day_start:%H:%M}", "day_end": f"{day_end:%H:%M}", "min_slot_minutes": min_slot,
+                         "buffer_minutes": buffer, "daily_max_hours": daily_max}
+                if any(p.get(k) != v for k, v in new_p.items()):
+                    p.update(new_p)
+                    changed.append("Study hours")
+            st.caption("This week with these settings: hours free to study each day")
+            html(ui.week_window(S.week_window(state, S.week_days(today)), p["day_start"], p["day_end"]))
+
+        with st.container(key="setcard_profile"):
+            html(ui.settings_head("user", "Profile", "How SyllaPlan greets you."))
+            name = st.text_input("Your name", value=state["profile"]["name"], key="set_name")
+            if name.strip() and name.strip() != state["profile"]["name"]:
+                state["profile"]["name"] = name.strip()
+                changed.append("Name")
+
+    with right:
+        with st.container(key="setcard_look"):
+            html(ui.settings_head("palette", "Appearance", "Also in the sidebar, for quick switching."))
+            theme = segmented("Theme", list(ui.THEME_NAMES), {"light": "Light", "dark": "Dark", "auto": "Auto (device)"},
+                              appearance["theme"], "set_theme")
+            size = segmented("Calendar size", list(ui.CALENDAR_SIZES), ui.CALENDAR_SIZES, appearance.get("calendar", "fit"),
+                             "set_size")
+            st.caption("Fit to screen: the whole day fits the window. Compact: a small, fixed height per hour.")
+            if theme != appearance["theme"] or size != appearance.get("calendar"):
+                appearance.update({"theme": theme, "calendar": size})
+                save()
+                st.rerun()
+
+        with st.container(key="setcard_date"):
+            html(ui.settings_head("play", "Date and demo", "SyllaPlan follows today's date unless you pick one.", yellow=True))
+            use_demo = st.toggle("Use a fixed date", value=bool(state.get("use_demo_date")), key="set_use_fixed",
+                                 help="For screenshots or practice. The presentation demo below doesn't need this.")
+            fixed = date.fromisoformat(state.get("demo_today") or today.isoformat())
+            if use_demo:
+                fixed = st.date_input("Fixed date", value=fixed, key="set_fixed_day", format="MM/DD/YYYY")
+            if use_demo != bool(state.get("use_demo_date")) or (use_demo and fixed.isoformat() != state.get("demo_today")):
+                state["use_demo_date"], state["demo_today"] = use_demo, fixed.isoformat()
                 S.refresh_estimates(state)
                 st.session_state.week_offset = 0
-            save()
-            st.toast("Settings saved")
-            st.rerun()
+                save()
+                st.rerun()
+            if not st.session_state.demo and st.button("Start the presentation demo", key="set_demo",
+                                                       help="Oct 6, 1:30 PM with the real CMPSC 441 post. Your data stays as it is."):
+                start_demo()
+                st.rerun()
 
-    set_right.subheader("Appearance")
-    a1, a2 = set_right.container(), set_right.container()
-    themes = list(ui.THEME_NAMES)
-    theme = a1.radio("Theme", themes, index=themes.index(appearance["theme"]), format_func=ui.THEME_NAMES.get,
-                     horizontal=True)
-    sizes = list(ui.CALENDAR_SIZES)
-    size = a2.radio("Calendar size", sizes, index=sizes.index(appearance.get("calendar", "fit")),
-                    format_func=ui.CALENDAR_SIZES.get, horizontal=True,
-                    help="Fit to screen: the whole day fits the window. Compact: a fixed, small height per hour.")
-    if theme != appearance["theme"] or size != appearance.get("calendar"):
-        appearance.update({"theme": theme, "calendar": size})
-        save()
-        st.rerun()
+        with st.container(key="setcard_data"):
+            html(ui.settings_head("database", "Your data", "Saved on this computer in state.json (never uploaded)."))
+            d1, d2 = st.columns(2)
+            d1.download_button("Download a backup", data=S.backup_json(state), file_name="syllaplan-backup.json",
+                               mime="application/json", use_container_width=True,
+                               help="Your changes, schedule and settings in one file, e.g. to move to a new laptop.")
+            d2.download_button("Calendar file (.ics)", data=S.export_ics(state), file_name="syllaplan.ics",
+                               mime="text/calendar", use_container_width=True,
+                               help="Deadlines and study sessions for Google, Apple or Outlook Calendar.")
+            r1, r2 = st.columns(2)
+            with r1.popover("Restore a backup", use_container_width=True):
+                up = st.file_uploader("Backup file", type=["json"], key="set_restore_file", label_visibility="collapsed")
+                if up is not None and st.button("Replace my data with this backup", type="primary", key="set_restore_go"):
+                    try:
+                        new_state = S.restore_backup(state, up.getvalue())
+                    except ValueError as e:
+                        st.error(str(e))
+                    else:
+                        st.session_state.state = new_state
+                        st.session_state.pending = None
+                        save()
+                        st.toast("Backup restored")
+                        st.rerun()
+            with r2.popover("Reset to the syllabi", use_container_width=True):
+                st.markdown("Puts the course data back to the original syllabi: announcements you applied, your "
+                            "commitments and finished study sessions are removed. Theme and calendar size stay. "
+                            "Download a backup first if you might want them back.")
+                if st.button("Yes, reset everything", type="primary", key="set_reset_go"):
+                    st.session_state.state = store.default_state()
+                    st.session_state.state["ui"] = appearance
+                    st.session_state.pending = None
+                    save()
+                    st.toast("Reset to the original syllabus data")
+                    st.rerun()
 
-    set_right.subheader("Data")
-    if set_right.button("Reset all data to the original syllabi"):
-        st.session_state.state = store.reset_state()
-        st.session_state.state["ui"] = appearance          # keep the look; reset only the data
+    if changed:
         save()
-        st.session_state.pending = None
-        st.toast("Reset to the original syllabus data")
-        st.rerun()
+        st.toast(f"Saved: {', '.join(changed)}")

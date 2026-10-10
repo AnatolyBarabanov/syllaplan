@@ -45,7 +45,15 @@ when professors announce changes. CMPSC 441 final project.
 - New announcements: run `python add_post.py post.txt` BEFORE changing any code for them; `python evaluate_posts.py` shows the first-run score by professor.
 - Held-out rule: don't open syllabi/heldout/ while writing extraction rules. Run on it once the extractor is done, and report those numbers separately from the dev set (our 9 current syllabi).
 - "Reset all data" in Settings restores the original syllabus data.
-- The demo date is fixed (Settings) so the presentation always shows the same week.
+- The app follows today's date. For the presentation, press **Presentation demo** in the sidebar: it opens a
+  copy of the course data on Tue Oct 6, 1:30 PM with the real CMPSC 441 "Quiz in Next Class" post loaded, and walks
+  through read → preview → confirm → calendar. Nothing is saved during the demo; **Exit demo** brings your own data back.
+- Dashboard: "What to do now" (free until when, and what to study in it) with a study timer; finishing the timer
+  marks the session done and logs the minutes.
+- Week plan → **Add to calendar** exports deadlines and study sessions as an .ics file (Google, Apple, Outlook),
+  with reminders. Re-exporting updates the same events instead of doubling them.
+- Add change: each change in the history can be undone on its own. Readings the parser was unsure of
+  (confidence below 0.6) carry a **Double-check** badge until you confirm them in Week plan → Deadline details.
 - Parts of this code were drafted with AI assistance (disclose in the report).
 
 ## Announcements (Add change page)

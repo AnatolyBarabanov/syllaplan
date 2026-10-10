@@ -14,6 +14,8 @@ from datetime import datetime
 
 from announcement_parser import ParseResult
 
+UNSURE_BELOW = 0.6          # readings below this confidence are flagged "Double-check"
+
 NEW_TITLES = {"quiz": "Quiz", "exam": "Exam", "final_exam": "Final exam", "assignment": "Homework",
               "project_deliverable": "Project", "presentation": "Presentation"}
 
@@ -48,10 +50,22 @@ def _snapshot(data: dict, course_id: str) -> dict:
             "class_exceptions": copy.deepcopy(data.get("class_exceptions", []))}
 
 
-def _record(data: dict, action: str, event: str | None, text: str, summary: str, snap: dict) -> None:
-    data.setdefault("history", []).append({
-        "action": action, "event": event, "text": text, "summary": summary, "snapshot": snap,
-        "on": datetime.now().isoformat(timespec="minutes")})
+def _record(data: dict, action: str, event: str | None, text: str, summary: str, snap: dict,
+            confidence: float | None = None, extra: dict | None = None) -> None:
+    entry = {"action": action, "event": event, "text": text, "summary": summary, "snapshot": snap,
+             "on": datetime.now().isoformat(timespec="minutes"), **(extra or {})}
+    if confidence is not None:
+        entry["confidence"] = round(confidence, 2)
+    data.setdefault("history", []).append(entry)
+
+
+def _day(iso: str | None) -> str:
+    """2026-10-14 -> Wed Oct 14 (for the change history)."""
+    try:
+        d = datetime.fromisoformat(iso)
+        return f"{d:%a %b} {d.day}"
+    except (TypeError, ValueError):
+        return str(iso)
 
 
 def _source(r: ParseResult) -> dict:
@@ -74,9 +88,11 @@ def apply_change(data: dict, r: ParseResult) -> str:
               "date": r.date, "time": r.time, "date_precision": "exact", "window": None, "week": None,
               "grading_component": None, "weight": None, "weight_derived": False,
               "topics": list(r.topics), "details": details, "source": _source(r)}
+        if r.confidence < UNSURE_BELOW:
+            ev["unsure"] = True
         course["events"].append(ev)
-        summary = f"Added {course['code']} {title} on {r.date}."
-        _record(data, "add", ev["id"], r.text, summary, snap)
+        summary = f"Added {course['code']} {title} on {_day(r.date)}."
+        _record(data, "add", ev["id"], r.text, summary, snap, r.confidence)
         return summary
 
     ev = find_event(data, r.matched_event)
@@ -97,16 +113,21 @@ def apply_change(data: dict, r: ParseResult) -> str:
             ev.setdefault("details", {}).update(details)
         if "-est-" in ev["id"] and r.details.get("title"):
             ev["title"] = r.details["title"]          # "Quiz 3" (guess) -> "Quiz-3" (as announced)
+        ev.setdefault("first_source", ev.get("source"))      # keep where it came from (syllabus or estimate)
         ev["source"] = _source(r)
         if was_guess:
             ev.pop("notes", None)
+        if r.confidence < UNSURE_BELOW:
+            ev["unsure"] = True
+        else:
+            ev.pop("unsure", None)
         if r.intent == "move":
-            summary = f"Moved {course['code']} {ev['title']} to {r.date}."
+            summary = f"Moved {course['code']} {ev['title']} to {_day(r.date)}."
         elif was_guess and r.date:
-            summary = f"Confirmed {course['code']} {ev['title']} on {r.date}."
+            summary = f"Confirmed {course['code']} {ev['title']} on {_day(r.date)}."
         else:
             summary = f"Updated {course['code']} {ev['title']}."
-    _record(data, r.intent, ev["id"], r.text, summary, snap)
+    _record(data, r.intent, ev["id"], r.text, summary, snap, r.confidence)
     return summary
 
 
@@ -115,8 +136,8 @@ def apply_class_change(data: dict, change: dict, text: str = "") -> str:
     snap = _snapshot(data, change["course"])
     data.setdefault("class_exceptions", []).append(dict(change))
     code = find_course(data, change["course"])["code"]
-    summary = f"No in-person {code} class on {change['date']} ({change['note']})."
-    _record(data, "class_change", None, text, summary, snap)
+    summary = f"No in-person {code} class on {_day(change['date'])} ({change['note']})."
+    _record(data, "class_change", None, text, summary, snap, extra={"exception": dict(change)})
     return summary
 
 
@@ -131,3 +152,51 @@ def undo_last(data: dict) -> str | None:
         find_course(data, snap["course"])["events"] = snap["events"]
         data["class_exceptions"] = snap["class_exceptions"]
     return f"Undid: {last.get('summary', last['action'])}"
+
+
+def undo_blocker(data: dict, index: int) -> str | None:
+    """Why the change at history[index] can't be undone on its own (None = it can)."""
+    history = data.get("history", [])
+    entry = history[index]
+    if entry["action"] == "class_change":
+        if "exception" not in entry:
+            return "Older change: undo the later changes first." if index != len(history) - 1 else None
+        return None
+    later = [h for h in history[index + 1:] if h.get("event") == entry.get("event")]
+    if later:
+        return "A later change touched the same item: undo that one first."
+    return None
+
+
+def undo_entry(data: dict, index: int) -> str | None:
+    """Reverse one change from the history, keeping every other change.
+    Only the event that change touched is put back the way it was."""
+    history = data.get("history", [])
+    if not 0 <= index < len(history):
+        return None
+    if index == len(history) - 1:
+        return undo_last(data)
+    if undo_blocker(data, index):
+        return None
+    entry = history.pop(index)
+    snap = entry.get("snapshot") or {}
+    if entry["action"] == "class_change":
+        exc = entry["exception"]
+        lst = data.get("class_exceptions", [])
+        if exc in lst:
+            lst.remove(exc)
+    else:
+        course = find_course(data, snap["course"])
+        old = next((e for e in snap["events"] if e["id"] == entry["event"]), None)
+        course["events"] = [e for e in course["events"] if e["id"] != entry["event"]]
+        if old is not None:
+            course["events"].append(copy.deepcopy(old))
+    return f"Undid: {entry.get('summary', entry['action'])}"
+
+
+def mark_checked(data: dict, event_id: str) -> bool:
+    """The student looked at a flagged reading and it is right: drop the Double-check flag."""
+    ev = find_event(data, event_id)
+    if ev and ev.pop("unsure", None):
+        return True
+    return False

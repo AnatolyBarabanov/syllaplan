@@ -13,6 +13,11 @@ from html import escape
 
 
 ICONS = {  # simple inline SVG icons (stroke = currentColor)
+    "user": '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    "palette": '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+    "play": '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="m10 8 5 3-5 3z"/><path d="M8 21h8"/>',
+    "database": '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
     "book": '<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M8 7h7"/>',
     "chart": '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
     "calendar": '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -108,7 +113,42 @@ header[data-testid="stHeader"] { background:transparent; }
 .stApp input, .stApp textarea { color:var(--ink) !important; -webkit-text-fill-color:var(--ink); }
 [data-baseweb="select"], [data-baseweb="select"] div, [data-testid="stSelectbox"] div[role="combobox"],
 [data-testid="stMultiSelect"] div[role="combobox"] { background-color:var(--input) !important; }
-[data-baseweb="select"] [data-baseweb="tag"], [data-baseweb="select"] [data-baseweb="tag"] * { background-color:var(--blue-soft) !important; }
+/* every layer of text fields, dropdowns, date and time pickers (newer Streamlit nests extra divs) */
+.stApp [data-baseweb="input"], .stApp [data-baseweb="input"] div, .stApp [data-baseweb="base-input"],
+.stApp [data-baseweb="textarea"], .stApp [data-baseweb="textarea"] div, .stApp [data-baseweb="select"] > div,
+.stApp [data-baseweb="select"] div, .stApp [data-testid="stTextInputRootElement"], .stApp [data-testid="stTextInputRootElement"] div,
+.stApp [data-testid="stDateInput"] div[data-baseweb], .stApp [data-testid="stTimeInput"] div[data-baseweb],
+.stApp input, .stApp textarea { background-color:var(--input) !important; color:var(--ink) !important; }
+.stApp [data-baseweb="input"], .stApp [data-baseweb="select"] > div, .stApp [data-baseweb="textarea"] { border-color:var(--line) !important; }
+.stApp input::placeholder, .stApp textarea::placeholder { color:var(--muted) !important; -webkit-text-fill-color:var(--muted) !important; opacity:1; }
+.stApp [data-baseweb="select"] [data-baseweb="tag"], .stApp [data-baseweb="select"] [data-baseweb="tag"] * { background-color:var(--blue-soft) !important; color:var(--blue-ink) !important; }
+/* the same, found by widget name (works whether or not Streamlit marks its parts with data-baseweb);
+   the label is left alone so it doesn't get a box behind it */
+:is([data-testid="stSelectbox"], [data-testid="stMultiSelect"], [data-testid="stTimeInput"], [data-testid="stDateInput"],
+    [data-testid="stNumberInput"], [data-testid="stTextInput"], [data-testid="stTextArea"])
+  :is(div, input, textarea, span[aria-hidden]):not([data-testid="stWidgetLabel"], [data-testid="stWidgetLabel"] *, [data-testid="stTooltipIcon"], [data-testid="stTooltipIcon"] *) {
+  background-color:var(--input) !important; color:var(--ink) !important; -webkit-text-fill-color:var(--ink); border-color:var(--line) !important; }
+:is([data-testid="stSelectbox"], [data-testid="stMultiSelect"], [data-testid="stTimeInput"], [data-testid="stDateInput"]) svg {
+  fill:var(--muted) !important; color:var(--muted) !important; }
+[data-testid="stMultiSelect"] span[role="button"], [data-testid="stMultiSelect"] span[role="button"] * {
+  background-color:var(--blue-soft) !important; color:var(--blue-ink) !important; -webkit-text-fill-color:var(--blue-ink); }
+/* open dropdown lists and the date picker's calendar (drawn outside the page container) */
+[role="listbox"], [role="listbox"] *, [data-testid="stSelectboxVirtualDropdown"], [data-testid="stSelectboxVirtualDropdown"] * {
+  background-color:var(--card) !important; color:var(--ink) !important; }
+[role="option"]:hover, [role="option"][aria-selected="true"] { background-color:var(--grid) !important; }
+/* buttons Streamlit draws itself: upload, popover, download, form and secondary buttons */
+.stApp [data-testid="stBaseButton-secondary"], .stApp [data-testid="stBaseButton-secondaryFormSubmit"],
+.stApp [data-testid="stPopover"] button, .stApp [data-testid="stPopoverButton"], .stApp [data-testid="stFileUploaderDropzone"] button,
+.stApp [data-testid="stDownloadButton"] button:not([kind="primary"]), .stApp button[kind="secondary"] {
+  background:var(--card) !important; color:var(--ink) !important; border:1px solid var(--line) !important; }
+.stApp [data-testid="stBaseButton-secondary"] *, .stApp [data-testid="stPopover"] button *, .stApp [data-testid="stFileUploaderDropzone"] button *,
+.stApp button[kind="secondary"] * { color:var(--ink) !important; }
+[data-testid="stPopoverBody"], [data-baseweb="popover"] [data-testid="stPopoverBody"] { background:var(--card) !important; color:var(--ink); }
+/* expander header stays dark when open */
+.stApp [data-testid="stExpander"] summary, .stApp [data-testid="stExpander"] details[open] > summary,
+.stApp [data-testid="stExpander"] summary:hover { background:var(--card) !important; color:var(--ink) !important; }
+.stApp [data-testid="stExpander"] summary * { color:var(--ink) !important; }
+.stApp [data-testid="stExpander"] summary svg { fill:var(--muted) !important; }
 [data-baseweb="select"] div, [data-baseweb="select"] span, [data-baseweb="select"] input { color:var(--ink) !important;
   -webkit-text-fill-color:var(--ink) !important; }
 [data-baseweb="select"] svg { fill:var(--muted) !important; color:var(--muted) !important; }
@@ -148,6 +188,13 @@ section[data-testid="stSidebar"] [role="radiogroup"] label > div:first-child { d
 section[data-testid="stSidebar"] .stButton button { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16);
   padding:4px 0; min-height:0; font-size:12px; white-space:nowrap; }
 section[data-testid="stSidebar"] .stButton button:hover { background:rgba(255,255,255,.14); }
+.stApp section[data-testid="stSidebar"] :is(button[kind="secondary"], [data-testid="stBaseButton-secondary"]) {
+  background:rgba(255,255,255,.06) !important; border:1px solid rgba(255,255,255,.16) !important; color:#E6ECF7 !important; }
+.stApp section[data-testid="stSidebar"] :is(button[kind="secondary"], [data-testid="stBaseButton-secondary"]):hover { background:rgba(255,255,255,.14) !important; }
+.stApp section[data-testid="stSidebar"] :is(button[kind="secondary"], [data-testid="stBaseButton-secondary"]) * { color:#E6ECF7 !important; }
+.stApp section[data-testid="stSidebar"] :is(button[kind="primary"], [data-testid="stBaseButton-primary"]) {
+  background:rgba(255,255,255,.92) !important; border-color:transparent !important; }
+.stApp section[data-testid="stSidebar"] :is(button[kind="primary"], [data-testid="stBaseButton-primary"]) * { color:#12162B !important; }
 section[data-testid="stSidebar"] .stButton button[kind="primary"],
 section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] { background:rgba(255,255,255,.92) !important; border-color:transparent !important; }
 section[data-testid="stSidebar"] .stButton button[kind="primary"] *, section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] * { color:#12162B !important; }
@@ -187,6 +234,8 @@ section[data-testid="stSidebar"] .sp-brand .mono, .sp-brand .mono { color:#12162
 .st-key-panel_week_sessions { max-height:calc(100vh - 260px); }
 .st-key-panel_add_result { max-height:calc(100vh - 470px); min-height:200px; }
 .st-key-panel_history { max-height:calc(100vh - 230px); }
+.st-key-panel_preview { max-height:calc(100vh - 300px); }
+.st-key-panel_week_details { max-height:calc(100vh - 360px); }
 .st-key-panel_schedule_list { max-height:calc(100vh - 230px); }
 .st-key-panel_label_left, .st-key-panel_label_right { max-height:calc(100vh - 330px); }
 /* Right column of the dashboard: one panel as tall as the window, deadlines scroll inside it */
@@ -213,7 +262,13 @@ section[data-testid="stSidebar"] .sp-brand .mono, .sp-brand .mono { color:#12162
            color:var(--marker-ink); background:var(--marker); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .sp-chip.maybe { border:1px dashed var(--chip-maybe-line); color:var(--muted); background:var(--chip-maybe-bg); border-radius:8px; }
 .sp-chip.more { border:1px solid var(--line); color:var(--muted); background:transparent; text-align:center; border-radius:8px; }
-.sp-chip.est { border:1px dotted var(--est-line); color:var(--est-ink); background:var(--est-bg); border-radius:8px; }
+.sp-chip.est { border:1.5px dashed var(--est-line); color:var(--est-ink); border-radius:8px;
+  background:repeating-linear-gradient(135deg, var(--est-bg) 0 6px, transparent 6px 12px); }
+.sp-q { display:inline-grid; place-items:center; width:13px; height:13px; border-radius:50%; border:1.3px solid currentColor;
+  font-size:9px; font-weight:800; margin-left:4px; vertical-align:-1px; line-height:1; }
+@keyframes sp-confirm { 0% { box-shadow:0 0 0 0 var(--marker); } 40% { box-shadow:0 0 0 7px var(--marker); } 100% { box-shadow:0 0 0 3px transparent; } }
+.sp-fresh { animation:sp-confirm 1.6s ease-out .3s 2 both; }
+@media (prefers-reduced-motion: reduce) { .sp-fresh { animation:none; outline:3px solid var(--marker); } }
 .sp-cal .axis { position:relative; height:var(--cal-h, 100%); }
 .sp-cal .axis div { position:absolute; right:6px; font-size:11px; color:var(--muted); transform:translateY(-7px); white-space:nowrap; }
 .sp-cal .col { position:relative; height:var(--cal-h, 100%); border-left:1px solid var(--line);
@@ -225,6 +280,7 @@ section[data-testid="stSidebar"] .sp-brand .mono, .sp-brand .mono { color:#12162
 .sp-blk .tm { color:var(--muted); font-size:10.5px; }
 .sp-blk.one b { display:inline; }
 .sp-blk.study { border-style:solid; border-width:1px 1px 1px 4px; }
+.sp-blk.study.est { border-style:dashed; border-left-style:solid; }
 .sp-blk.done { opacity:.55; text-decoration:line-through; }
 .sp-blk.past, .sp-cal .chips.past { opacity:.45; filter:saturate(.6); }
 /* the current time on today's column */
@@ -252,6 +308,108 @@ section[data-testid="stSidebar"] .sp-brand .mono, .sp-brand .mono { color:#12162
 .sp-hist .when { font-size:12px; color:var(--muted); }
 .sp-hist .what { font-size:14px; font-weight:600; color:var(--ink); }
 .sp-hist .quote { font-size:13px; color:var(--muted); }
+/* "What to do now" and the study timer */
+.sp-now-card { display:block; padding:9px 18px; border-left:6px solid var(--marker); width:100%; max-width:100%; min-width:0;
+  overflow:hidden; margin-bottom:14px; }
+.sp-now-card .top { display:flex; align-items:baseline; gap:12px; min-width:0; }
+.sp-now-card .top .big { flex:0 1 auto; min-width:0; }
+.sp-now-card .top .eyebrow { flex:none; }
+.sp-now-card .eyebrow { font-size:12.5px; font-weight:600; color:var(--muted); }
+.sp-now-card .big { font-family:var(--display); font-size:19px; font-weight:700; letter-spacing:-.02em; color:var(--ink);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sp-now-card .meta { font-size:13.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sp-now-card .meta b { color:var(--ink); font-weight:600; }
+.sp-timer { display:flex; align-items:center; gap:18px; padding:14px 20px; border-left:6px solid var(--blue); }
+.sp-timer .clock { font-family:var(--display); font-size:34px; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; color:var(--ink); }
+.sp-timer .clock.over { color:var(--good-ink); }
+.sp-timer .bar { flex:1; height:10px; background:var(--grid); border-radius:999px; overflow:hidden; min-width:80px; }
+.sp-timer .bar div { height:100%; background:var(--blue); border-radius:999px; }
+.sp-timer .lab { font-size:13px; color:var(--muted); }
+.sp-timer .lab b { display:block; color:var(--ink); font-size:15px; }
+.sp-demo { display:flex; gap:14px; align-items:center; flex-wrap:wrap; padding:10px 16px; border-radius:16px; background:var(--side); color:#E6ECF7; border:1px solid rgba(255,255,255,.12);
+  font-size:13.5px; margin-bottom:6px; }
+.sp-demo span { color:#E6ECF7 !important; }
+.sp-demo b { color:#FFE45C !important; }
+.sp-demo .step { opacity:.55; } .sp-demo .step.on { opacity:1; font-weight:700; }
+.sp-demo .step.done { opacity:.8; text-decoration:line-through; }
+.sp-chip .sp-q.warn, .sp-q.warn { background:var(--urgent-ink); color:#fff; border-color:var(--urgent-ink); }
+.stApp .sp-check, .sp-check { color:var(--urgent-ink) !important; }
+.stApp .sp-q.warn { color:#fff !important; }
+.sp-check { display:inline-block; font-size:11px; font-weight:700; border-radius:999px; padding:1px 8px; margin-left:6px;
+  background:var(--urgent-bg); color:var(--urgent-ink); vertical-align:2px; }
+/* Settings: cards that save as you change them */
+[class*="st-key-setcard_"] { background:var(--card); border:1px solid var(--line) !important; border-radius:22px; padding:16px 20px 14px;
+  box-shadow:0 1px 0 var(--shadow); }
+[class*="st-key-setcard_"] [data-testid="stVerticalBlockBorderWrapper"] { border:none !important; }
+.sp-set-h { display:flex; align-items:center; gap:12px; margin:0 0 8px; }
+.sp-set-h .ic { width:34px; height:34px; border-radius:11px; display:grid; place-items:center; flex:none; background:var(--blue-soft); color:var(--blue-ink); }
+.sp-set-h .ic.y { background:var(--marker); color:var(--marker-ink); }
+.sp-set-h b { display:block; font-family:var(--display); font-size:18px; font-weight:700; letter-spacing:-.02em; color:var(--ink); }
+.sp-set-h span { display:block; font-size:12.5px; color:var(--muted); }
+.sp-win { display:grid; grid-template-columns:34px 1fr 52px; gap:4px 8px; align-items:center; font-size:11.5px; color:var(--muted); margin-top:4px; }
+.sp-win .bar { position:relative; height:14px; border-radius:5px; background:var(--grid); overflow:hidden; }
+.sp-win .bar i { position:absolute; top:0; bottom:0; }
+.sp-win .bar .w { background:color-mix(in srgb, #22C55E 22%, transparent); border-left:1.5px solid #22C55E; border-right:1.5px solid #22C55E; }
+.sp-win .bar .f { background:repeating-linear-gradient(45deg, color-mix(in srgb, #22C55E 55%, transparent) 0 4px, transparent 4px 7px); }
+.sp-win .bar .b { border-radius:3px; opacity:.9; }
+.sp-win .ax { position:relative; height:12px; grid-column:2; }
+.sp-win .ax span { position:absolute; transform:translateX(-50%); font-size:10px; }
+.sp-win b { color:var(--ink); font-weight:600; text-align:right; }
+.sp-saved { font-size:12.5px; color:var(--good-ink); }
+/* segmented buttons (Settings): the whole group, whatever Streamlit calls each button */
+.stApp [data-testid="stButtonGroup"] button { background:var(--card) !important; color:var(--ink) !important; border-color:var(--line) !important; }
+.stApp [data-testid="stButtonGroup"] button * { color:var(--ink) !important; }
+.stApp [data-testid="stButtonGroup"] button:is([kind*="Active"], [aria-checked="true"], [aria-pressed="true"], [data-testid*="Active"]) {
+  background:var(--blue-soft) !important; border-color:var(--blue) !important; }
+.stApp [data-testid="stButtonGroup"] button:is([kind*="Active"], [aria-checked="true"], [aria-pressed="true"], [data-testid*="Active"]) * {
+  color:var(--blue-ink) !important; font-weight:700; }
+/* Change preview: the week as it would be after confirming */
+.sp-pv-week { display:grid; gap:6px; margin-top:4px; }
+.sp-pv-day { min-width:0; display:flex; flex-direction:column; gap:5px; }
+.sp-pv-day .hd { text-align:center; font-weight:700; font-size:13px; color:var(--ink); }
+.sp-pv-day .hd span { display:block; font-weight:500; font-size:11.5px; color:var(--muted); }
+.sp-pv { font-size:11.5px; line-height:1.3; border-radius:8px; padding:4px 6px; overflow:hidden; color:var(--ink);
+  border:1px solid var(--line); overflow-wrap:anywhere; }
+.sp-pv b { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.sp-pv b { font-weight:700; }
+.sp-pv .sp-q { margin:2px 0 0; }
+.sp-pv .n { display:block; color:var(--muted); font-size:10.5px; }
+.sp-pv.deadline { border-radius:4px 8px 8px 4px; border-left:3px solid var(--line); background:var(--grid); }
+.sp-pv.deadline.new { background:var(--marker); color:var(--marker-ink); border-color:var(--marker-ink); box-shadow:0 0 0 3px color-mix(in srgb, var(--marker) 45%, transparent); }
+.sp-pv.deadline.new .n { color:var(--marker-ink); }
+.sp-pv.study.new { border:2px solid var(--blue); background:color-mix(in srgb, var(--blue) 9%, transparent); }
+.sp-pv.gone { border:1px dashed var(--muted); background:transparent; color:var(--muted); box-shadow:none; }
+.sp-pv.gone b { text-decoration:line-through; }
+.sp-pv.est { border-style:dashed; }
+.sp-chg { display:flex; gap:10px; align-items:flex-start; font-size:13.5px; padding:3px 0; color:var(--ink); }
+.sp-chg i { flex:none; width:8px; height:8px; border-radius:50%; margin-top:6px; }
+/* One deadline in detail */
+.sp-tl { display:flex; gap:10px; font-size:13px; padding:3px 0; color:var(--ink); }
+.sp-tl i { flex:none; width:10px; height:10px; border-radius:50%; margin-top:4px; box-sizing:border-box; }
+.sp-quote { margin:0; padding:9px 12px; background:var(--grid); border-radius:12px; font-size:13px; line-height:1.5; color:var(--ink); }
+.sp-bar { height:8px; background:var(--grid); border-radius:999px; overflow:hidden; }
+.sp-bar div { height:100%; background:var(--ink); border-radius:999px; }
+.sp-sub { font-size:12.5px; font-weight:600; color:var(--muted); margin:12px 0 5px; }
+/* Semester heatmap */
+.sp-heat { display:grid; gap:4px; font-size:11.5px; overflow-x:auto; }
+.sp-heat .wk { text-align:center; color:var(--muted); padding-bottom:3px; white-space:nowrap; }
+.sp-heat .wk small { display:block; font-size:10.5px; }
+.sp-heat .wk.now b { background:var(--ink); color:var(--page); border-radius:999px; padding:1px 7px; }
+.sp-heat .crs { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; white-space:nowrap; color:var(--ink); }
+.sp-heat .crs i { width:10px; height:10px; border-radius:3px; flex:none; }
+.sp-heat .cell { height:40px; border-radius:8px; background:var(--grid); display:grid; place-items:center; font-weight:700; font-size:12px; }
+.sp-heat .cell.now { box-shadow:inset 0 0 0 2px var(--ink); }
+.sp-heat .cell .dot { width:6px; height:6px; border-radius:50%; background:var(--muted); opacity:.7; }
+.sp-heat .tot { border-top:1px solid var(--line); padding-top:6px; }
+.sp-heat .tot div { height:28px; border-radius:999px; display:grid; place-items:center; font-weight:700; font-size:12px; color:var(--ink); }
+.sp-heat .tot .zero { color:var(--muted); opacity:.6; }
+.sp-heat .tot .hot { background:var(--marker); color:var(--marker-ink); }
+.sp-picks { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+.sp-pick { border-radius:18px; padding:12px 16px; background:var(--card); border:1px solid var(--line); color:var(--ink); min-width:0; }
+.sp-pick.heaviest { background:var(--marker); border-color:var(--marker); color:var(--marker-ink); }
+.sp-pick .l { font-size:12.5px; font-weight:600; opacity:.75; }
+.sp-pick .t { font-family:var(--display); font-size:21px; font-weight:700; letter-spacing:-.02em; }
+.sp-pick .x { font-size:12.5px; opacity:.85; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .sp-course { border-radius:14px; padding:14px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
 .sp-course .code { font-weight:800; font-size:15px; }
 .sp-course .tt { font-size:13px; color:var(--muted); }
@@ -386,7 +544,8 @@ def day_range(blocks: dict, default: tuple[int, int] = (8, 20)) -> tuple[int, in
 
 
 def calendar(days: list[date], blocks: dict, deadlines: dict, colors: dict, today: date,
-             size: str = "fit", reserved_px: int = 420, now: datetime | None = None) -> str:
+             size: str = "fit", reserved_px: int = 420, now: datetime | None = None,
+             fresh: set[str] | frozenset = frozenset()) -> str:
     """Week calendar. size: fit (the day fills the window height that is left) or compact.
     reserved_px = window height NOT available to the calendar card (space above it plus a bottom margin).
     now: the current time; draws a "now" line on today and fades what has already happened."""
@@ -405,10 +564,13 @@ def calendar(days: list[date], blocks: dict, deadlines: dict, colors: dict, toda
         day_dl = sorted(deadlines[d.isoformat()], key=lambda x: (not x["exact"], bool(x.get("estimated"))))
         shown, hidden = day_dl[:2] if len(day_dl) > 3 else day_dl, day_dl[2:] if len(day_dl) > 3 else []
         for dl in shown:
-            label = f'{dl["title"]} · {dl["code"].split()[-1]}' + (" ?" if dl.get("estimated") else "")
+            label = escape(f'{dl["title"]} · {dl["code"].split()[-1]}') + ('<span class="sp-q">?</span>' if dl.get("estimated") else "") + (
+                '<span class="sp-q warn">!</span>' if dl.get("unsure") else "")
             cls = " est" if dl.get("estimated") else ("" if dl["exact"] else " maybe")
-            tip = dl["code"] + " " + dl["title"] + (" (estimated, not announced yet)" if dl.get("estimated") else "")
-            cs.append(f'<div class="sp-chip{cls}" title="{escape(tip)}">{escape(label)}</div>')
+            cls += " sp-fresh" if dl.get("id") in fresh else ""
+            tip = dl["code"] + " " + dl["title"] + (" (estimated from the syllabus, not announced yet)" if dl.get("estimated") else "") + (
+                " (double-check: SyllaPlan was unsure how it read this announcement)" if dl.get("unsure") else "")
+            cs.append(f'<div class="sp-chip{cls}" title="{escape(tip)}">{label}</div>')
         if hidden:
             tip = "; ".join(f'{x["code"]} {x["title"]}' for x in hidden)
             cs.append(f'<div class="sp-chip more" title="{escape(tip)}">+{len(hidden)} more</div>')
@@ -438,9 +600,11 @@ def calendar(days: list[date], blocks: dict, deadlines: dict, colors: dict, toda
             else:
                 col = colors.get(b["course"], "#64748B")
                 style = f"background:{tint(col)};border-color:{col};"
-                cls = "study" + (" done" if b.get("done") else "") if b["kind"] == "study" else "class"
+                cls = ("study" + (" done" if b.get("done") else "") + (" est" if b.get("estimated") else "")
+                       if b["kind"] == "study" else "class")
             short = _hours(b["end"]) - _hours(b["start"]) <= 1.3
-            tip = f'{b["title"]} · {b["subtitle"]} · {b["start"]}–{b["end"]}'
+            tip = f'{b["title"]} · {b["subtitle"]} · {b["start"]}–{b["end"]}' + (
+                " · short until the quiz is announced" if b.get("estimated") else "")
             body = (f'<b>{escape(b["title"])}</b> <span class="tm">{b["start"]}</span>' if short else
                     f'<b>{escape(b["title"])}</b>{escape(b["subtitle"])}<br><span class="tm">{b["start"]}–{b["end"]}</span>')
             items.append(f'<div class="sp-blk {cls}{" one" if short else ""}{" past" if past else ""}" style="{pos}{style}" '
@@ -455,7 +619,7 @@ def calendar(days: list[date], blocks: dict, deadlines: dict, colors: dict, toda
               '<span><i style="background:var(--personal-bg);border:1px solid var(--personal-line)"></i>Personal</span>'
               '<span><i style="background:var(--marker)"></i>Deadline</span>'
               '<span><i style="border:1.5px dashed var(--chip-maybe-line)"></i>Deadline sometime this week</span>'
-              '<span><i style="border:1.5px dotted var(--est-line);background:var(--est-bg)"></i>Estimated quiz (?)</span></div>')
+              '<span><i style="border:1.5px dashed var(--est-line);background:var(--est-bg)"></i>Estimated quiz (?)</span></div>')
     return _clean(f'<div class="sp-card sp-calcard {size}" style="{card_style}"><div class="sp-cal" style="{cal_vars}--cal-hours:{hours}">'
                   f'{"".join(heads)}{"".join(chips)}{"".join(cols)}</div>{legend}</div>')
 
@@ -512,6 +676,20 @@ def interpretation(r: dict, code: str | None, event_title: str | None) -> str:
                   f'<h3 style="margin:0">Parsed interpretation</h3><span class="sp-pill" style="margin-left:auto;'
                   f'background:{lc[0]};color:{lc[1]}">{level} confidence · {conf:.2f}</span></div>'
                   f'<div class="sp-kv">{body}</div></div>')
+
+
+def history_item(h: dict) -> str:
+    """One entry of the change history (the Undo button is a Streamlit button next to it)."""
+    when = h.get("on", "")
+    try:
+        when = datetime.fromisoformat(when).strftime("%b %d, %I:%M %p")
+    except ValueError:
+        pass
+    flag = '<span class="sp-check" title="SyllaPlan was unsure how it read this. Open the deadline to check it.">Double-check</span>' \
+        if h.get("unsure") else ""
+    return _clean(f'<div class="sp-hist"><div class="when">{escape(when)}</div>'
+                  f'<div class="what">{escape(h.get("summary", h["action"]))}{flag}</div>'
+                  f'<div class="quote">“{escape(h["text"][:160])}”</div></div>')
 
 
 def history_list(items: list[dict]) -> str:
@@ -585,3 +763,199 @@ def tagged_text(words: list[str], tags: list[str], title: str = "How the AI read
     return _clean(f'<div class="sp-card"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;'
                   f'margin-bottom:6px"><h3 style="margin:0">{escape(title)}</h3><span style="margin-left:auto">'
                   f'{legend}</span></div><div class="sp-tagged">{" ".join(parts)}</div></div>')
+
+
+# ---------------------------------------------------------------------------
+# Change preview, deadline details, semester heatmap
+# ---------------------------------------------------------------------------
+
+CHANGE_DOTS = {"deadline": "var(--marker)", "study": "var(--blue)", "topics": "#8B5CF6", "estimate": "var(--est-line)",
+               "class": "#F59E0B"}
+
+
+def change_preview(p: dict, colors: dict, title: str = "Your week if you confirm") -> str:
+    """The week the change lands in: what goes away (dashed, crossed out) and what is new (highlighted)."""
+    cols = []
+    for d in p["days"]:
+        day = date.fromisoformat(d["date"])
+        rows = []
+        for it in d["items"]:
+            col = colors.get(it.get("course"), "#64748B")
+            cls = f'sp-pv {it["kind"]} {it["state"]}' + (" est" if it.get("estimated") else "")
+            style = ""
+            if it["state"] == "same":
+                style = (f"border-left-color:{col}" if it["kind"] == "deadline" else
+                         f"background:{tint(col, '1F')};border-color:{tint(col, '66')}")
+            note = it.get("note") or (it.get("time") if it["kind"] == "study" else "")
+            if it["state"] == "gone" and it.get("note"):
+                note = f"moved {it['note']}"
+            q = '<span class="sp-q">?</span>' if it.get("estimated") else ""
+            rows.append(f'<div class="{cls}" style="{style}" title="{escape(it["label"])}"><b>{escape(it["label"])}</b>{q}'
+                        + (f'<span class="n">{escape(note)}</span>' if note else "") + "</div>")
+        cols.append(f'<div class="sp-pv-day"><div class="hd">{day:%a}<span>{day:%b} {day.day}</span></div>{"".join(rows)}</div>')
+    n = len(p["changes"])
+    changes = "".join(f'<div class="sp-chg"><i style="background:{CHANGE_DOTS.get(c["kind"], "var(--muted)")}"></i>'
+                      f'<span>{escape(c["text"])}</span></div>' for c in p["changes"]) or \
+        '<div class="sp-chg" style="color:var(--muted)">Nothing in your plan changes.</div>'
+    week = f' · week {p["week"]}' if p.get("week") else ""
+    return _clean(f'<div class="sp-card"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">'
+                  f'<h3 style="margin:0">{escape(title)}</h3><span style="margin-left:auto;font-size:12.5px;color:var(--muted)">'
+                  f'{escape(p["range"])}{week}</span></div>'
+                  f'<div class="sp-pv-week" style="grid-template-columns:repeat({len(p["days"])},minmax(0,1fr))">{"".join(cols)}</div>'
+                  f'<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px">'
+                  f'<div style="font-weight:600;font-size:14px;margin-bottom:4px">{n} change{"s" if n != 1 else ""} to your plan</div>'
+                  f'{changes}</div></div>')
+
+
+def event_details(d: dict, color: str) -> str:
+    """Where a deadline came from, what changed, what it covers and how sure the reader was."""
+    tl = []
+    for t in d["timeline"]:
+        dot = (f"border:1.5px dashed {color}" if t["kind"] == "estimate" else
+               f"background:{color}" if t["kind"] == "change" else "background:var(--muted)")
+        tl.append(f'<div class="sp-tl"><i style="{dot}"></i><div><b>{escape(t["label"])}</b>'
+                  f'{" · " + escape(t["text"]) if t["text"] else ""}</div></div>')
+    covers = ""
+    if d["covers"]:
+        pills = "".join(f'<span class="sp-pill" style="background:var(--purple-bg);color:var(--purple-ink);font-size:12px;'
+                        f'margin:0 4px 4px 0">{escape(t)}</span>' for t in d["covers"][:6])
+        covers = (f'<div class="sp-sub">{"Probably covers (from the syllabus)" if d["covers_predicted"] else "Covers"}</div>'
+                  f'<div>{pills}</div>')
+    quote = f'<div class="sp-sub">From the post</div><blockquote class="sp-quote">“{escape(d["quote"])}”</blockquote>' if d["quote"] else ""
+    sure = ""
+    if d["confidence"] is not None:
+        c = d["confidence"]
+        level = "High" if c >= 0.85 else "Medium" if c >= 0.6 else "Low"
+        sure = (f'<div style="display:flex;justify-content:space-between;font-size:13px;margin-top:14px">'
+                f'<span style="color:var(--muted)">How sure SyllaPlan was</span><b>{level}, {c:.2f}</b></div>'
+                f'<div class="sp-bar"><div style="width:{c * 100:.0f}%"></div></div>')
+    elif d["estimated"]:
+        sure = ('<div style="font-size:13px;color:var(--muted);margin-top:14px">A guess from the syllabus rule. '
+                'Its study time stays short until the professor announces it.</div>')
+    facts = " · ".join([d["when"]] + d["facts"] + ([f'{d["weight"]:g}% of the grade'] if d["weight"] else []))
+    est = '<span class="sp-q" style="width:16px;height:16px;font-size:11px">?</span>' if d["estimated"] else ""
+    if d.get("unsure"):
+        sure += ('<div class="sp-chg" style="margin-top:10px"><span class="sp-check" style="margin:0">Double-check</span>'
+                 '<span>SyllaPlan was unsure how it read the post. Compare with the quote above.</span></div>')
+    return _clean(f'<div class="sp-card" style="border-top:4px solid {color}"><h3 style="margin:0">{escape(d["title"])}, '
+                  f'{escape(d["code"])}{est}</h3><div style="font-size:14px;margin-top:4px">{escape(facts)}</div>'
+                  f'<div style="font-size:12.5px;color:var(--muted);margin-top:2px">{escape(d["status"])}</div>'
+                  f'<div class="sp-sub">History</div>{"".join(tl) or "<div class=sp-tl>No changes yet.</div>"}'
+                  f'{covers}{quote}{sure}</div>')
+
+
+def semester_heatmap(h: dict) -> str:
+    """Weeks x courses grid. Darker = more of the grade (or more deadlines / study hours) that week."""
+    metric = h["metric"]
+    unit = {"weight": "%", "count": "", "study": " h"}[metric]
+    peak = max([c["value"] for row in h["courses"] for c in row["cells"]] + [1])
+    n = len(h["weeks"])
+    out = ['<div></div>']
+    for w in h["weeks"]:
+        now = w["number"] == h["current"]
+        out.append(f'<div class="wk{" now" if now else ""}"><b>W{w["number"]}</b><small>{"this week" if now else w["label"]}</small></div>')
+    for row in h["courses"]:
+        out.append(f'<div class="crs"><i style="background:{row["color"]}"></i>{escape(row["code"])}</div>')
+        for w, c in zip(h["weeks"], row["cells"]):
+            now = " now" if w["number"] == h["current"] else ""
+            tip = f'{row["code"]}, week {w["number"]}: ' + (", ".join(c["titles"]) or "nothing due")
+            if c["weight"]:
+                tip += f' ({c["weight"]:g}% of the grade)'
+            if c["value"]:
+                share = 12 + 88 * min(c["value"] / peak, 1)
+                fg = "#FFFFFF" if share > 55 else "var(--ink)"
+                out.append(f'<div class="cell{now}" title="{escape(tip)}" style="background:color-mix(in srgb, var(--blue) '
+                           f'{share:.0f}%, var(--card));color:{fg}">{c["value"]:g}{unit}</div>')
+            elif c["count"]:
+                out.append(f'<div class="cell{now}" title="{escape(tip)}"><span class="dot"></span></div>')
+            else:
+                out.append(f'<div class="cell{now}" title="{escape(tip)}"></div>')
+    out.append('<div class="crs tot" style="font-weight:700">Week total</div>')
+    for t in h["totals"]:
+        cls = "zero" if not t else "hot" if h["crunch"] and t >= h["crunch"] else ""
+        out.append(f'<div class="tot"><div class="{cls}">{f"{t:g}{unit}" if t else "–"}</div></div>')
+    dot_legend = ('<span><span class="dot" style="display:inline-block;width:6px;height:6px;border-radius:50%;'
+                  'background:var(--muted);margin-right:6px"></span>Deadline with no grade weight</span>') if metric == "weight" else ""
+    crunch = (f'<span><i style="width:22px;border-radius:999px;background:var(--marker)"></i>Crunch week ({h["crunch"]}% or more)</span>'
+              if h["crunch"] else "")
+    legend = ('<div class="sp-legend" style="margin-top:12px"><span>Less <i style="margin:0 2px 0 6px;background:color-mix(in srgb, var(--blue) 15%, var(--card))"></i>'
+              '<i style="margin:0 2px;background:color-mix(in srgb, var(--blue) 45%, var(--card))"></i>'
+              '<i style="margin:0 2px;background:color-mix(in srgb, var(--blue) 75%, var(--card))"></i>'
+              '<i style="margin:0 6px 0 2px;background:var(--blue)"></i>More</span>'
+              f'{dot_legend}{crunch}<span><i style="box-shadow:inset 0 0 0 2px var(--ink)"></i>This week</span></div>')
+    return _clean(f'<div class="sp-card"><div class="sp-heat" style="grid-template-columns:118px repeat({n},minmax(34px,1fr))">'
+                  f'{"".join(out)}</div>{legend}</div>')
+
+
+def heat_picks(picks: list[dict], extra: list[dict] | None = None) -> str:
+    cards = [f'<div class="sp-pick {p["kind"]}"><div class="l">{escape(p["label"])}</div><div class="t">{escape(p["title"])}</div>'
+             f'<div class="x" title="{escape(p["text"])}">{escape(p["text"])}</div></div>' for p in picks + (extra or [])]
+    return _clean(f'<div class="sp-picks">{"".join(cards)}</div>')
+
+
+def now_card(n: dict) -> str:
+    """The next step, in two short lines: what to study (and when), then what it covers."""
+    s = n.get("session")
+    if not s:
+        return _clean(f'<div class="sp-card sp-now-card"><div class="top"><div class="big">Nothing to study right now</div>'
+                      f'<div class="eyebrow">{escape(n["headline"])}</div></div><div class="meta">{escape(n["sub"])}</div></div>')
+    est = '<span class="sp-q" title="Estimated quiz">?</span>' if s.get("estimated") else ""
+    lead = "Use it to study for" if n["state"] == "free" else "Next up: study for"
+    what = s["title"].replace("Study for ", "")
+    when = "start now" if s["when"] == "now" else s["when"]
+    eyebrow = n["headline"] + (f' · {n["sub"]}' if n["sub"] and n["state"] == "free" else "")
+    meta = f'{escape(s["length"])} session, {escape(when)} · due <b>{escape(s["due"])}</b>'
+    tip = ""
+    if n.get("covers"):
+        names = ", ".join(n["covers"])
+        tip = names
+        meta += " · " + ("probably covers " if n.get("covers_predicted") else "covers ") + f"<b>{escape(names)}</b>"
+    return _clean(f'<div class="sp-card sp-now-card"><div class="top"><div class="big" title="{escape(s["title"])}">{lead} {escape(what)}{est}</div>'
+                  f'<div class="eyebrow">{escape(eyebrow)}</div></div>'
+                  f'<div class="meta" title="{escape(tip)}">{meta}</div></div>')
+
+
+def timer_card(t: dict) -> str:
+    shown = t["elapsed"] - t["goal"] if t["over"] else t["left"]
+    mm, ss = divmod(shown, 60)
+    clock = f'{"+" if t["over"] else ""}{mm:d}:{ss:02d}'
+    note = "Planned time reached. Keep going or finish." if t["over"] else "left"
+    return _clean(f'<div class="sp-card sp-timer"><div class="lab"><b>{escape(t["label"])}</b>Studying · {t["minutes"]} min planned</div>'
+                  f'<div class="bar"><div style="width:{t["share"] * 100:.1f}%"></div></div>'
+                  f'<div style="text-align:right"><div class="clock{" over" if t["over"] else ""}">{clock}</div>'
+                  f'<div class="lab">{note}</div></div></div>')
+
+
+DEMO_STEPS = ["Read the post", "Check the preview", "Confirm", "See the plan"]
+
+
+def demo_banner(step: int) -> str:
+    steps = "".join(f'<span class="step{" on" if i == step else " done" if i < step else ""}">{i + 1}. {s}</span>'
+                    for i, s in enumerate(DEMO_STEPS))
+    return _clean(f'<div class="sp-demo"><span><b>Demo</b> · Tue Oct 6, 1:30 PM · your real data is safe and unchanged</span>{steps}</div>')
+
+
+def settings_head(icon_name: str, title: str, sub: str, yellow: bool = False) -> str:
+    return _clean(f'<div class="sp-set-h"><span class="ic{" y" if yellow else ""}">{icon(icon_name, 18)}</span>'
+                  f'<div><b>{escape(title)}</b><span>{escape(sub)}</span></div></div>')
+
+
+def week_window(rows: list[dict], day_start: str, day_end: str) -> str:
+    """Mon-Fri, 6 AM to midnight: the study window (green outline), busy blocks, and the free study time left."""
+    lo, hi = 6, 24
+    pos = lambda t: (max(min(_hours(t), hi), lo) - lo) / (hi - lo) * 100
+    out = []
+    for r in rows:
+        d = date.fromisoformat(r["day"])
+        bars = [f'<i class="w" style="left:{pos(day_start):.2f}%;width:{pos(day_end) - pos(day_start):.2f}%"></i>']
+        bars += [f'<i class="f" style="left:{pos(f["start"]):.2f}%;width:{pos(f["end"]) - pos(f["start"]):.2f}%"></i>' for f in r["free"]]
+        bars += [f'<i class="b" title="{escape(b["label"])} {b["start"]}–{b["end"]}" style="left:{pos(b["start"]):.2f}%;'
+                 f'width:{pos(b["end"]) - pos(b["start"]):.2f}%;background:{b["color"] or "var(--personal-line)"}"></i>' for b in r["busy"]]
+        h = r["free_minutes"] / 60
+        out.append(f'<span>{d:%a}</span><div class="bar">{"".join(bars)}</div><b>{h:.1f} h</b>')
+    ticks = "".join(f'<span style="left:{(h - lo) / (hi - lo) * 100:.2f}%">{h % 12 or 12}{"a" if h < 12 else "p"}</span>'
+                    for h in (6, 9, 12, 15, 18, 21, 24))
+    return _clean(f'<div class="sp-win">{"".join(out)}<span></span><div class="ax">{ticks}</div><span></span></div>'
+                  '<div class="sp-legend" style="margin-top:6px"><span><i style="border:1.5px solid #22C55E;background:transparent"></i>Study window</span>'
+                  '<span><i style="background:repeating-linear-gradient(45deg,#22C55E99 0 3px,transparent 3px 6px)"></i>Free to study</span>'
+                  '<span><i style="background:var(--personal-line)"></i>Classes and commitments</span></div>')
