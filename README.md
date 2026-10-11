@@ -1,7 +1,15 @@
-# SyllaPlan
+# Syllentra
+
+*From Syllabus to Study Plan.* (The repository is still called `syllaplan`; internal file names keep that name.)
 
 AI study planner: reads syllabi, plans study time, and keeps the plan current
 when professors announce changes. CMPSC 441 final project.
+
+## Profiles and going online
+
+Everyone signs in to their own profile (name + password). On your own computer profiles are saved in
+`profiles/` (ignored by git). To use Syllentra from a laptop, PC and phone, host it on Streamlit Community
+Cloud with a free Supabase database: step by step in **DEPLOY.md**.
 
 ## Run
     pip install -r requirements.txt
@@ -52,6 +60,15 @@ when professors announce changes. CMPSC 441 final project.
   marks the session done and logs the minutes.
 - Week plan → **Add to calendar** exports deadlines and study sessions as an .ics file (Google, Apple, Outlook),
   with reminders. Re-exporting updates the same events instead of doubling them.
+- Courses: one card per course (next deadline, grade weights, which dates are set or still estimated) with a
+  "How well do you know it?" slider (familiarity, formerly its own page), and a timeline of every quiz and exam.
+- My schedule: a week grid of your commitments over your classes, presets (work shift, gym, commute, club),
+  and a warning when a commitment overlaps a class. Dashboard shows a Getting started checklist until it's done or hidden.
+- Settings has four tabs. Study plan: study hours, how many days before each kind of deadline to start, days off.
+  Deadlines: what to track, how close counts as "soon", reminder timing for the calendar file, Double-check
+  sensitivity. Calendar & display: theme, time format (12/24 h), week start, weekends, calendar hours, course colors.
+  Profile & data: name, date and demo, backup/restore, reset. The scheduler receives days off and lead days through
+  `loader.Preferences` (Ergi: please respect them in the real scheduler).
 - Add change: each change in the history can be undone on its own. Readings the parser was unsure of
   (confidence below 0.6) carry a **Double-check** badge until you confirm them in Week plan → Deadline details.
 - Parts of this code were drafted with AI assistance (disclose in the report).

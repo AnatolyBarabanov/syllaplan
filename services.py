@@ -1,5 +1,5 @@
 """
-SyllaPlan - application services (the logic layer).
+Syllentra - application services (the logic layer).
 
 Every function takes the state dict and returns plain Python data (dicts,
 lists, numbers, strings). The Streamlit UI calls these; a future web
@@ -14,6 +14,7 @@ import json
 from dataclasses import asdict
 from datetime import date, datetime, time, timedelta
 
+import clock
 import loader
 import course_context
 import estimates
@@ -26,6 +27,42 @@ from changes import (apply_change, apply_class_change, can_apply, mark_checked, 
 from interfaces import StudySession, schedule
 
 PALETTE = ["#3B82F6", "#22C55E", "#F59E0B", "#EF4444", "#8B5CF6", "#14B8A6", "#EC4899"]
+
+# Settings and their defaults (older saved states simply don't have the newer keys yet)
+PREF_DEFAULTS = {
+    "urgent_days": 3,                                   # deadlines this close are highlighted
+    "track": ["quiz", "exam", "presentation", "project_deliverable"],
+    "reminder": "1d",                                   # calendar file reminders: 1d, 2d or same
+    "unsure_below": 0.6,                                # readings below this get "Double-check"
+    "colors": {},                                       # course id -> color chosen by the student
+    "clock": "12",                                      # 12-hour or 24-hour times
+    "week_start": "mon",
+    "show_weekends": True,
+    "cal_hours": "auto",                                # auto or fixed
+    "cal_range": [7, 23],
+    "lead_days": {"quiz": 1, "exam": 5, "presentation": 3, "project_deliverable": 3},
+    "days_off": [],                                     # weekday numbers, 0 = Monday
+}
+TRACK_TYPES = {"quiz": "Quizzes", "exam": "Exams (midterms and finals)", "presentation": "Presentations",
+               "project_deliverable": "Project deliverables"}
+
+
+def pref(state: dict, key: str):
+    return state["prefs"].get(key, PREF_DEFAULTS[key])
+
+
+def tracked(state: dict, etype: str) -> bool:
+    return ("exam" if etype == "final_exam" else etype) in pref(state, "track")
+
+
+def tracked_data(state: dict) -> dict:
+    """The course data with untracked kinds of deadlines left out (a light view, nothing is copied deeply)."""
+    track = pref(state, "track")
+    if set(PREF_DEFAULTS["track"]) <= set(track):
+        return state["data"]
+    data = state["data"]
+    return {**data, "courses": [{**c, "events": [e for e in c["events"] if tracked(state, e["type"])]}
+                                for c in data["courses"]]}
 TYPE_LABELS = {"quiz": "Quiz", "exam": "Exam", "final_exam": "Final exam", "assignment": "Homework",
                "project_deliverable": "Project", "presentation": "Presentation"}
 
@@ -44,11 +81,13 @@ def today_of(state: dict) -> date:
 def prefs_of(state: dict) -> loader.Preferences:
     p = state["prefs"]
     return loader.Preferences(day_start=loader.parse_time(p["day_start"]), day_end=loader.parse_time(p["day_end"]),
-                              min_slot_minutes=p["min_slot_minutes"], buffer_minutes=p["buffer_minutes"])
+                              min_slot_minutes=p["min_slot_minutes"], buffer_minutes=p["buffer_minutes"],
+                              days_off=tuple(p.get("days_off", [])), lead_days=dict(pref(state, "lead_days")))
 
 
 def course_colors(state: dict) -> dict[str, str]:
-    return {c["id"]: PALETTE[i % len(PALETTE)] for i, c in enumerate(state["data"]["courses"])}
+    chosen = pref(state, "colors")
+    return {c["id"]: chosen.get(c["id"]) or PALETTE[i % len(PALETTE)] for i, c in enumerate(state["data"]["courses"])}
 
 
 def course_code(state: dict, course_id: str) -> str:
@@ -70,7 +109,7 @@ def minutes(start: time, end: time) -> int:
 
 
 def active_events(state: dict, start: date, end: date) -> list[dict]:
-    return [e for e in loader.events_between(state["data"], start, end) if e.get("status") != "cancelled"]
+    return [e for e in loader.events_between(tracked_data(state), start, end) if e.get("status") != "cancelled"]
 
 
 # ---------------------------------------------------------------------------
@@ -83,7 +122,7 @@ def session_id(s: StudySession) -> str:
 
 def plan_week(state: dict, days: list[date]) -> list[dict]:
     """Study sessions for the week (from the scheduler), as plain dicts."""
-    sessions = schedule(state["data"], days, prefs_of(state), state["personal"],
+    sessions = schedule(tracked_data(state), days, prefs_of(state), state["personal"],
                         familiarity_multipliers(state), today_of(state))
     done = set(state["done_sessions"])
     guesses = {e["id"] for c in state["data"]["courses"] for e in c["events"] if e.get("estimated")}
@@ -107,7 +146,7 @@ def week_blocks(state: dict, days: list[date], show_free: bool = False) -> dict[
                 "subtitle": "Class" if cid else next((p.get("type", "Personal") for p in personal
                                                       if p["label"] == b.label), "Personal"),
                 "start": f"{b.start:%H:%M}", "end": f"{b.end:%H:%M}"})
-        if show_free:
+        if show_free and d.weekday() not in prefs.days_off:
             for s in loader.free_slots(data, d, prefs, personal):
                 out[d.isoformat()].append({"kind": "free", "course": None, "title": "", "subtitle": "",
                                            "start": f"{s.start:%H:%M}", "end": f"{s.end:%H:%M}"})
@@ -147,7 +186,7 @@ def free_minutes_left(state: dict, days: list[date], now: datetime | None) -> in
     data, prefs, personal = state["data"], prefs_of(state), state["personal"]
     total = 0
     for d in days:
-        if now and d < now.date():
+        if (now and d < now.date()) or d.weekday() in prefs.days_off:
             continue
         for slot in loader.free_slots(data, d, prefs, personal):
             start = slot.start
@@ -232,6 +271,7 @@ def upcoming_deadlines(state: dict, limit: int = 6, start: date | None = None) -
         when = f"{s:%b %d}" if s == e else f"{s:%b %d}–{e:%b %d}"
         cov = coverage(state, ev)
         out.append({"code": ev["code"], "title": ev["title"], "when": when, "exact": s == e,
+                    "urgent": 0 <= days_left <= pref(state, "urgent_days"),
                     "estimated": bool(ev.get("estimated")), "covers": cov["topics"], "covers_predicted": cov["predicted"],
                     "days_left": days_left, "color": colors[ev["course"]], "weight": ev.get("weight")})
     return out[:limit]
@@ -356,7 +396,7 @@ def apply_item(state: dict, item: post_parser.DetectedItem, text: str = "") -> s
     """Apply one detected item; rebuild estimated quizzes when a quiz was confirmed."""
     if item.kind == "class_change":
         return apply_class_change(state["data"], item.change, text)
-    summary = apply_change(state["data"], item.result)
+    summary = apply_change(state["data"], item.result, unsure_below=pref(state, "unsure_below"))
     if item.result.event_type == "quiz":
         refresh_estimates(state, item.result.course)
     return summary
@@ -379,7 +419,7 @@ def history(state: dict) -> list[dict]:
         e = {k: v for k, v in h.items() if k != "snapshot"}
         e["index"] = i
         e["blocked"] = undo_blocker(state["data"], i)
-        e["unsure"] = h.get("confidence") is not None and h["confidence"] < 0.6
+        e["unsure"] = h.get("confidence") is not None and h["confidence"] < pref(state, "unsure_below")
         out.append(e)
     return list(reversed(out))
 
@@ -516,8 +556,7 @@ def _fmt_minutes(m: int) -> str:
 
 
 def _fmt_time(t: str) -> str:
-    h, m = map(int, t.split(":"))
-    return f"{h % 12 or 12}:{m:02d} {'AM' if h < 12 else 'PM'}"
+    return clock.t(t)
 
 
 def _deadlines_by_id(state: dict, days: list[date]) -> dict[str, dict]:
@@ -810,7 +849,7 @@ def semester_heatmap(state: dict, metric: str = "weight") -> dict:
 # ---------------------------------------------------------------------------
 
 def _clock(t: time) -> str:
-    return f"{t.hour % 12 or 12}:{t.minute:02d} {'AM' if t.hour < 12 else 'PM'}"
+    return clock.t(t)
 
 
 def now_card(state: dict, now: datetime) -> dict:
@@ -822,7 +861,8 @@ def now_card(state: dict, now: datetime) -> dict:
                                       or (s["day"] == today.isoformat() and s["end"] > f"{now:%H:%M}"))]
     sessions.sort(key=lambda s: (s["day"], s["start"]))
     t = now.time().replace(second=0, microsecond=0)
-    free_now = next((sl for sl in loader.free_slots(data, today, prefs, personal) if sl.start <= t < sl.end), None)
+    free_now = None if today.weekday() in prefs.days_off else next(
+        (sl for sl in loader.free_slots(data, today, prefs, personal) if sl.start <= t < sl.end), None)
     busy_now = next((b for b in loader.busy_blocks(data, today, personal) if b.start <= t < b.end), None)
     nxt = sessions[0] if sessions else None
     pick = nxt
@@ -841,6 +881,9 @@ def now_card(state: dict, now: datetime) -> dict:
     elif busy_now:
         out["headline"] = f"{busy_now.label.split(' (')[0]} until {_clock(busy_now.end)}"
         out["sub"] = "Your next study time is below."
+    elif today.weekday() in prefs.days_off:
+        out["headline"] = "Day off: no studying planned today"
+        out["sub"] = ""
     elif t < prefs.day_start or t >= prefs.day_end:
         out["headline"] = f"Outside your study hours ({_clock(prefs.day_start)}–{_clock(prefs.day_end)})"
         out["sub"] = ""
@@ -928,8 +971,8 @@ def export_ics(state: dict, start: date | None = None, end: date | None = None, 
     first = start or today_of(state)
     last = end or date.fromisoformat(data["semester"]["finals"]["end"])
     stamp = datetime.now().strftime("%Y%m%dT%H%M%S")
-    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SyllaPlan//CMPSC 441//EN", "CALSCALE:GREGORIAN",
-             "X-WR-CALNAME:SyllaPlan"]
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Syllentra//CMPSC 441//EN", "CALSCALE:GREGORIAN",
+             "X-WR-CALNAME:Syllentra"]
 
     def event(uid, summary, desc, dtstart, dtend, alarm, all_day=False):
         fmt = "VALUE=DATE:%Y%m%d" if all_day else "%Y%m%dT%H%M%S"
@@ -940,6 +983,8 @@ def export_ics(state: dict, start: date | None = None, end: date | None = None, 
                       "BEGIN:VALARM", "ACTION:DISPLAY", _fold("DESCRIPTION:" + _ics_text(summary)),
                       f"TRIGGER:{alarm}", "END:VALARM", "END:VEVENT"])
 
+    timed_alarm, day_alarm = {"1d": ("-P1D", "-PT15H"), "2d": ("-P2D", "-P1DT15H"),
+                              "same": ("-PT2H", "PT8H")}[pref(state, "reminder")]
     for ev in active_events(state, first, last):
         s, e = ev["_span"]
         cov = coverage(state, ev)
@@ -957,9 +1002,9 @@ def export_ics(state: dict, start: date | None = None, end: date | None = None, 
             t0 = datetime.combine(s, loader.parse_time(ev["time"]))
             end_t = (ev.get("details") or {}).get("end_time")
             t1 = datetime.combine(s, loader.parse_time(end_t)) if end_t else t0 + timedelta(hours=1)
-            event(ev["id"], title, "\n".join(desc), t0, t1, "-P1D")
+            event(ev["id"], title, "\n".join(desc), t0, t1, timed_alarm)
         else:
-            event(ev["id"], title, "\n".join(desc), s, (e if s != e else s) + timedelta(days=1), "-PT15H", all_day=True)
+            event(ev["id"], title, "\n".join(desc), s, (e if s != e else s) + timedelta(days=1), day_alarm, all_day=True)
 
     if study:
         monday = week_days(first)[0]
@@ -970,7 +1015,7 @@ def export_ics(state: dict, start: date | None = None, end: date | None = None, 
                     t0 = datetime.combine(d, loader.parse_time(x["start"]))
                     t1 = datetime.combine(d, loader.parse_time(x["end"]))
                     event(x["id"].replace("@", "-at-"), f"Study {x['code']}: {x['label'].replace('Study: ', '')}",
-                          "Planned by SyllaPlan.", t0, t1, "-PT15M")
+                          "Planned by Syllentra.", t0, t1, "-PT15M")
             monday += timedelta(days=7)
     lines.append("END:VCALENDAR")
     return "\r\n".join(lines) + "\r\n"
@@ -986,15 +1031,16 @@ def week_window(state: dict, days: list[date]) -> list[dict]:
     code_to_id = {c["code"]: c["id"] for c in data["courses"]}
     colors = course_colors(state)
     out = []
-    for d in days[:5]:
+    for d in days:
         busy = []
         for b in loader.busy_blocks(data, d, personal):
             cid = code_to_id.get(b.label.split(" (")[0])
             busy.append({"start": f"{b.start:%H:%M}", "end": f"{b.end:%H:%M}", "label": b.label.split(" (")[0],
                          "color": colors.get(cid) if cid else None})
         free = [{"start": f"{x.start:%H:%M}", "end": f"{x.end:%H:%M}"} for x in loader.free_slots(data, d, prefs, personal)]
-        out.append({"day": d.isoformat(), "busy": busy, "free": free,
-                    "free_minutes": sum(minutes(x.start, x.end) for x in loader.free_slots(data, d, prefs, personal))})
+        off = d.weekday() in prefs.days_off
+        out.append({"day": d.isoformat(), "busy": busy, "free": [] if off else free, "off": off,
+                    "free_minutes": 0 if off else sum(minutes(x.start, x.end) for x in loader.free_slots(data, d, prefs, personal))})
     return out
 
 
@@ -1008,10 +1054,167 @@ def restore_backup(state: dict, raw: bytes) -> dict:
     try:
         new = json.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as e:
-        raise ValueError("That file isn't a SyllaPlan backup (not JSON).") from e
+        raise ValueError("That file isn't a Syllentra backup (not JSON).") from e
     need = {"version", "data", "prefs", "personal", "familiarity", "done_sessions", "profile"}
     if not isinstance(new, dict) or not need <= set(new):
-        raise ValueError("That file isn't a SyllaPlan backup (parts are missing).")
+        raise ValueError("That file isn't a Syllentra backup (parts are missing).")
     if new.get("version") != state.get("version"):
-        raise ValueError("That backup is from an older version of SyllaPlan and can't be restored.")
+        raise ValueError("That backup is from an older version of Syllentra and can't be restored.")
     return new
+
+
+# ---------------------------------------------------------------------------
+# Courses page
+# ---------------------------------------------------------------------------
+
+def _status(ev: dict, today: date) -> str:
+    span = loader.event_span(ev)
+    if ev.get("status") == "cancelled":
+        return "cancelled"
+    if span and span[1] < today:
+        return "past"
+    if ev.get("estimated"):
+        return "estimated"
+    if not span:
+        return "tba"
+    if span[0] != span[1] or ev.get("date_precision") != "exact":
+        return "week"
+    return "confirmed"
+
+
+STATUS_LABELS = {"confirmed": "Date set", "estimated": "Estimated", "week": "Week known", "tba": "Date TBA",
+                 "past": "Done", "cancelled": "Cancelled"}
+
+
+def course_overview(state: dict) -> list[dict]:
+    """One card per course: next deadline, grade weights, how many dates are set or still guesses, familiarity."""
+    today, colors = today_of(state), course_colors(state)
+    mult = familiarity_multipliers(state)
+    out = []
+    for c in state["data"]["courses"]:
+        counts = {k: 0 for k in STATUS_LABELS}
+        upcoming = []
+        for e in c["events"]:
+            if not tracked(state, e["type"]):
+                continue
+            stt = _status(e, today)
+            counts[stt] += 1
+            span = loader.event_span(e)
+            if stt not in ("past", "cancelled") and span:
+                upcoming.append((span, e))
+        upcoming.sort(key=lambda x: x[0][0])
+        nxt = None
+        if upcoming:
+            (d, end), e = upcoming[0]
+            nxt = {"title": e["title"], "when": _dd(d) if d == end else f"{_md(d)}–{_md(end)}",
+                   "days": max((d - today).days, 0), "estimated": bool(e.get("estimated")),
+                   "urgent": max((d - today).days, 0) <= pref(state, "urgent_days")}
+        grading = [{"label": g["label"], "weight": round(g["weight"] * 100, 1)} for g in c["grading"]]
+        out.append({"id": c["id"], "code": c["code"], "title": c["title"], "color": colors[c["id"]],
+                    "instructor": c.get("instructor") or "",
+                    "meets": "; ".join(f"{'/'.join(m['days'])} {_fmt_time(m['start'])}–{_fmt_time(m['end'])}" for m in c["meetings"]),
+                    "next": nxt, "grading": grading, "counts": counts,
+                    "familiarity": state["familiarity"].get(c["id"], 0.0), "multiplier": mult.get(c["id"], 1.0)})
+    return out
+
+
+def course_timeline(state: dict, course_id: str) -> list[dict]:
+    """Every tracked item of one course in date order, with its status and what it covers."""
+    today = today_of(state)
+    c = next(c for c in state["data"]["courses"] if c["id"] == course_id)
+    rows = []
+    for e in c["events"]:
+        if not tracked(state, e["type"]):
+            continue
+        span = loader.event_span(e)
+        if span:
+            when = _dd(span[0]) if span[0] == span[1] else f"{_md(span[0])}–{_md(span[1])}"
+        else:
+            when = f"Week {e['week']}" if e.get("week") else "Date TBA"
+        cov = coverage(state, e)
+        rows.append({"id": e["id"], "title": e["title"], "type": TYPE_LABELS.get(e["type"], e["type"]), "when": when,
+                     "sort": span[0].isoformat() if span else "9999", "status": _status(e, today),
+                     "weight": round(e["weight"] * 100, 1) if e.get("weight") else None,
+                     "covers": cov["topics"], "predicted": cov["predicted"], "unsure": bool(e.get("unsure")),
+                     "is_today": bool(span and span[0] <= today <= span[1])})
+    rows.sort(key=lambda r: r["sort"])
+    return rows
+
+
+def set_familiarity(state: dict, course_id: str, value: float) -> bool:
+    if state["familiarity"].get(course_id) == value:
+        return False
+    state["familiarity"][course_id] = value
+    return True
+
+
+# ---------------------------------------------------------------------------
+# My schedule
+# ---------------------------------------------------------------------------
+
+SCHEDULE_PRESETS = {
+    "Work shift": {"label": "Work shift", "days": ["TH"], "start": "18:00", "end": "22:00", "type": "Work"},
+    "Gym": {"label": "Gym", "days": ["MO", "WE", "FR"], "start": "07:00", "end": "08:00", "type": "Sport"},
+    "Commute": {"label": "Commute", "days": ["MO", "TU", "WE", "TH", "FR"], "start": "07:15", "end": "07:45", "type": "Commute"},
+    "Club meeting": {"label": "Club meeting", "days": ["WE"], "start": "19:00", "end": "20:00", "type": "Personal"},
+}
+
+
+def schedule_week(state: dict) -> list[dict]:
+    """Mon-Sun of a normal teaching week: classes (from syllabi) and your commitments, for the schedule grid."""
+    data, colors = state["data"], course_colors(state)
+    code_to_id = {c["code"]: c["id"] for c in data["courses"]}
+    weeks = data["semester"]["weeks"]
+    today = today_of(state)
+    monday = week_days(today)[0]
+    if not any(w["start"] == monday.isoformat() for w in weeks.values()):
+        monday = date.fromisoformat(weeks["2"]["start"])            # outside the term: show a normal week
+    out = []
+    for d in week_days(monday):
+        classes = [{"start": f"{b.start:%H:%M}", "end": f"{b.end:%H:%M}", "label": b.label.split(" (")[0],
+                    "color": colors.get(code_to_id.get(b.label.split(" (")[0]))} for b in loader.class_blocks(data, d)]
+        mine = []
+        for i, p in enumerate(state["personal"]):
+            if d.weekday() in (loader.DAY_CODES[x] for x in p["days"]):
+                mine.append({"index": i, "start": p["start"], "end": p["end"], "label": p["label"], "type": p.get("type", "Personal")})
+        out.append({"day": d.isoformat(), "classes": classes, "mine": mine})
+    return out
+
+
+def schedule_conflicts(state: dict, item: dict) -> list[str]:
+    """Classes that overlap a commitment (on any of its days)."""
+    out = []
+    names = {"MO": "Mon", "TU": "Tue", "WE": "Wed", "TH": "Thu", "FR": "Fri", "SA": "Sat", "SU": "Sun"}
+    for c in state["data"]["courses"]:
+        for m in c["meetings"]:
+            days = [d for d in item["days"] if d in m["days"]]
+            if days and item["start"] < m["end"] and m["start"] < item["end"]:
+                out.append(f"{c['code']} on {', '.join(names[d] for d in days)} ({_fmt_time(m['start'])}–{_fmt_time(m['end'])})")
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Getting started
+# ---------------------------------------------------------------------------
+
+def onboarding(state: dict) -> dict:
+    seen = state.get("onboarding", {})
+    steps = [
+        {"key": "courses", "label": "Check your courses", "page": "Courses", "done": bool(seen.get("Courses")),
+         "hint": "See what was read from your syllabi"},
+        {"key": "schedule", "label": "Add your schedule", "page": "My schedule", "done": bool(seen.get("My schedule")),
+         "hint": "Work, practice, commute: study is planned around them"},
+        {"key": "hours", "label": "Set your study hours", "page": "Settings", "done": bool(seen.get("Settings")),
+         "hint": "When study sessions may go"},
+        {"key": "post", "label": "Paste an announcement", "page": "Add change",
+         "done": bool(state["data"].get("history")), "hint": "Try a quiz post from Canvas"},
+    ]
+    return {"steps": steps, "done": sum(s["done"] for s in steps), "hidden": bool(seen.get("hidden"))}
+
+
+def mark_seen(state: dict, page: str) -> bool:
+    ob = state.setdefault("onboarding", {})
+    if ob.get(page):
+        return False
+    ob[page] = True
+    return True

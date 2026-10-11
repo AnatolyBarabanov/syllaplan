@@ -1,5 +1,5 @@
 """
-SyllaPlan - data loader and free-time finder.
+Syllentra - data loader and free-time finder.
 
 Reads the shared syllabus JSON (syllaplan_fall2026.json) and answers:
   * When is the student busy? (class meetings + personal commitments)
@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
@@ -57,6 +57,8 @@ class Preferences:
     day_end: time = time(22, 0)       # latest study time
     min_slot_minutes: int = 30        # ignore gaps shorter than this
     buffer_minutes: int = 10          # travel/break time kept free around each class
+    days_off: tuple = ()              # weekdays with no studying (0 = Monday ... 6 = Sunday)
+    lead_days: dict = field(default_factory=dict)   # deadline type -> start studying this many days before
 
 
 # ---------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 """
-SyllaPlan - team interfaces.
+Syllentra - team interfaces.
 
 The three parts of the project meet here. Each function below has a fixed
 signature that the app calls. Teammates replace the body with their real
@@ -56,27 +56,40 @@ def schedule(data: dict, days: list[date], prefs: loader.Preferences,
 
     TODO (Ergi): replace with the real search-based scheduler.
     PLACEHOLDER ONLY so the UI has something to draw: for each upcoming
-    deadline it puts one 1-hour block in the first free slot the day before.
+    deadline it puts one 1-hour block in the first free slot on each of the
+    prefs.lead_days days before it (default 1), skipping prefs.days_off.
     No optimization, no weights, no conflict handling between deadlines.
+    The real scheduler should respect the same prefs (study window, days off,
+    lead days, daily maximum).
     """
     sessions = []
     used: dict[date, list[tuple[time, time]]] = {}
-    for ev in loader.events_between(data, days[0], days[-1] + timedelta(days=7)):
+    lead = getattr(prefs, "lead_days", {}) or {}
+    days_off = set(getattr(prefs, "days_off", ()) or ())
+    look_ahead = max([1] + list(lead.values())) + 1
+    for ev in loader.events_between(data, days[0], days[-1] + timedelta(days=look_ahead)):
         if ev.get("status") == "cancelled":
             continue
-        target = ev["_span"][0] - timedelta(days=1)
-        if target not in days or target < today:
-            continue
-        for slot in loader.free_slots(data, target, prefs, personal):
-            start = slot.start
-            for s, e in sorted(used.get(target, [])):
-                if s <= start < e:
-                    start = e
-            # Estimated quizzes get a short session until they're confirmed.
-            end_dt = datetime.combine(target, start) + timedelta(minutes=30 if ev.get("estimated") else 60)
-            if end_dt.time() <= slot.end and end_dt.date() == target:
-                sessions.append(StudySession(target, start, end_dt.time(), ev["course"],
-                                             ev["id"], f"Study: {ev['title']}"))
-                used.setdefault(target, []).append((start, end_dt.time()))
-                break
+        n_days = lead.get("exam" if ev["type"] == "final_exam" else ev["type"], 1)
+        for offset in range(1, n_days + 1):          # one session on each of the days before it
+            target = ev["_span"][0] - timedelta(days=offset)
+            if target not in days or target < today or target.weekday() in days_off:
+                continue
+            _place(data, ev, target, prefs, personal, used, sessions)
     return sessions
+
+
+def _place(data, ev, target, prefs, personal, used, sessions) -> None:
+    """Placeholder: put one session in the first free slot of `target`."""
+    for slot in loader.free_slots(data, target, prefs, personal):
+        start = slot.start
+        for s, e in sorted(used.get(target, [])):
+            if s <= start < e:
+                start = e
+        # Estimated quizzes get a short session until they're confirmed.
+        end_dt = datetime.combine(target, start) + timedelta(minutes=30 if ev.get("estimated") else 60)
+        if end_dt.time() <= slot.end and end_dt.date() == target:
+            sessions.append(StudySession(target, start, end_dt.time(), ev["course"],
+                                         ev["id"], f"Study: {ev['title']}"))
+            used.setdefault(target, []).append((start, end_dt.time()))
+            break

@@ -1,5 +1,5 @@
 """
-SyllaPlan - Hidden Markov Model tagger for announcements.
+Syllentra - Hidden Markov Model tagger for announcements.
 
 The HMM learns, from labeled announcements, how to tag each word as
 COURSE / TYPE / DATE / TIME / TOPIC / O.

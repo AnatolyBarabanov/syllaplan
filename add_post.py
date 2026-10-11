@@ -1,5 +1,5 @@
 """
-SyllaPlan - add a NEW announcement to the held-out test set.
+Syllentra - add a NEW announcement to the held-out test set.
 
 The honest score of the announcement reader comes from posts it has never seen,
 scored on their FIRST run, before anyone changes the code. This script does that

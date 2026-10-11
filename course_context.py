@@ -1,5 +1,5 @@
 """
-SyllaPlan - course context for understanding announcements.
+Syllentra - course context for understanding announcements.
 
 Professors rarely write full dates when they speak in class. They say
 "quiz in the next class on genetic algorithms and CSPs". Two kinds of course

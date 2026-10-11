@@ -1,5 +1,5 @@
 """
-SyllaPlan - saved state.
+Syllentra - saved state.
 
 Everything the student changes (course data, commitments, familiarity,
 settings, finished study sessions) is kept in one dict and saved to
@@ -24,17 +24,18 @@ STATE_FILE = BASE / "state.json"
 STATE_VERSION = 2          # bump when the saved format changes; older saves are reset
 
 
-def default_state() -> dict:
+def default_state(name: str = "Anatoly", sample_schedule: bool = True) -> dict:
+    """A fresh state from the syllabi. New profiles start with an empty schedule (sample_schedule=False)."""
     data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
     demo_today = "2026-10-01"
     estimates.refresh(data, date.fromisoformat(demo_today))   # estimated quizzes from syllabus rules
     return {
         "version": STATE_VERSION,
         "data": data,
-        "profile": {"name": "Anatoly", "role": "Student"},
+        "profile": {"name": name, "role": "Student"},
         "personal": [
             {"label": "Work shift", "days": ["TH"], "start": "18:00", "end": "22:00", "type": "Work"},
-        ],
+        ] if sample_schedule else [],
         # 0.0 = new material ... 1.0 = know it well
         "familiarity": {c["id"]: 0.0 for c in data["courses"]},
         "prefs": {"day_start": "08:00", "day_end": "22:00", "min_slot_minutes": 30,
@@ -43,6 +44,18 @@ def default_state() -> dict:
         "demo_today": demo_today,        # used only when use_demo_date is on (Settings)
         "use_demo_date": False,
     }
+
+
+def legacy_state() -> dict | None:
+    """state.json from before profiles existed (single-user installs), if there is one."""
+    if STATE_FILE.exists():
+        try:
+            state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+            if state.get("version") == STATE_VERSION:
+                return state
+        except (json.JSONDecodeError, OSError):
+            pass
+    return None
 
 
 def load_state() -> dict:

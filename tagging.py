@@ -1,5 +1,5 @@
 """
-SyllaPlan - word tagging for announcements.
+Syllentra - word tagging for announcements.
 
 Every word of an announcement gets one tag:
 

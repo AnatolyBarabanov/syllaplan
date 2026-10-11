@@ -1,5 +1,6 @@
 # Personal app state (each person's own changes, saved by the app)
 state.json
+profiles/
 # Python
 __pycache__/
 *.pyc

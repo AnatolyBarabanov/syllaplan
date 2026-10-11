@@ -1,5 +1,5 @@
 """
-SyllaPlan - training sentences generated from the syllabus ("distant supervision").
+Syllentra - training sentences generated from the syllabus ("distant supervision").
 
 Hand-labeling announcements is slow. But the syllabus already lists every
 topic of every course. So we take sentence PATTERNS seen in real

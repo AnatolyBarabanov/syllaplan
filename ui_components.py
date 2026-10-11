@@ -1,5 +1,5 @@
 """
-SyllaPlan - UI building blocks (HTML + CSS) matching the design mockup.
+Syllentra - UI building blocks (HTML + CSS) matching the design mockup.
 
 Each function returns an HTML string built from plain data (the output of
 services.py). Nothing here depends on Streamlit, so the same pieces can be
@@ -10,6 +10,10 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from html import escape
+
+import re
+
+import clock
 
 
 ICONS = {  # simple inline SVG icons (stroke = currentColor)
@@ -45,8 +49,8 @@ def _clean(html: str) -> str:
 # ---------------------------------------------------------------------------
 
 THEMES = {
-    "light": {"page": "#F4F6FB", "card": "#FFFFFF", "line": "#E3E7F0", "grid": "#EDF0F6", "ink": "#161B33",
-              "muted": "#667085", "input": "#FFFFFF", "blue": "#3047FF", "blue-soft": "#E9ECFF", "blue-ink": "#2235D6", "red": "#E5484D",
+    "light": {"page": "#F5F8FD", "card": "#FFFFFF", "line": "#E1E8F3", "grid": "#EDF2FA", "ink": "#0B2D5B",
+              "muted": "#5B6B85", "input": "#FFFFFF", "blue": "#2563EB", "blue-soft": "#EAF2FF", "blue-ink": "#1D4ED8", "red": "#E5484D",
               "chip-red-bg": "#FFF5F5", "chip-maybe-bg": "#F8FAFC", "chip-maybe-line": "#C9D2E0",
               "est-bg": "#EEF2FF", "est-ink": "#4F46E5", "est-line": "#A5B4FC",
               "personal-bg": "#EFE9FB", "personal-line": "#C9B8F2", "personal-ink": "#4C3A87",
@@ -54,9 +58,9 @@ THEMES = {
               "urgent-bg": "#FDECEC", "urgent-ink": "#B42318", "good-bg": "#E7F7EE", "good-ink": "#15803D",
               "warn-bg": "#FFF6E5", "warn-ink": "#B45309", "slate-bg": "#F1F5F9", "slate-ink": "#475569",
               "purple-bg": "#F3E8FF", "purple-ink": "#7C3AED", "donut-free": "#E2E8F0",
-              "shadow": "rgba(22,27,51,.04)", "media-filter": "none", "marker": "#FFE45C", "marker-ink": "#161B33", "dot": "#D6DCE8", "today": "#F7F8FF"},
-    "dark": {"page": "#0D1120", "card": "#151A2C", "line": "#252C42", "grid": "#1C2235", "ink": "#E8EBF5",
-             "muted": "#94A0B8", "input": "#1A2034", "blue": "#6B7CFF", "blue-soft": "#232B57", "blue-ink": "#C7CEFF", "red": "#F87171",
+              "shadow": "rgba(11,45,91,.05)", "media-filter": "none", "marker": "#FFE45C", "marker-ink": "#0B2D5B", "dot": "#D3DDEE", "today": "#F2F7FF"},
+    "dark": {"page": "#071327", "card": "#0E1E3A", "line": "#1E3257", "grid": "#132748", "ink": "#E6EEFB",
+             "muted": "#93A4C3", "input": "#10223F", "blue": "#60A5FA", "blue-soft": "#16305C", "blue-ink": "#BFDBFE", "red": "#F87171",
              "chip-red-bg": "#3A1D24", "chip-maybe-bg": "#1B2740", "chip-maybe-line": "#3B4A66",
              "est-bg": "#232B5C", "est-ink": "#A5B4FC", "est-line": "#6366F1",
              "personal-bg": "#2C2350", "personal-line": "#5B4BA0", "personal-ink": "#D8CCFF",
@@ -64,7 +68,7 @@ THEMES = {
              "urgent-bg": "#3A1D24", "urgent-ink": "#FCA5A5", "good-bg": "#14332A", "good-ink": "#6EE7A8",
              "warn-bg": "#3A2C12", "warn-ink": "#FBBF24", "slate-bg": "#1E293B", "slate-ink": "#CBD5E1",
              "purple-bg": "#2E2152", "purple-ink": "#C4B5FD", "donut-free": "#334155",
-             "shadow": "rgba(0,0,0,.3)", "media-filter": "invert(.9) hue-rotate(180deg)", "marker": "#F5D84A", "marker-ink": "#161B33", "dot": "#1D2438", "today": "#181F36"},
+             "shadow": "rgba(0,0,0,.3)", "media-filter": "invert(.9) hue-rotate(180deg)", "marker": "#F5D84A", "marker-ink": "#0B2D5B", "dot": "#142744", "today": "#0F2443"},
 }
 THEME_NAMES = {"light": "Light", "dark": "Dark", "auto": "Auto (follow device)"}
 
@@ -86,8 +90,8 @@ def css(theme: str = "light") -> str:
 
 
 _CSS_RULES = """
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400;500;600;700&display=swap');
-:root { --side:#12162B; --display:'Bricolage Grotesque', 'Geist', system-ui, sans-serif; }
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Geist:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap');
+:root { --side:#0B2D5B; --wordmark:'Montserrat', 'Geist', system-ui, sans-serif; --display:'Bricolage Grotesque', 'Geist', system-ui, sans-serif; }
 html, body, [class*="css"], .stApp, .stApp button, .stApp input, .stApp textarea { font-family:'Geist', system-ui, sans-serif; }
 .stApp h1, .stApp h2, .stApp h3, .sp-display { font-family:var(--display); letter-spacing:-.02em; }
 /* a planner page: faint dot grid */
@@ -182,8 +186,8 @@ section[data-testid="stSidebar"] { background:var(--side); border-right:1px soli
 section[data-testid="stSidebar"] *:not([data-baseweb="tooltip"] *) { color:#E6ECF7 !important; }
 section[data-testid="stSidebar"] [role="radiogroup"] label { padding:9px 14px; border-radius:999px; margin:2px 0; width:100%; font-weight:500; }
 section[data-testid="stSidebar"] [role="radiogroup"] label:hover { background:rgba(255,255,255,.08); }
-section[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) { background:var(--marker); }
-section[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) * { color:var(--marker-ink) !important; font-weight:700; }
+section[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) { background:#2563EB; box-shadow:0 4px 14px rgba(37,99,235,.35); }
+section[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) * { color:#FFFFFF !important; font-weight:700; }
 section[data-testid="stSidebar"] [role="radiogroup"] label > div:first-child { display:none; }
 section[data-testid="stSidebar"] .stButton button { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16);
   padding:4px 0; min-height:0; font-size:12px; white-space:nowrap; }
@@ -194,15 +198,23 @@ section[data-testid="stSidebar"] .stButton button:hover { background:rgba(255,25
 .stApp section[data-testid="stSidebar"] :is(button[kind="secondary"], [data-testid="stBaseButton-secondary"]) * { color:#E6ECF7 !important; }
 .stApp section[data-testid="stSidebar"] :is(button[kind="primary"], [data-testid="stBaseButton-primary"]) {
   background:rgba(255,255,255,.92) !important; border-color:transparent !important; }
-.stApp section[data-testid="stSidebar"] :is(button[kind="primary"], [data-testid="stBaseButton-primary"]) * { color:#12162B !important; }
+.stApp section[data-testid="stSidebar"] :is(button[kind="primary"], [data-testid="stBaseButton-primary"]) * { color:#0B2D5B !important; }
 section[data-testid="stSidebar"] .stButton button[kind="primary"],
 section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] { background:rgba(255,255,255,.92) !important; border-color:transparent !important; }
-section[data-testid="stSidebar"] .stButton button[kind="primary"] *, section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] * { color:#12162B !important; }
+section[data-testid="stSidebar"] .stButton button[kind="primary"] *, section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] * { color:#0B2D5B !important; }
 .sp-side-label { font-size:13px; opacity:.65; margin:6px 0 4px; }
 /* Generic pieces */
-.sp-brand { display:flex; align-items:center; gap:10px; font-family:var(--display); font-size:25px; font-weight:800; letter-spacing:-.03em; margin:4px 0 18px; }
-section[data-testid="stSidebar"] .sp-brand .mono, .sp-brand .mono { color:#12162B !important; }
-.sp-brand .mono { width:32px; height:32px; border-radius:10px; background:var(--marker); color:#12162B !important; display:grid; place-items:center;
+.sp-brand { display:flex; align-items:center; gap:10px; margin:4px 0 18px; }
+.sp-brand svg { flex:none; display:block; }
+.sp-brand .tile { flex:none; background:#FFFFFF; border-radius:12px; padding:5px; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+.sp-wordmark { font-family:var(--wordmark); font-weight:800; letter-spacing:-.035em; line-height:1; white-space:nowrap; }
+.sp-wordmark .a { color:var(--ink); } .sp-wordmark .b { color:var(--blue); }
+section[data-testid="stSidebar"] .sp-wordmark .a { color:#FFFFFF !important; }
+section[data-testid="stSidebar"] .sp-wordmark .b { color:#60A5FA !important; }
+.sp-brand .sp-wordmark { font-size:26px; }
+.sp-tagline { font-size:12px; letter-spacing:.01em; opacity:.75; margin-top:3px; }
+section[data-testid="stSidebar"] .sp-brand .mono, .sp-brand .mono { color:#0B2D5B !important; }
+.sp-brand .mono { width:32px; height:32px; border-radius:10px; background:var(--marker); color:#0B2D5B !important; display:grid; place-items:center;
   font-size:19px; font-weight:800; transform:rotate(-6deg); }
 .sp-hello h1 { font-family:var(--display); font-size:34px; font-weight:700; margin:0; color:var(--ink); letter-spacing:-.03em; line-height:1.1; }
 .sp-hello p { color:var(--muted); margin:6px 0 0; font-size:15px; }
@@ -237,6 +249,9 @@ section[data-testid="stSidebar"] .sp-brand .mono, .sp-brand .mono { color:#12162
 .st-key-panel_preview { max-height:calc(100vh - 300px); }
 .st-key-panel_week_details { max-height:calc(100vh - 360px); }
 .st-key-panel_schedule_list { max-height:calc(100vh - 230px); }
+.st-key-panel_schedule_side { max-height:calc(100vh - 200px); }
+.st-key-panel_course_tl { max-height:calc(100vh - 610px); min-height:240px; }
+.st-key-panel_course_info { max-height:calc(100vh - 660px); min-height:200px; }
 .st-key-panel_label_left, .st-key-panel_label_right { max-height:calc(100vh - 330px); }
 /* Right column of the dashboard: one panel as tall as the window, deadlines scroll inside it */
 .sp-side { display:flex; flex-direction:column; gap:14px; width:100%; max-width:100%; min-width:0; }
@@ -363,6 +378,87 @@ section[data-testid="stSidebar"] .sp-brand .mono, .sp-brand .mono { color:#12162
   background:var(--blue-soft) !important; border-color:var(--blue) !important; }
 .stApp [data-testid="stButtonGroup"] button:is([kind*="Active"], [aria-checked="true"], [aria-pressed="true"], [data-testid*="Active"]) * {
   color:var(--blue-ink) !important; font-weight:700; }
+/* Courses page */
+.sp-cc { box-sizing:border-box; border-radius:18px; padding:14px 16px 12px; border:1px solid var(--line); background:var(--card);
+  color:var(--ink); border-top:4px solid var(--c); min-height:216px; display:flex; flex-direction:column; gap:7px; }
+.sp-cc .code { font-family:var(--display); font-weight:700; font-size:18px; letter-spacing:-.02em; }
+.sp-cc .tt { font-size:12.5px; color:var(--muted); line-height:1.35; }
+.sp-cc .tt.one { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sp-cc .nx { font-size:12.5px; border-radius:10px; background:var(--grid); padding:6px 9px; line-height:1.35; }
+.sp-cc .nx b { display:block; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sp-cc .nx.hot { background:var(--marker); color:var(--marker-ink); }
+.sp-cc .nx.hot * { color:var(--marker-ink); }
+.sp-gw { display:flex; height:8px; border-radius:999px; overflow:hidden; gap:2px; }
+.sp-gw i { display:block; height:100%; background:var(--c); }
+.sp-cc .cnt { display:flex; gap:5px; flex-wrap:wrap; margin-top:auto; }
+.sp-cc .cnt span { font-size:11px; font-weight:600; border-radius:999px; padding:1px 7px; background:var(--grid); color:var(--muted); }
+.sp-cc .cnt span.est { background:var(--est-bg); color:var(--est-ink); }
+.sp-tlr { display:grid; grid-template-columns:104px 1fr auto; gap:3px 14px; padding:9px 0; border-bottom:1px solid var(--line); align-items:start; color:var(--ink); }
+.sp-tlr:last-child { border-bottom:none; }
+.sp-tlr .w { font-size:12.5px; color:var(--muted); padding-top:1px; }
+.sp-tlr .t { font-weight:700; font-size:14px; }
+.sp-tlr .t small { font-weight:500; color:var(--muted); margin-left:6px; font-size:12px; }
+.sp-tlr .cv { font-size:12.5px; color:var(--muted); grid-column:2; }
+.sp-tlr.past { opacity:.5; }
+.sp-tlr.now .w { color:var(--ink); font-weight:700; }
+.sp-st { font-size:11px; font-weight:700; border-radius:999px; padding:2px 8px; white-space:nowrap; }
+.sp-st.confirmed { background:var(--good-bg); color:var(--good-ink); }
+.sp-st.estimated { background:var(--est-bg); color:var(--est-ink); border:1px dashed var(--est-line); }
+.sp-st.week, .sp-st.tba { background:var(--warn-bg); color:var(--warn-ink); }
+.sp-st.past, .sp-st.cancelled { background:var(--grid); color:var(--muted); }
+/* My schedule grid */
+.sp-wk { display:grid; grid-template-columns:40px repeat(7, minmax(0,1fr)); }
+.sp-wk .hd { text-align:center; font-weight:700; font-size:13px; padding-bottom:6px; color:var(--ink); border-bottom:1px solid var(--line); }
+.sp-wk .ax, .sp-wk .col { position:relative; height:var(--h); }
+.sp-wk .ax div { position:absolute; right:6px; font-size:10.5px; color:var(--muted); transform:translateY(-6px); }
+.sp-wk .col { border-left:1px solid var(--line); background-image:linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size:100% calc(100% / var(--hours)); }
+.sp-wk .b { position:absolute; left:3px; right:3px; border-radius:8px; font-size:11px; padding:2px 6px; overflow:hidden; line-height:1.25; color:var(--ink); }
+.sp-wk .b.cls { border:1px dashed var(--line); color:var(--muted); background:var(--grid); }
+.sp-wk .b.mine { background:var(--personal-bg); border:1px solid var(--personal-line); color:var(--personal-ink); font-weight:600; }
+.sp-wk .b.mine.Work { background:color-mix(in srgb, #F5B544 24%, var(--card)); border-color:#F5B544; color:var(--ink); }
+.sp-wk .b.mine.Sport { background:color-mix(in srgb, #4CC07A 24%, var(--card)); border-color:#4CC07A; color:var(--ink); }
+.sp-wk .b.mine.Commute { background:color-mix(in srgb, #8AA9CC 24%, var(--card)); border-color:#8AA9CC; color:var(--ink); }
+.sp-wk .b.clash { outline:2px solid var(--urgent-ink); }
+.sp-wk .b small { display:block; font-weight:500; opacity:.8; }
+/* Getting started strip */
+.sp-start { display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:9px 16px; margin-bottom:10px; border-style:dashed !important; }
+.sp-start .ttl { font-weight:700; font-size:14px; color:var(--ink); }
+.sp-start .ttl small { font-weight:500; color:var(--muted); margin-left:6px; }
+.sp-start .s { font-size:13px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+.sp-start .s i { width:16px; height:16px; border-radius:50%; border:1.5px solid var(--muted); display:grid; place-items:center; font-style:normal;
+  font-size:10px; font-weight:800; box-sizing:border-box; }
+.sp-start .s.done { color:var(--ink); text-decoration:line-through; text-decoration-color:var(--muted); }
+.sp-start .s.done i { background:var(--good-ink); border-color:var(--good-ink); color:#fff; }
+.sp-start .s.next { color:var(--ink); font-weight:700; }
+.sp-start .s.next i { border-color:var(--blue); background:var(--marker); }
+/* Sign-in page */
+.sp-auth { text-align:center; margin:6vh 0 18px; }
+.sp-auth .sp-wordmark { display:block; font-size:44px; margin:10px 0 6px; }
+.sp-auth .tag { color:var(--ink); font-size:17px; font-weight:500; margin:0 0 4px; }
+.sp-auth p { color:var(--muted); font-size:14px; margin:0; }
+/* Phones and narrow windows: stack, scroll the week sideways, let panels grow */
+@media (max-width: 700px) {
+  .block-container { padding:0.8rem 0.8rem 3rem !important; }
+  .sp-hello h1 { font-size:25px; }
+  .sp-page h1 { font-size:22px; }
+  .sp-strip .num { font-size:24px; }
+  .sp-strip .cell { padding:6px 10px; }
+  .sp-cal { --colmin:68px; }
+  .sp-calcard.fit { height:72vh !important; min-height:460px; }
+  .sp-side { height:auto !important; }
+  .sp-side .sp-dl .list { max-height:320px; }
+  .sp-now-card .top { flex-direction:column; align-items:flex-start; gap:2px; }
+  .sp-now-card .big { white-space:normal; }
+  [class*="st-key-panel"] { max-height:none !important; }
+  .sp-pv-week { overflow-x:auto; }
+  .sp-heat { grid-template-columns:96px repeat(16, 34px) !important; }
+  .sp-wk { --h:520px !important; }
+  .sp-cc { min-height:0; }
+  .sp-demo { font-size:12px; }
+  .sp-start .s { display:none; } .sp-start .s.next { display:flex; }
+  .sp-blk .pre { display:none; }
+}
 /* Change preview: the week as it would be after confirming */
 .sp-pv-week { display:grid; gap:6px; margin-top:4px; }
 .sp-pv-day { min-width:0; display:flex; flex-direction:column; gap:5px; }
@@ -449,7 +545,7 @@ def stat_cards(stats: dict) -> str:
     due_label = {"current": "Still due this week", "future": "Due this week", "past": "Were due this week"}[status]
     return _clean('<div class="sp-card sp-strip">'
                   + cell(f'{stats["free_hours"]:g}<small>h</small>', free_label, "#22C55E")
-                  + cell(f'{stats["study_hours"]:g}<small>h</small>', "Study planned", "#3047FF", delta)
+                  + cell(f'{stats["study_hours"]:g}<small>h</small>', "Study planned", "var(--blue)", delta)
                   + cell(stats.get("deadlines_this_week", stats["deadlines_next_2_weeks"]), due_label, "var(--marker)")
                   + cell("—" if comp is None else f"{comp:.0%}", "Of last week's plan done", "#8B5CF6")
                   + "</div>")
@@ -459,7 +555,7 @@ def _deadline_rows(items: list[dict]) -> str:
     rows = []
     for it in items:
         d = it["days_left"]
-        urgent = 0 <= d <= 3
+        urgent = it.get("urgent", 0 <= d <= 3)
         badge = ("~" if it.get("estimated") else "") + (
             "today" if d == 0 else f"{d} day{'s' if d != 1 else ''}" if d > 0 else f"{-d} day{'s' if d != -1 else ''} ago")
         when = it["when"] + (" (estimated)" if it.get("estimated") else "" if it["exact"] else " (date TBA)")
@@ -545,11 +641,11 @@ def day_range(blocks: dict, default: tuple[int, int] = (8, 20)) -> tuple[int, in
 
 def calendar(days: list[date], blocks: dict, deadlines: dict, colors: dict, today: date,
              size: str = "fit", reserved_px: int = 420, now: datetime | None = None,
-             fresh: set[str] | frozenset = frozenset()) -> str:
+             fresh: set[str] | frozenset = frozenset(), hour_range: tuple[int, int] | None = None) -> str:
     """Week calendar. size: fit (the day fills the window height that is left) or compact.
     reserved_px = window height NOT available to the calendar card (space above it plus a bottom margin).
     now: the current time; draws a "now" line on today and fades what has already happened."""
-    start, end = day_range(blocks)
+    start, end = hour_range or day_range(blocks)
     hours = end - start
     # fit: the whole CARD is as tall as the window space left; chips, hours and legend share it
     card_style = "" if size == "compact" else f"height:max(420px, calc(100vh - {reserved_px}px))"
@@ -569,7 +665,7 @@ def calendar(days: list[date], blocks: dict, deadlines: dict, colors: dict, toda
             cls = " est" if dl.get("estimated") else ("" if dl["exact"] else " maybe")
             cls += " sp-fresh" if dl.get("id") in fresh else ""
             tip = dl["code"] + " " + dl["title"] + (" (estimated from the syllabus, not announced yet)" if dl.get("estimated") else "") + (
-                " (double-check: SyllaPlan was unsure how it read this announcement)" if dl.get("unsure") else "")
+                " (double-check: Syllentra was unsure how it read this announcement)" if dl.get("unsure") else "")
             cs.append(f'<div class="sp-chip{cls}" title="{escape(tip)}">{label}</div>')
         if hidden:
             tip = "; ".join(f'{x["code"]} {x["title"]}' for x in hidden)
@@ -577,7 +673,7 @@ def calendar(days: list[date], blocks: dict, deadlines: dict, colors: dict, toda
         chips.append(f'<div class="chips{" past" if now is not None and d < today else ""}">{"".join(cs)}</div>')
 
     step = 1 if hours <= 10 else 2
-    axis = "".join(f'<div style="top:{(h - start) / hours * 100:.3f}%">{h % 12 or 12} {"AM" if h < 12 or h == 24 else "PM"}</div>'
+    axis = "".join(f'<div style="top:{(h - start) / hours * 100:.3f}%">{clock.hour(h)}</div>'
                    for h in range(start + 1, end, step))
     cols = [f'<div class="axis">{axis}</div>']
     for d in days:
@@ -603,15 +699,17 @@ def calendar(days: list[date], blocks: dict, deadlines: dict, colors: dict, toda
                 cls = ("study" + (" done" if b.get("done") else "") + (" est" if b.get("estimated") else "")
                        if b["kind"] == "study" else "class")
             short = _hours(b["end"]) - _hours(b["start"]) <= 1.3
-            tip = f'{b["title"]} · {b["subtitle"]} · {b["start"]}–{b["end"]}' + (
+            tip = f'{b["title"]} · {b["subtitle"]} · {clock.span(b["start"], b["end"])}' + (
                 " · short until the quiz is announced" if b.get("estimated") else "")
-            body = (f'<b>{escape(b["title"])}</b> <span class="tm">{b["start"]}</span>' if short else
-                    f'<b>{escape(b["title"])}</b>{escape(b["subtitle"])}<br><span class="tm">{b["start"]}–{b["end"]}</span>')
+            m = re.match(r"([A-Z]{2,6}) (\S+)$", b["title"])        # "CMPSC 460": the prefix hides on phones
+            ttl = f'<span class="pre">{m.group(1)} </span>{escape(m.group(2))}' if m else escape(b["title"])
+            body = (f'<b>{ttl}</b> <span class="tm">{clock.t(b["start"])}</span>' if short else
+                    f'<b>{ttl}</b>{escape(b["subtitle"])}<br><span class="tm">{clock.span(b["start"], b["end"])}</span>')
             items.append(f'<div class="sp-blk {cls}{" one" if short else ""}{" past" if past else ""}" style="{pos}{style}" '
                          f'title="{escape(tip)}">{body}</div>')
         if now_h is not None and start <= now_h <= end:
             items.append(f'<div class="sp-now" style="top:{(now_h - start) / hours * 100:.3f}%" '
-                         f'title="Now"><span>{now.hour % 12 or 12}:{now:%M} {"AM" if now.hour < 12 else "PM"}</span></div>')
+                         f'title="Now"><span>{clock.t(now)}</span></div>')
         cols.append(f'<div class="col{" today" if d == today else ""}">{"".join(items)}</div>')
 
     legend = ('<div class="sp-legend"><span><i style="background:#3B82F655;border:1px solid #3B82F6"></i>Class</span>'
@@ -620,7 +718,8 @@ def calendar(days: list[date], blocks: dict, deadlines: dict, colors: dict, toda
               '<span><i style="background:var(--marker)"></i>Deadline</span>'
               '<span><i style="border:1.5px dashed var(--chip-maybe-line)"></i>Deadline sometime this week</span>'
               '<span><i style="border:1.5px dashed var(--est-line);background:var(--est-bg)"></i>Estimated quiz (?)</span></div>')
-    return _clean(f'<div class="sp-card sp-calcard {size}" style="{card_style}"><div class="sp-cal" style="{cal_vars}--cal-hours:{hours}">'
+    return _clean(f'<div class="sp-card sp-calcard {size}" style="{card_style}"><div class="sp-cal" style="{cal_vars}--cal-hours:{hours};'
+                  f'grid-template-columns:52px repeat({len(days)},minmax(var(--colmin,84px),1fr))">'
                   f'{"".join(heads)}{"".join(chips)}{"".join(cols)}</div>{legend}</div>')
 
 
@@ -682,10 +781,11 @@ def history_item(h: dict) -> str:
     """One entry of the change history (the Undo button is a Streamlit button next to it)."""
     when = h.get("on", "")
     try:
-        when = datetime.fromisoformat(when).strftime("%b %d, %I:%M %p")
+        w = datetime.fromisoformat(when)
+        when = f"{w:%b} {w.day}, {clock.t(w)}"
     except ValueError:
         pass
-    flag = '<span class="sp-check" title="SyllaPlan was unsure how it read this. Open the deadline to check it.">Double-check</span>' \
+    flag = '<span class="sp-check" title="Syllentra was unsure how it read this. Open the deadline to check it.">Double-check</span>' \
         if h.get("unsure") else ""
     return _clean(f'<div class="sp-hist"><div class="when">{escape(when)}</div>'
                   f'<div class="what">{escape(h.get("summary", h["action"]))}{flag}</div>'
@@ -827,7 +927,7 @@ def event_details(d: dict, color: str) -> str:
         c = d["confidence"]
         level = "High" if c >= 0.85 else "Medium" if c >= 0.6 else "Low"
         sure = (f'<div style="display:flex;justify-content:space-between;font-size:13px;margin-top:14px">'
-                f'<span style="color:var(--muted)">How sure SyllaPlan was</span><b>{level}, {c:.2f}</b></div>'
+                f'<span style="color:var(--muted)">How sure Syllentra was</span><b>{level}, {c:.2f}</b></div>'
                 f'<div class="sp-bar"><div style="width:{c * 100:.0f}%"></div></div>')
     elif d["estimated"]:
         sure = ('<div style="font-size:13px;color:var(--muted);margin-top:14px">A guess from the syllabus rule. '
@@ -836,7 +936,7 @@ def event_details(d: dict, color: str) -> str:
     est = '<span class="sp-q" style="width:16px;height:16px;font-size:11px">?</span>' if d["estimated"] else ""
     if d.get("unsure"):
         sure += ('<div class="sp-chg" style="margin-top:10px"><span class="sp-check" style="margin:0">Double-check</span>'
-                 '<span>SyllaPlan was unsure how it read the post. Compare with the quote above.</span></div>')
+                 '<span>Syllentra was unsure how it read the post. Compare with the quote above.</span></div>')
     return _clean(f'<div class="sp-card" style="border-top:4px solid {color}"><h3 style="margin:0">{escape(d["title"])}, '
                   f'{escape(d["code"])}{est}</h3><div style="font-size:14px;margin-top:4px">{escape(facts)}</div>'
                   f'<div style="font-size:12.5px;color:var(--muted);margin-top:2px">{escape(d["status"])}</div>'
@@ -952,10 +1052,137 @@ def week_window(rows: list[dict], day_start: str, day_end: str) -> str:
         bars += [f'<i class="b" title="{escape(b["label"])} {b["start"]}–{b["end"]}" style="left:{pos(b["start"]):.2f}%;'
                  f'width:{pos(b["end"]) - pos(b["start"]):.2f}%;background:{b["color"] or "var(--personal-line)"}"></i>' for b in r["busy"]]
         h = r["free_minutes"] / 60
-        out.append(f'<span>{d:%a}</span><div class="bar">{"".join(bars)}</div><b>{h:.1f} h</b>')
-    ticks = "".join(f'<span style="left:{(h - lo) / (hi - lo) * 100:.2f}%">{h % 12 or 12}{"a" if h < 12 else "p"}</span>'
+        if r.get("off"):
+            bars = [b for b in bars if 'class="w"' not in b]
+        out.append(f'<span>{d:%a}</span><div class="bar"{" style=opacity:.55" if r.get("off") else ""}>{"".join(bars)}</div>'
+                   f'<b>{"day off" if r.get("off") else f"{h:.1f} h"}</b>')
+    ticks = "".join(f'<span style="left:{(h - lo) / (hi - lo) * 100:.2f}%">{clock.hour_short(h)}</span>'
                     for h in (6, 9, 12, 15, 18, 21, 24))
     return _clean(f'<div class="sp-win">{"".join(out)}<span></span><div class="ax">{ticks}</div><span></span></div>'
                   '<div class="sp-legend" style="margin-top:6px"><span><i style="border:1.5px solid #22C55E;background:transparent"></i>Study window</span>'
                   '<span><i style="background:repeating-linear-gradient(45deg,#22C55E99 0 3px,transparent 3px 6px)"></i>Free to study</span>'
                   '<span><i style="background:var(--personal-line)"></i>Classes and commitments</span></div>')
+
+
+def course_card(c: dict) -> str:
+    n = c["next"]
+    if n:
+        when = "today" if n["days"] == 0 else "tomorrow" if n["days"] == 1 else f"in {n['days']} days"
+        nx = (f'<div class="nx{" hot" if n.get("urgent", n["days"] <= 3) else ""}"><b title="{escape(n["title"])}">{escape(n["title"])}'
+              f'{"<span class=sp-q>?</span>" if n["estimated"] else ""}</b>{escape(n["when"])} · {when}</div>')
+    else:
+        nx = '<div class="nx">Nothing left this term</div>'
+    total = sum(g["weight"] for g in c["grading"]) or 1
+    shades = [1.0, .75, .55, .4, .3, .22, .16, .12]
+    bars = "".join(f'<i title="{escape(g["label"])}: {g["weight"]:g}%" style="flex:{g["weight"] / total:.3f};'
+                   f'opacity:{shades[min(i, len(shades) - 1)]}"></i>' for i, g in enumerate(sorted(c["grading"], key=lambda g: -g["weight"])))
+    k = c["counts"]
+    chips = []
+    if k["confirmed"]:
+        chips.append(f'<span>{k["confirmed"]} set</span>')
+    if k["week"] + k["tba"]:
+        chips.append(f'<span>{k["week"] + k["tba"]} not dated</span>')
+    if k["estimated"]:
+        chips.append(f'<span class="est">{k["estimated"]} estimated</span>')
+    if k["past"]:
+        chips.append(f'<span>{k["past"]} done</span>')
+    top = max(c["grading"], key=lambda g: g["weight"]) if c["grading"] else None
+    weights = (f'<div class="tt one">Biggest part: {escape(top["label"])} ({top["weight"]:g}%)</div>' if top else "")
+    return _clean(f'<div class="sp-cc" style="--c:{c["color"]}"><div><div class="code">{escape(c["code"])}</div>'
+                  f'<div class="tt one" title="{escape(c["title"])}">{escape(c["title"])}</div><div class="tt one">{escape(c["meets"])}</div></div>'
+                  f'{nx}<div class="sp-gw">{bars}</div>{weights}<div class="cnt">{"".join(chips)}</div></div>')
+
+
+def course_timeline(rows: list[dict], color: str) -> str:
+    out = []
+    for r in rows:
+        cls = " past" if r["status"] in ("past", "cancelled") else " now" if r["is_today"] else ""
+        st = f'<span class="sp-st {r["status"]}">{escape({"confirmed": "Date set", "estimated": "Estimated", "week": "Week known", "tba": "Date TBA", "past": "Done", "cancelled": "Cancelled"}[r["status"]])}</span>'
+        extra = f'<small>{r["type"]}' + (f' · {r["weight"]:g}%' if r["weight"] else "") + "</small>"
+        flag = '<span class="sp-check">Double-check</span>' if r["unsure"] else ""
+        cov = ""
+        if r["covers"]:
+            cov = (f'<div class="cv">{"Probably covers" if r["predicted"] else "Covers"}: '
+                   f'{escape("; ".join(r["covers"][:4]))}{" …" if len(r["covers"]) > 4 else ""}</div>')
+        out.append(f'<div class="sp-tlr{cls}"><div class="w">{escape(r["when"])}</div>'
+                   f'<div class="t">{escape(r["title"])}{extra}{flag}</div>{st}{cov}</div>')
+    return _clean(f'<div style="border-left:4px solid {color};padding-left:14px">{"".join(out) or "<p>No tracked items.</p>"}</div>')
+
+
+def grade_weights(grading: list[dict], color: str) -> str:
+    rows = "".join(f'<div class="sp-row" style="padding:6px 0"><span style="flex:1;min-width:0;font-size:13.5px">{escape(g["label"])}</span>'
+                   f'<div style="width:90px;height:8px;border-radius:999px;background:var(--grid);overflow:hidden">'
+                   f'<div style="width:{min(g["weight"], 100):.0f}%;height:100%;background:{color}"></div></div>'
+                   f'<b style="width:46px;text-align:right;font-size:13.5px">{g["weight"]:g}%</b></div>'
+                   for g in sorted(grading, key=lambda g: -g["weight"]))
+    return _clean(f'<div>{rows}</div>')
+
+
+def schedule_grid(week: list[dict], clashes: set[int] | None = None, first: int = 7, last: int = 23) -> str:
+    """Mon-Sun: your commitments (solid) over classes from the syllabi (dashed, for reference)."""
+    clashes = clashes or set()
+    hours = last - first
+    pct = lambda t: (min(max(_hours(t), first), last) - first) / hours * 100
+    heads = ['<div class="hd"></div>'] + [f'<div class="hd">{date.fromisoformat(d["day"]):%a}</div>' for d in week]
+    axis = "".join(f'<div style="top:{(h - first) / hours * 100:.2f}%">{clock.hour_short(h)}</div>'
+                   for h in range(first + 1, last, 2))
+    cols = [f'<div class="ax">{axis}</div>']
+    for d in week:
+        items = []
+        for c in d["classes"]:
+            top, h = pct(c["start"]), pct(c["end"]) - pct(c["start"])
+            items.append(f'<div class="b cls" style="top:{top:.2f}%;height:{h:.2f}%" title="{escape(c["label"])} (class)">{escape(c["label"].split()[-1])}</div>')
+        for m in d["mine"]:
+            top, h = pct(m["start"]), pct(m["end"]) - pct(m["start"])
+            items.append(f'<div class="b mine {escape(m["type"])}{" clash" if m["index"] in clashes else ""}" '
+                         f'style="top:{top:.2f}%;height:max({h:.2f}%,16px)" title="{escape(m["label"])} {m["start"]}–{m["end"]}">'
+                         f'{escape(m["label"])}<small>{clock.span(m["start"], m["end"])}</small></div>')
+        cols.append(f'<div class="col">{"".join(items)}</div>')
+    legend = ('<div class="sp-legend"><span><i style="border:1px dashed var(--line);background:var(--grid)"></i>Class (from your syllabi)</span>'
+              '<span><i style="background:color-mix(in srgb,#F5B544 24%,var(--card));border:1px solid #F5B544"></i>Work</span>'
+              '<span><i style="background:color-mix(in srgb,#4CC07A 24%,var(--card));border:1px solid #4CC07A"></i>Sport</span>'
+              '<span><i style="background:color-mix(in srgb,#8AA9CC 24%,var(--card));border:1px solid #8AA9CC"></i>Commute</span>'
+              '<span><i style="background:var(--personal-bg);border:1px solid var(--personal-line)"></i>Personal</span></div>')
+    return _clean(f'<div class="sp-card"><div class="sp-wk" style="--h:calc(100vh - 330px);--hours:{hours}">{"".join(heads)}{"".join(cols)}</div>{legend}</div>')
+
+
+def getting_started(ob: dict) -> str:
+    nxt = next((s for s in ob["steps"] if not s["done"]), None)
+    steps = []
+    for s in ob["steps"]:
+        cls = "done" if s["done"] else "next" if s is nxt else ""
+        mark = "✓" if s["done"] else ""
+        steps.append(f'<span class="s {cls}" title="{escape(s["hint"])}"><i>{mark}</i>{escape(s["label"])}</span>')
+    return _clean(f'<div class="sp-card sp-start"><span class="ttl">Getting started<small>{ob["done"]} of {len(ob["steps"])}</small></span>'
+                  f'{"".join(steps)}</div>')
+
+
+def auth_header(where: str) -> str:
+    return _clean(f'<div class="sp-auth">{logo(72)}{wordmark()}<p class="tag">From Syllabus to Study Plan.</p>'
+                  f'<p style="font-size:12.5px;margin-top:6px">Profiles are saved {escape(where)}.</p></div>')
+
+
+# ---------------------------------------------------------------------------
+# Brand
+# ---------------------------------------------------------------------------
+
+_LOGO_SVG = None
+
+
+def logo(size: int = 36) -> str:
+    """The Syllentra mark (calendar + syllabus page), inline SVG from assets/syllentra-icon.svg."""
+    global _LOGO_SVG
+    if _LOGO_SVG is None:
+        from pathlib import Path
+        raw = (Path(__file__).parent / "assets" / "syllentra-icon.svg").read_text(encoding="utf-8")
+        _LOGO_SVG = " ".join(line.strip() for line in raw.splitlines() if line.strip())
+    return _LOGO_SVG.replace("<svg ", f'<svg width="{size}" height="{size}" ', 1)
+
+
+def wordmark() -> str:
+    return '<span class="sp-wordmark"><span class="a">Syll</span><span class="b">entra</span></span>'
+
+
+def brand() -> str:
+    """Sidebar header: logo, wordmark and tagline."""
+    return _clean(f'<div class="sp-brand"><span class="tile">{logo(34)}</span><div>{wordmark()}<div class="sp-tagline">From Syllabus to Study Plan.</div></div></div>')

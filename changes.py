@@ -1,5 +1,5 @@
 """
-SyllaPlan - apply a parsed announcement to the course data.
+Syllentra - apply a parsed announcement to the course data.
 
 Kept separate from the UI so it can be tested without Streamlit.
 Every change is recorded in data["history"] together with a snapshot of the
@@ -72,7 +72,7 @@ def _source(r: ParseResult) -> dict:
     return {"file": "announcement", "text": r.text[:300]}
 
 
-def apply_change(data: dict, r: ParseResult) -> str:
+def apply_change(data: dict, r: ParseResult, unsure_below: float = UNSURE_BELOW) -> str:
     """Change `data` in place according to the parse result. Returns a summary."""
     if not can_apply(r):
         raise ValueError("Change is incomplete; ask the student first.")
@@ -88,7 +88,7 @@ def apply_change(data: dict, r: ParseResult) -> str:
               "date": r.date, "time": r.time, "date_precision": "exact", "window": None, "week": None,
               "grading_component": None, "weight": None, "weight_derived": False,
               "topics": list(r.topics), "details": details, "source": _source(r)}
-        if r.confidence < UNSURE_BELOW:
+        if r.confidence < unsure_below:
             ev["unsure"] = True
         course["events"].append(ev)
         summary = f"Added {course['code']} {title} on {_day(r.date)}."
@@ -117,7 +117,7 @@ def apply_change(data: dict, r: ParseResult) -> str:
         ev["source"] = _source(r)
         if was_guess:
             ev.pop("notes", None)
-        if r.confidence < UNSURE_BELOW:
+        if r.confidence < unsure_below:
             ev["unsure"] = True
         else:
             ev.pop("unsure", None)

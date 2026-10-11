@@ -1,5 +1,5 @@
 """
-SyllaPlan - evaluate the announcement reader on real posts.
+Syllentra - evaluate the announcement reader on real posts.
 
 Each test post is read the way a student would have seen it: the course data
 and estimated quizzes are rebuilt as of the day the post was published.

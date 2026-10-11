@@ -1,5 +1,5 @@
 """
-SyllaPlan - reading full course announcements (Canvas posts, emails).
+Syllentra - reading full course announcements (Canvas posts, emails).
 
 Real announcements are not one-liners. A post can hold a header (author,
 "Posted Sep 24 1:13pm"), a title, key-value lines ("Date: Oct 7, 2026"),
@@ -235,7 +235,7 @@ WORK_LABEL_RE = re.compile(r"\b(sprint|lab|homework|hw|project|milestone|module|
 PROJECT_RE = re.compile(r"\b(project|proposal|deliverables?|sprint|milestone|module|final\s+(?:lab\s+)?exercise)\b", re.I)
 HOMEWORK_RE = re.compile(r"\b(labs?|homework|hw|assignments?|problem sets?)\b", re.I)
 
-# SyllaPlan plans quizzes, exams, projects and presentations - not homework or labs.
+# Syllentra plans quizzes, exams, projects and presentations - not homework or labs.
 TRACKED_TYPES = {"quiz", "exam", "final_exam", "presentation", "project_deliverable"}
 
 
@@ -259,7 +259,7 @@ def drop_untracked(reading: "PostReading") -> "PostReading":
     kept = [i for i in reading.items if i.kind != "assessment" or i.result.event_type in TRACKED_TYPES
             or i.result.event_type is None]
     if len(kept) < len(reading.items):
-        reading.warnings.append("Homework and lab assignments aren't tracked: SyllaPlan plans quizzes, exams, "
+        reading.warnings.append("Homework and lab assignments aren't tracked: Syllentra plans quizzes, exams, "
                                 "projects and presentations.")
     reading.items = kept
     return reading

@@ -1,4 +1,4 @@
-# SyllaPlan draws its own Light / Dark / Auto themes (switch in the sidebar).
+# Syllentra draws its own Light / Dark / Auto themes (switch in the sidebar).
 # Streamlit's own theme stays light so a dark browser or OS setting can't half-switch the page.
 [theme]
 base = "light"

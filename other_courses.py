@@ -1,5 +1,5 @@
 """
-SyllaPlan - course data for announcements from OTHER students' courses.
+Syllentra - course data for announcements from OTHER students' courses.
 
 The announcement reader needs the course's syllabus data (meeting days, events,
 topic schedule). For our own courses that is syllaplan_fall2026.json. For posts a

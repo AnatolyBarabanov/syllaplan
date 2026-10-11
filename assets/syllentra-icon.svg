@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 70 70" role="img" aria-label="Syllentra">
+  <defs>
+    <linearGradient id="sy-cal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1E4FA8"/><stop offset="1" stop-color="#0B2D5B"/>
+    </linearGradient>
+  </defs>
+  <g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round">
+    <rect x="3" y="9" width="44" height="42" rx="10"/>
+    <rect x="12.5" y="3" width="7" height="13" rx="3.5"/>
+    <rect x="30.5" y="3" width="7" height="13" rx="3.5"/>
+    <path d="M31 18h17.5L60 29.5V57a4.5 4.5 0 0 1-4.5 4.5H31A4.5 4.5 0 0 1 26.5 57V22.5A4.5 4.5 0 0 1 31 18z"/>
+  </g>
+  <rect x="3" y="9" width="44" height="42" rx="10" fill="url(#sy-cal)"/>
+  <rect x="7.5" y="19" width="35" height="27.5" rx="4.5" fill="#EAF2FF"/>
+  <rect x="11" y="22.5" width="6.5" height="5.5" rx="1.4" fill="#93C5FD"/>
+  <rect x="19.5" y="22.5" width="6.5" height="5.5" rx="1.4" fill="#60A5FA"/>
+  <rect x="11" y="30" width="6.5" height="5.5" rx="1.4" fill="#60A5FA"/>
+  <rect x="19.5" y="30" width="6.5" height="5.5" rx="1.4" fill="#0B2D5B"/>
+  <rect x="11" y="37.5" width="6.5" height="5.5" rx="1.4" fill="#93C5FD"/>
+  <rect x="19.5" y="37.5" width="6.5" height="5.5" rx="1.4" fill="#93C5FD"/>
+  <rect x="12.5" y="3" width="7" height="13" rx="3.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.2"/>
+  <rect x="30.5" y="3" width="7" height="13" rx="3.5" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.2"/>
+  <path d="M31 18h17.5L60 29.5V57a4.5 4.5 0 0 1-4.5 4.5H31A4.5 4.5 0 0 1 26.5 57V22.5A4.5 4.5 0 0 1 31 18z" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.4"/>
+  <path d="M48.5 18v8.5a3 3 0 0 0 3 3H60z" fill="#60A5FA"/>
+  <rect x="30" y="23.5" width="15" height="2.8" rx="1.4" fill="#93C5FD"/>
+  <rect x="29.5" y="31" width="13" height="8.6" rx="2.2" fill="#E5484D"/>
+  <text x="36" y="37.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="5.8" font-weight="800" fill="#FFFFFF">PDF</text>
+  <rect x="44" y="31" width="13" height="8.6" rx="2.2" fill="#2563EB"/>
+  <text x="50.5" y="37.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="5.8" font-weight="800" fill="#FFFFFF">TXT</text>
+  <rect x="30.5" y="44" width="25" height="2.8" rx="1.4" fill="#2563EB"/>
+  <rect x="30.5" y="50" width="21" height="2.8" rx="1.4" fill="#60A5FA"/>
+  <rect x="30.5" y="56" width="14" height="2.8" rx="1.4" fill="#93C5FD"/>
+</svg>

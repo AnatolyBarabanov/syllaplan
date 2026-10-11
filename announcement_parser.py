@@ -1,5 +1,5 @@
 """
-SyllaPlan - announcement parser (baseline version).
+Syllentra - announcement parser (baseline version).
 
 Turns what a professor says in class into a structured change to the plan:
 

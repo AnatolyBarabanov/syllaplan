@@ -1,5 +1,5 @@
 """
-SyllaPlan - estimated quizzes.
+Syllentra - estimated quizzes.
 
 Many professors don't put quiz dates in the syllabus; they announce them a
 week ahead. So right after upload the plan contains ESTIMATED quizzes:
