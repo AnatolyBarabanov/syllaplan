@@ -38,9 +38,48 @@ def extract_syllabus(file_name: str, file_bytes: bytes) -> dict | None:
     (same keys as an entry of data["courses"]: id, code, meetings, grading,
     events, schedule...). Return None if nothing could be extracted.
 
-    TODO (Alex): replace with the real extractor.
+    logic tested by Alex
+    against the dev-set answer keys (CMPSC 446/412/413/457).
     """
-    return None
+    try:
+        text = _xh.to_text(file_name, file_bytes)
+    except ValueError:
+        # PDF/DOC unsupported; caller can surface this.
+        return None
+    if not text or not text.strip():
+        return None
+
+    code = _xh.parse_code(text)
+    if not code:
+        return None
+    id_ = code.replace(" ", "")
+    title = _xh.parse_title(text, code)
+    instructor = _xh.parse_instructor(text)
+    section = _xh.parse_section(text)
+    meetings, _ = _xh.parse_meetings(text)
+    grading = _xh.parse_grading(text)
+    rows = _xh.parse_schedule_rows(text)
+    events = _xh.build_events(code, rows, grading)
+    recurring = _xh.build_recurring(text)
+    flags = _xh.build_flags(code, text, rows, events)
+    course_type = _xh.infer_course_type(grading, events)
+
+    return {
+        "id": id_,
+        "code": code,
+        "section": section,
+        "title": title,
+        "instructor": instructor,
+        "owner": "Alex (teammate) - not part of Anatoly's schedule",
+        "meetings": meetings,
+        "grading": grading,
+        "recurring": recurring,
+        "schedule": rows,
+        "events": events,
+        "source_file": file_name,  # TODO(Alex): confirm app call site (grep -rn "extract_syllabus" .)
+        "course_type": course_type,
+        "flags": flags,
+    }
 
 
 # ---------------------------------------------------------------------------
