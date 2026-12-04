@@ -282,6 +282,43 @@ def assessment_type(text: str) -> str | None:
     return next((t for pat, t in ASSESSMENT_TYPES if re.search(pat, low)), None)
 
 
+CANCEL_RE = re.compile(
+    r"\b(?:will not|won'?t|not going to|do not|don'?t) (?:have|hold|give) (?:a |an |the )?(final exam|midterm|exam|quiz)\b"
+    r"|\bno (final exam|midterm)\b"
+    r"|\b(final exam|midterm|exam|quiz)\s+(?:is|has been|will be)\s+(?:cancel+ed|removed|dropped)\b", re.I)
+
+
+def listed_items(body: list[str], year: int) -> list[tuple[str, str, date]]:
+    """Lines that each name an assessment with its own date, e.g.
+    'Final Quiz 1: Lectures 12-17 - Tuesday, December 1, 2026'. Returns (type, line, date)."""
+    out = []
+    for line in body:
+        low = line.lower()
+        etype = "quiz" if re.search(r"\bfinal quiz", low) else assessment_type(line)
+        days = explicit_dates(line, year)
+        if etype and len(set(days)) == 1 and not CANCEL_RE.search(line):
+            out.append((etype, line.strip(), days[0]))
+    return out
+
+
+def cancel_item(text: str, data: dict, course: dict | None, ref: date) -> "DetectedItem | None":
+    """'We will not have a final exam' -> cancel the course's upcoming final exam."""
+    m = CANCEL_RE.search(text)
+    if not m or not course:
+        return None
+    word = next(g for g in m.groups() if g).lower()
+    etype = {"final exam": "final_exam", "midterm": "exam", "exam": "exam", "quiz": "quiz"}[word]
+    cands = [e for e in course["events"] if e["type"] == etype and e.get("status") != "cancelled"
+             and not e.get("estimated") and ap.event_span(e) and ap.event_span(e)[1] >= ref]
+    if not cands:
+        return None
+    ev = min(cands, key=lambda e: ap.event_span(e)[0])
+    sentence = next((x for x in re.split(r"(?<=[.!?])\s+", text) if CANCEL_RE.search(x)), m.group(0))
+    r = ParseResult(text=sentence.strip()[:400], intent="cancel", course=course["id"], event_type=etype,
+                    matched_event=ev["id"], old_date=ev.get("date"), confidence=0.9)
+    return DetectedItem("assessment", result=r, evidence=[sentence.strip()])
+
+
 def sentences(lines: list[str]) -> list[str]:
     out = []
     for line in lines:
@@ -412,9 +449,22 @@ def read_post(text: str, data: dict, today: date, course_hint: str | None = None
         reading.course, reading.course_reason = course_hint, "chosen by you"
     course = next((c for c in data["courses"] if c["id"] == reading.course), None)
 
+    # LIST mode: several lines, each an assessment with its own date ("Final Quiz 1: ... December 1").
+    listed = listed_items(body, year)
     # TITLE mode: the title names one assessment -> the whole post is about it.
     title_type = assessment_type(title or "") or deliverable_type(title or "")
-    if title and title_type and len(title) < 60:
+    if len({(t, d) for t, _, d in listed}) >= 2:
+        reading.mode = "list"
+        for etype, line, when in listed:
+            name = re.split(r"\s*[:\u2013\u2014-]\s+", line)[0].strip() or line
+            number = ap.title_number(name.replace("-", " "))
+            start, end = find_time(line)
+            rest = line[len(name):]
+            topics = find_coverage(rest) or ([t.strip(" :\u2013\u2014-") for t in re.split(r"\s[\u2013\u2014-]\s", rest)[:1]
+                                              if t.strip(" :\u2013\u2014-")])
+            reading.items.append(_build(data, reading.course, etype, number, when, start, end, topics,
+                                        find_details(line), [line], ref, today, name))
+    elif title and title_type and len(title) < 60:
         reading.mode = "title"
         whole = "\n".join(body)
         date_line = next((l for l in body if re.match(r"\s*date\s*:", l, re.I)), None)
@@ -487,6 +537,15 @@ def read_post(text: str, data: dict, today: date, course_hint: str | None = None
         dated_types = {i.result.event_type for i in reading.items if i.kind == "assessment" and i.result.date}
         reading.items = [i for i in reading.items if i.kind != "assessment" or i.result.date
                          or i.result.event_type not in dated_types]
+
+    # "We will not have a final exam": cancel the one in the calendar.
+    gone = cancel_item(text, data, course, ref)
+    if gone:
+        # the post was read as about that exam only because it names it: drop such items
+        reading.items = [i for i in reading.items
+                         if not (i.kind == "assessment" and i.result.event_type == gone.result.event_type
+                                 and i.result.intent == "add")]
+        reading.items.append(gone)
 
     # Location changes worth knowing ("Location: Lab 210")
     if course:

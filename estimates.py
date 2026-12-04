@@ -124,6 +124,10 @@ def refresh(data: dict, today: date, course_id: str | None = None) -> int:
 
         confirmed = confirmed_quizzes(course)
         exam_weeks = _exam_weeks(course)
+        # No quizzes are guessed on or after the final exam (an early final ends the course's quizzes).
+        finals = [_span(e)[0] for e in course["events"]
+                  if e["type"] == "final_exam" and e.get("status") != "cancelled" and _span(e)]
+        course_end = min([last_day] + [f - timedelta(days=1) for f in finals])
         if confirmed:
             anchor_day, anchor_ev = confirmed[-1]
             n = (_number(anchor_ev["title"]) or len(confirmed)) + 1
@@ -136,13 +140,13 @@ def refresh(data: dict, today: date, course_id: str | None = None) -> int:
             n = 1
             basis = f"{rule['source']}; first quiz assumed in week 2"
 
-        while d <= last_day:
+        while d <= course_end:
             slot = d
             while _in_break(data, slot):              # Thanksgiving etc.: same weekday after the break
                 slot += timedelta(days=7)
             in_exam_week = any(a <= slot <= b for a, b in exam_weeks)
             near_confirmed = any(abs((slot - c).days) <= 3 for c, _ in confirmed)
-            if slot <= last_day and not in_exam_week and not near_confirmed:
+            if slot <= course_end and not in_exam_week and not near_confirmed:
                 # Past estimates are kept too: they mark where earlier quizzes probably were,
                 # which "what does the next quiz cover?" needs, and a late announcement can confirm them.
                 course["events"].append({

@@ -22,7 +22,11 @@ import streamlit.components.v1 as components
 import accounts
 
 import clock
+import plan_repair as R
+import readiness as RD
 import services as S
+import syllabus_intake as SI
+import what_if as W
 import store
 import ui_components as ui
 
@@ -30,8 +34,41 @@ st.set_page_config(page_title="Syllentra · From Syllabus to Study Plan", layout
                    page_icon=str(Path(__file__).parent / "assets" / "syllentra-icon.png"))
 
 DAY_CODES = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]
-PAGES = ["Dashboard", "Week plan", "Courses", "Add change", "My schedule", "Analytics", "Label data", "Settings"]
+PAGES = ["Dashboard", "Week plan", "Courses", "Add change", "Planning tools", "My schedule", "Analytics",
+         "Label data", "Settings"]
+PAGE_ICONS = {"Dashboard": "home", "Week plan": "calendar_month", "Courses": "menu_book", "Add change": "add_circle",
+              "Planning tools": "build",
+              "My schedule": "schedule", "Analytics": "bar_chart", "Label data": "label", "Settings": "settings"}
 FAMILIARITY = {0.0: "New to me", 0.2: "Seen a bit", 0.4: "Some of it", 0.6: "Comfortable", 0.8: "Know it well", 1.0: "Know it all"}
+
+
+FULL_SCREEN = """<style>
+  html, body { margin:0; background:transparent; font-family:"Source Sans Pro", system-ui, sans-serif; }
+  button { width:100%; height:40px; display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer;
+    border-radius:12px; border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.06); color:#E6ECF7;
+    font-size:15px; font-weight:600; }
+  button:hover { background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.4); }
+  svg { width:18px; height:18px; }
+</style>
+<button id="fs" title="Show Syllentra on the whole screen (Esc to leave)"></button>
+<script>
+  const top_ = window.parent.document, b = document.getElementById("fs");
+  const on = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen';
+  const off = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>Exit full screen';
+  const label = () => { b.innerHTML = top_.fullscreenElement ? off : on; };
+  b.onclick = () => {
+    if (top_.fullscreenElement) { top_.exitFullscreen(); return; }
+    top_.documentElement.requestFullscreen().catch(() => { b.textContent = "Press F11 for full screen"; });
+  };
+  top_.addEventListener("fullscreenchange", label);
+  label();
+</script>
+"""
+
+
+def full_screen_button() -> None:
+    """Browser full screen for the whole app (the button sits in a small frame and asks the page itself)."""
+    components.html(FULL_SCREEN, height=44)
 
 
 def html(fragment: str) -> None:
@@ -164,23 +201,42 @@ def auth_page() -> None:
                        "Moving from another computer? Create your profile, then Settings → Profile & data → Restore a backup.")
 
 
-DEMO_DAY, DEMO_TIME = date(2026, 10, 6), (13, 30)          # the 441 "Quiz in Next Class" post, Oct 6 1:19 PM
-DEMO_POST = Path(__file__).parent / "samples" / "441_quiz3_next_class.txt"
+# The presentation demo plays two real Canvas posts, each on the day it was posted:
+#   1. Oct 6, 441 "Quiz in Next Class": one quiz moves, with topics predicted from the syllabus.
+#   2. Nov 17, 441 "Final Quizzes 1 & 2": two quizzes added and the final exam cancelled in one post.
+SAMPLES = Path(__file__).parent / "samples"
+DEMO_PARTS = [
+    {"day": date(2026, 10, 6), "time": (13, 30), "post": SAMPLES / "441_quiz3_next_class.txt",
+     "what": "a quiz announced for next class"},
+    {"day": date(2026, 11, 17), "time": (13, 40), "post": SAMPLES / "heldout" / "ameer-1117.txt",
+     "what": "one post with three changes"},
+]
+DEMO_DAY = DEMO_PARTS[0]["day"]
+
+
+def demo_part(part: int) -> None:
+    """Move the demo to one of its posts: set the date and load the post into Add change."""
+    d = DEMO_PARTS[part]
+    demo = st.session_state.state
+    demo["demo_today"] = d["day"].isoformat()
+    S.refresh_estimates(demo)
+    st.session_state.demo.update({"part": part, "started": datetime.now().isoformat(),
+                                  "hist0": len(demo["data"].get("history", []))})
+    st.session_state.pending = S.read_announcement(demo, d["post"].read_text(encoding="utf-8"))
+    st.session_state.week_offset = 0
+    st.session_state.goto = "Add change"
 
 
 def start_demo() -> None:
-    """Presentation demo: a fresh copy of the course data on Oct 6 with the real 441 post loaded.
-    Your own state is put aside and comes back untouched on Exit demo."""
+    """Presentation demo on a fresh copy of the course data. Your own state is put aside
+    and comes back untouched on Exit demo."""
     real = st.session_state.state
     demo = store.default_state(real["profile"]["name"])
     demo.update({"use_demo_date": True, "demo_today": DEMO_DAY.isoformat(), "personal": real["personal"],
                  "profile": real["profile"], "ui": real.get("ui", {}), "familiarity": real["familiarity"]})
-    S.refresh_estimates(demo)
-    st.session_state.demo = {"backup": real, "started": datetime.now().isoformat()}
+    st.session_state.demo = {"backup": real}
     st.session_state.state = demo
-    st.session_state.pending = S.read_announcement(demo, DEMO_POST.read_text(encoding="utf-8"))
-    st.session_state.week_offset = 0
-    st.session_state.goto = "Add change"
+    demo_part(0)
 
 
 def exit_demo() -> None:
@@ -232,16 +288,20 @@ colors = S.course_colors(state)
 
 with st.sidebar:
     html(ui.brand())
-    page = st.radio("Navigation", PAGES, label_visibility="collapsed", key="nav")
+    shown_pages = [x for x in PAGES if x != "Label data" or S.pref(state, "dev_mode") or st.session_state.nav == "Label data"]
+    page = st.radio("Navigation", shown_pages, label_visibility="collapsed", key="nav",
+                    format_func=lambda p: f":material/{PAGE_ICONS.get(p, 'circle')}: {p}")
     st.markdown("---")
     html('<div class="sp-side-label">Appearance</div>')
     t1, t2, t3 = st.columns(3)
-    for col, key, label in ((t1, "light", "☀️ Light"), (t2, "dark", "🌙 Dark"), (t3, "auto", "🖥️ Auto")):
-        if col.button(label, key=f"theme_{key}", use_container_width=True,
+    for col, key, label, ic in ((t1, "light", "Light", "light_mode"), (t2, "dark", "Dark", "dark_mode"),
+                                (t3, "auto", "Auto", "desktop_windows")):
+        if col.button(label, key=f"theme_{key}", use_container_width=True, icon=f":material/{ic}:",
                       type="primary" if appearance["theme"] == key else "secondary"):
             appearance["theme"] = key
             save()
             st.rerun()
+    full_screen_button()
     st.markdown("---")
     if st.session_state.demo:
         if st.button("Exit demo", use_container_width=True, type="primary"):
@@ -253,26 +313,28 @@ with st.sidebar:
         st.rerun()
     if state.get("timer"):
         html(f'<div class="sp-side-label">Studying: {state["timer"]["label"]}</div>')
-    who, out = st.columns([1.6, 1], vertical_alignment="center")
-    who.caption(f"Signed in as **{st.session_state.user['name']}**")
-    if out.button("Sign out", key="sign_out", use_container_width=True):
-        sign_out()
-        st.rerun()
+    with st.container(key="side_me"):           # stays at the bottom of the sidebar; Sign out sits inside the card
+        html(ui.profile_chip(st.session_state.user["name"], get_backend().where))
+        if st.button("", key="sign_out", help="Sign out", icon=":material/logout:"):
+            sign_out()
+            st.rerun()
 
 
 def now_dt() -> datetime:
     """The demo date (if switched on) with the real clock time; otherwise simply now.
     In the presentation demo the clock starts at 1:30 PM on Oct 6 and runs normally from there."""
     if st.session_state.demo:
+        d = DEMO_PARTS[st.session_state.demo.get("part", 0)]
         ran = datetime.now() - datetime.fromisoformat(st.session_state.demo["started"])
-        return datetime.combine(DEMO_DAY, datetime.min.time()).replace(hour=DEMO_TIME[0], minute=DEMO_TIME[1]) + ran
+        return datetime.combine(d["day"], datetime.min.time()).replace(hour=d["time"][0], minute=d["time"][1]) + ran
     return datetime.combine(today, datetime.now().time())
 
 
 def demo_step() -> int:
     if st.session_state.pending is not None:
         return 1
-    return 3 if st.session_state.state["data"].get("history") else 0
+    done = len(st.session_state.state["data"].get("history", [])) > st.session_state.demo.get("hist0", 0)
+    return 3 if done else 0
 
 
 @st.fragment(run_every=1)
@@ -283,7 +345,7 @@ def timer_panel() -> None:
         st.rerun(scope="app")
         return
     card, b1, b2 = st.columns([5, 1, 1], vertical_alignment="center")
-    card.markdown(ui.timer_card(t), unsafe_allow_html=True)
+    card.markdown(ui.timer_card(t, colors.get(t.get("course"))), unsafe_allow_html=True)
     if b1.button("Finish", type="primary", use_container_width=True, key="timer_finish"):
         st.toast(S.stop_timer(state, now_dt(), finished=True))
         save()
@@ -299,7 +361,7 @@ def now_panel() -> None:
     """What to do now: free until when, and the study session that fits."""
     n = S.now_card(state, now_dt())
     card, btn = st.columns([5, 1], vertical_alignment="center", gap="medium")
-    card.markdown(ui.now_card(n), unsafe_allow_html=True)
+    card.markdown(ui.now_card(n, colors.get((n.get("session") or {}).get("course"))), unsafe_allow_html=True)
     s = n.get("session")
     if s and btn.button("Start studying", type="primary", use_container_width=True, key="now_start",
                         help=f"Starts a {s['length']} timer. Finishing it marks the session done."):
@@ -342,21 +404,143 @@ def dashboard_body(days: list[date]) -> None:
     """Stats, calendar, deadlines and progress for the SAME week and the SAME moment, redrawn together."""
     now = now_dt()
     stats = S.week_stats(state, days, now)
-    html(ui.stat_cards(stats))
-    st.write("")
-    left, right = st.columns([2.6, 1])
+    change_panel()
+    if days[0] <= now.date() <= days[-1]:
+        repair_panel(now)
+    over = S.overload(state, days)
+    hidden = st.session_state.setdefault("hide_over", set())
+    if (over["full_days"] or over["unplaced_hours"]) and days[0].isoformat() not in hidden:
+        with st.container(key="bn_over"):
+            w1, w2, w3 = st.columns([5, 1.3, 0.3], vertical_alignment="center")
+        if w3.button("", key="over_x", icon=":material/close:", help="Hide for this week"):
+            hidden.add(days[0].isoformat())
+            st.rerun(scope="app")
+        w1.markdown(ui.overload_note(over), unsafe_allow_html=True)
+        if over["types"] and w2.button("Start these earlier", key="fix_over", use_container_width=True,
+                                       help="Starts " + ", ".join(over["types"]) + " 2 days earlier (Settings → How early to start)."):
+            S.start_earlier(state, over["types"])
+            save()
+            st.rerun(scope="app")
+    html(ui.week_bar(S.week_line(state, stats, now), now))
+    left, right = st.columns([2.35, 1.25])
     with left:
-        html(calendar_html(days, False, 430 + (50 if st.session_state.demo else 0) + st.session_state.get("extra_top", 0), now))
+        html(calendar_html(days, False, 385 + (50 if st.session_state.demo else 0) + st.session_state.get("extra_top", 0), now))
     with right:
+        today_panel(now)
         if stats["week_status"] == "current":
             first, title = today, "Upcoming deadlines"
         elif stats["week_status"] == "future":
             first, title = days[0], f"Deadlines from {days[0]:%b %d}"
         else:
             first, title = days[0], f"Deadlines from {days[0]:%b %d}"
-        html(ui.side_panel(S.upcoming_deadlines(state, 8, first), stats, appearance["calendar"],
-                           reserved_px=430 + (50 if st.session_state.demo else 0) + st.session_state.get("extra_top", 0),
-                           title=title, days=days))
+        html(ui.side_pair(S.upcoming_deadlines(state, 4, first), stats, now, title))
+
+
+def repair_panel(now: datetime) -> None:
+    """Missed study today -> offer Plan repair. A repaired plan in use -> say so, with Undo."""
+    pin = R.active(state)
+    if pin:
+        with st.container(key="bn_pin"):
+            c1, c2, c3 = st.columns([5, 1.1, 1.3], vertical_alignment="center")
+        made = datetime.fromisoformat(pin["made"])
+        c1.markdown(ui.repair_pin_note(R.STRATEGIES[pin["strategy"]][0], f"{made:%a} {clock.t(f'{made:%H:%M}')}", pin["moved"]),
+                    unsafe_allow_html=True)
+        if c2.button("Undo", key="pin_undo", use_container_width=True):
+            R.undo(state)
+            save()
+            st.rerun(scope="app")
+        if c3.button("Normal plan", key="pin_reset", use_container_width=True, help="Let the scheduler plan as usual again"):
+            R.reset(state)
+            save()
+            st.rerun(scope="app")
+        return
+    miss = R.missed(state, now)
+    hidden = st.session_state.setdefault("hide_repair", set())
+    if not miss or now.date().isoformat() in hidden:
+        return
+    with st.container(key="bn_repair"):
+        c1, c2, c3 = st.columns([5, 1.3, 0.3], vertical_alignment="center")
+    c1.markdown(ui.repair_banner(len(miss), round(sum(m["minutes"] for m in miss) / 60, 1)), unsafe_allow_html=True)
+    if c2.button("Fix my plan", key="go_repair", use_container_width=True, type="primary", icon=":material/build:"):
+        st.session_state.goto = "Planning tools"
+        st.session_state.pt_tool = "Plan repair"
+        st.rerun(scope="app")
+    if c3.button("", key="repair_x", icon=":material/close:", help="Not today"):
+        hidden.add(now.date().isoformat())
+        st.rerun(scope="app")
+
+
+def change_panel() -> None:
+    """After a post is confirmed: what changed, with Show me / Undo / Dismiss."""
+    c = st.session_state.get("changed")
+    if not c:
+        return
+    with st.container(key="bn_change"):
+        b0, b1, b2, b3 = st.columns([5, 1, 0.9, 0.3], vertical_alignment="center")
+    b0.markdown(ui.change_banner(c), unsafe_allow_html=True)
+    if c.get("first_date") and b1.button("Show me", key="chg_show", use_container_width=True, type="primary"):
+        first = date.fromisoformat(c["first_date"])
+        st.session_state.week_offset = ((first - timedelta(days=first.weekday())) - (today - timedelta(days=today.weekday()))).days // 7
+        st.session_state.changed = None
+        st.rerun(scope="app")
+    if b2.button("Undo", key="chg_undo", use_container_width=True, help="Undo everything this post changed"):
+        for i in reversed(c["entries"]):
+            S.undo_one(state, i)
+        st.session_state.changed = None
+        save()
+        st.rerun(scope="app")
+    if b3.button("", key="chg_ok", icon=":material/close:", help="Dismiss"):
+        st.session_state.changed = None
+        st.rerun(scope="app")
+
+
+def today_panel(now: datetime) -> None:
+    """Today as a checklist timeline: a check box on the left, the item, and Start for what's now or next."""
+    a = S.today_agenda(state, now)
+    running = (state.get("timer") or {}).get("session")
+    with st.container(key="panel_today"):
+        html(ui.agenda_head(a, now.date()))
+        if not a["items"]:
+            html(ui.agenda_empty())
+        # free right now: offer the session that fits (the old "Start studying" card, now inside Today)
+        if not running and not any(it["kind"] == "study" and it["status"] == "now" and not it["done"] for it in a["items"]):
+            n = S.now_card(state, now)
+            if n["state"] == "free" and n.get("session"):
+                with st.container(key="study_now"):
+                    c1, c2 = st.columns([4, 1.4], vertical_alignment="center", gap="small")
+                c1.markdown(ui.study_now(n, colors.get(n["session"].get("course"))), unsafe_allow_html=True)
+                if c2.button("Start", key="now_start", type="primary", use_container_width=True, icon=":material/play_arrow:",
+                             help=f"Starts a {n['session']['length']} timer. Finishing it marks the session done."):
+                    S.start_timer(state, n["session"], now)
+                    save()
+                    st.rerun(scope="app")
+        done = set(state["done_sessions"])
+        first_study = next((i for i, it in enumerate(a["items"]) if it["kind"] == "study" and not it["done"]
+                            and it["status"] not in ("past", "done")), None)
+        for k, it in enumerate(a["items"]):
+            can_start = k == first_study and not running
+            cols = st.columns([0.3, 6, 1.3] if can_start else [0.3, 6], vertical_alignment="center", gap="small")
+            cols[1].markdown(ui.agenda_row(it), unsafe_allow_html=True)
+            if it["kind"] != "study":
+                cols[0].markdown(ui.fake_check(it["status"] == "past"), unsafe_allow_html=True)
+                continue
+            checked = cols[0].checkbox("Done", value=it["done"], key=f"ag_done_{k}_{it['ids'][0]}",
+                                       label_visibility="collapsed", help="Mark this study session done")
+            if checked != it["done"]:
+                for sid in it["ids"]:
+                    (done.add if checked else done.discard)(sid)
+                state["done_sessions"] = sorted(done)
+                save()
+                st.rerun(scope="app")
+            if can_start and cols[2].button("Start", key=f"ag_go_{k}", use_container_width=True,
+                                            type="primary" if it["status"] == "now" else "secondary",
+                                            icon=":material/play_arrow:", help=f"Start a timer for {it['title']}"):
+                first = next((s for s in S.plan_week(state, S.week_days(now.date())) if s["id"] == it["ids"][0]), None)
+                if first:
+                    mins = S._hm(it["end"]) - S._hm(it["start"])
+                    S.start_timer(state, {**first, "minutes": mins, "title": f"{it['title']}: {it['sub']}"}, now)
+                    save()
+                    st.rerun(scope="app")
 
 
 def display_week(anchor: date) -> list[date]:
@@ -374,20 +558,25 @@ def week_nav_days() -> list[date]:
 
 def week_nav(key: str) -> list[date]:
     """Previous / Today / Next controls. Returns the 7 days being shown."""
-    c1, c2, c3, c4, c5 = st.columns([0.6, 1, 0.6, 3.0, 2.2], vertical_alignment="center")
-    if c1.button("◀", key=f"{key}_prev", help="Previous week"):
+    with st.container(key="wnav"):
+        c1, c2, c3, c4, c5 = st.columns([0.45, 0.9, 0.45, 4.2, 2.3], vertical_alignment="center", gap="small")
+    if c1.button("", key=f"{key}_prev", help="Previous week", icon=":material/chevron_left:"):
         st.session_state.week_offset -= 1
     if c2.button("Today", key=f"{key}_today"):
         st.session_state.week_offset = 0
-    if c3.button("▶", key=f"{key}_next", help="Next week"):
+    if c3.button("", key=f"{key}_next", help="Next week", icon=":material/chevron_right:"):
         st.session_state.week_offset += 1
     days = display_week(today + timedelta(weeks=st.session_state.week_offset))
     week = state["data"]["semester"]["weeks"]
     number = next((w for w, s in week.items() if s["start"] in {d.isoformat() for d in days}), None)
-    c4.markdown(f"**{days[0]:%b %d} – {days[6]:%b %d}, {days[6]:%Y}**" + (f" · Week {number}" if number else " · No classes"))
+    c4.markdown(f'<div class="sp-wtitle">{days[0]:%b %d} – {days[6]:%b %d}, {days[6]:%Y} '
+                f'<span>· {f"Week {number}" if number else "No classes"}</span></div>', unsafe_allow_html=True)
     sizes = list(ui.CALENDAR_SIZES)
-    size = c5.radio("Calendar size", sizes, index=sizes.index(appearance.get("calendar", "fit")), horizontal=True,
-                    format_func=ui.CALENDAR_SIZES.get, key=f"{key}_size", label_visibility="collapsed")
+    size_icons = {"fit": ":material/fit_screen:", "compact": ":material/view_agenda:"}
+    with c5:
+        size = st.segmented_control("Calendar size", sizes, default=appearance.get("calendar", "fit"), key=f"{key}_size",
+                                    format_func=lambda k: f"{size_icons.get(k, '')} {ui.CALENDAR_SIZES[k]}",
+                                    label_visibility="collapsed") or appearance.get("calendar", "fit")
     if size != appearance.get("calendar"):
         appearance["calendar"] = size
         save()
@@ -422,23 +611,42 @@ def session_checklist(sessions: list[dict], key: str) -> None:
 
 
 if st.session_state.demo:
-    html(ui.demo_banner(demo_step()))
+    part = st.session_state.demo.get("part", 0)
+    html(ui.demo_banner(demo_step(), now_dt(), part + 1, len(DEMO_PARTS), DEMO_PARTS[part]["what"]))
+    if demo_step() == 3 and part + 1 < len(DEMO_PARTS):
+        if st.button(f"Next demo post: {DEMO_PARTS[part + 1]['what']} →", type="primary", key="demo_next"):
+            demo_part(part + 1)
+            st.rerun()
 if page in ("Courses", "My schedule", "Settings") and S.mark_seen(state, page):
     save()                                           # getting-started checklist
+
+# ---------------------------------------------------------------------------
+# Planning tools: Plan repair and What-if share one tab; the switch picks which one shows
+# ---------------------------------------------------------------------------
+
+if page == "Planning tools":
+    html(ui.page_header("Planning tools", "Fix your plan after a change, or test a change before it happens.", "wrench"))
+    tools = {"Plan repair": ":material/build: Plan repair", "What-if": ":material/science: What-if"}
+    if st.session_state.get("pt_tool") not in tools:
+        st.session_state.pt_tool = "Plan repair"
+    if hasattr(st, "segmented_control"):
+        page = st.segmented_control("Tool", list(tools), format_func=tools.get, key="pt_tool",
+                                    label_visibility="collapsed") or st.session_state.get("pt_last", "Plan repair")
+        st.session_state.pt_last = page          # clicking the chosen button again keeps it chosen
+    else:
+        page = st.radio("Tool", list(tools), horizontal=True, key="pt_tool", label_visibility="collapsed")
 
 # ---------------------------------------------------------------------------
 # Dashboard
 # ---------------------------------------------------------------------------
 
 if page == "Dashboard":
-    upcoming = S.upcoming_deadlines(state, 50)
-    n = sum(1 for d in upcoming if d["days_left"] <= 14)
-    urgent = S.pref(state, "urgent_days")
-    soon = sum(1 for d in upcoming if d["days_left"] <= urgent)
-    line = (f"{n} deadline{'s' if n != 1 else ''} in the next two weeks"
-            + (f", {soon} of them within {urgent} day{'s' if urgent != 1 else ''} (highlighted)." if soon else ".")
-            if n else "Nothing due in the next two weeks.")
-    html(ui.greeting(state["profile"]["name"], now_dt().hour, line))
+    if not state["data"]["courses"] and not st.session_state.demo:
+        e1, e2 = st.columns([5, 1.4], vertical_alignment="center")
+        e1.markdown(ui.no_courses(compact=True), unsafe_allow_html=True)
+        if e2.button("Upload syllabi", type="primary", key="dash_upload", use_container_width=True, icon=":material/upload_file:"):
+            st.session_state.goto = "Courses"
+            st.rerun()
     ob = S.onboarding(state)
     show_start = not ob["hidden"] and ob["done"] < len(ob["steps"]) and not st.session_state.demo
     if show_start:
@@ -453,19 +661,168 @@ if page == "Dashboard":
             save()
             st.rerun()
     st.session_state.extra_top = 58 if show_start else 0
-    study_panel()
+    if state.get("timer"):
+        timer_panel()
     days = week_nav("dash")              # handle ◀ Today ▶ first, so everything below shows the same week
     dashboard_body(days)
+
+# ---------------------------------------------------------------------------
+# Plan repair
+# ---------------------------------------------------------------------------
+
+elif page == "Plan repair":
+    st.caption("Missed a session or something came up? Get a new plan in one click.")
+    now = now_dt()
+
+    def when(d: str, a: str, b: str) -> str:
+        return f"{date.fromisoformat(d):%a %b %d} {clock.span_short(a, b)}"
+
+    def course_of(cid: str) -> str:
+        return S.course_label(state, cid)
+
+    pin = R.active(state)
+    if pin:
+        with st.container(key="bn_pin"):
+            c1, c2, c3 = st.columns([5, 1.1, 1.3], vertical_alignment="center")
+        made = datetime.fromisoformat(pin["made"])
+        c1.markdown(ui.repair_pin_note(R.STRATEGIES[pin["strategy"]][0], f"{made:%a} {clock.t(f'{made:%H:%M}')}", pin["moved"]),
+                    unsafe_allow_html=True)
+        if c2.button("Undo", key="rp_undo", use_container_width=True):
+            R.undo(state)
+            save()
+            st.rerun()
+        if c3.button("Normal plan", key="rp_reset", use_container_width=True):
+            R.reset(state)
+            save()
+            st.rerun()
+
+    with st.container(key="rp_what"):
+        st.markdown("#### What happened?")
+        kinds = {"missed": "I missed sessions today", "came_up": "Something came up", "skip": "I can't do a session"}
+        miss = R.missed(state, now)
+        kind = st.radio("What happened", list(kinds), format_func=kinds.get, horizontal=True, label_visibility="collapsed",
+                        index=0 if miss else 1, key="rp_kind")
+        came_up, skip, did = None, [], []
+        if kind == "missed":
+            if not miss:
+                st.info("No missed sessions today: everything that already ended is ticked done.")
+            else:
+                st.caption("Untick any session you actually did; it will be marked done instead of moved.")
+                for m in miss:
+                    if not st.checkbox(f"{clock.span_short(m['start'], m['end'])} · {m['code']} · {m['label']}", value=True,
+                                       key=f"rp_m_{m['id']}"):
+                        did.append(m["id"])
+        elif kind == "came_up":
+            c1, c2, c3, c4 = st.columns([1.3, 1, 1, 1.6])
+            d = c1.date_input("Day", value=now.date(), min_value=now.date(), max_value=R.horizon(now.date())[-1], key="rp_day")
+            t1 = c2.time_input("From", value=datetime.strptime("14:00", "%H:%M").time(), step=900, key="rp_t1")
+            t2 = c3.time_input("To", value=datetime.strptime("18:00", "%H:%M").time(), step=900, key="rp_t2")
+            label = c4.text_input("What", value="Extra work shift", key="rp_lbl")
+            if t2 <= t1:
+                st.warning("The end time must be after the start time.")
+            else:
+                came_up = {"date": d.isoformat(), "start": f"{t1:%H:%M}", "end": f"{t2:%H:%M}", "label": label or "Busy"}
+        else:
+            ups = R.upcoming(state, now)
+            names = {u["id"]: f"{when(u['day'], u['start'], u['end'])} · {u['code']} · {u['label']}" for u in ups}
+            skip = st.multiselect("Sessions you can't do", list(names), format_func=names.get, key="rp_skip",
+                                  placeholder="Pick one or more upcoming sessions")
+        ready = (kind == "missed" and miss and len(did) < len(miss)) or came_up is not None or bool(skip)
+        if st.button("Find a new plan", type="primary", disabled=not ready, icon=":material/auto_fix_high:", key="rp_go"):
+            if did:
+                state["done_sessions"] = sorted(set(state["done_sessions"]) | set(did))
+                save()
+            with st.spinner("Solving the changed schedule three ways…"):
+                st.session_state.repair = R.propose(state, now, came_up, skip)
+            st.session_state.repair_pick = st.session_state.repair["suggest"]
+
+    prop = st.session_state.get("repair")
+    if prop:
+        st.markdown("#### Choose a recovery plan")
+        st.caption("Each option is the same changed problem solved by a different search method. Nothing changes until you confirm.")
+        cols = st.columns(3)
+        for col, key in zip(cols, R.STRATEGIES):
+            name, desc, method = R.STRATEGIES[key]
+            opt = prop["options"][key]
+            gone = [f"{when(g['day'], g['start'], g['end'])} · {g['code']}" for g in opt["gone"]]
+            added = [f"{when(a['day'], a['start'], a['end'])} · {course_of(a['course'])}" for a in opt["added"]]
+            with col:
+                html(ui.repair_card(name, desc, method, opt, gone, added, key == prop["suggest"],
+                                    key == st.session_state.get("repair_pick")))
+                if st.button("Choose" if key != st.session_state.get("repair_pick") else "Chosen ✓", key=f"rp_pick_{key}",
+                             use_container_width=True, type="secondary" if key != st.session_state.get("repair_pick") else "primary"):
+                    st.session_state.repair_pick = key
+                    st.rerun()
+        a1, a2, _ = st.columns([1.4, 1, 4])
+        pick = st.session_state.get("repair_pick", prop["suggest"])
+        if a1.button(f"Use “{R.STRATEGIES[pick][0]}”", type="primary", key="rp_apply", use_container_width=True,
+                     icon=":material/check:"):
+            R.apply(state, prop, pick)
+            save()
+            st.session_state.repair = None
+            st.session_state.goto = "Dashboard"
+            st.toast("Plan repaired. Undo is on the dashboard.")
+            st.rerun()
+        if a2.button("Cancel", key="rp_cancel", use_container_width=True):
+            st.session_state.repair = None
+            st.rerun()
+
+# ---------------------------------------------------------------------------
+# What-if
+# ---------------------------------------------------------------------------
+
+elif page == "What-if":
+    st.caption("Try a change and see what it does to your study plan. Nothing is saved.")
+    now = now_dt()
+    first, last = W.horizon(now.date())
+    span = [first + timedelta(days=i) for i in range((last - first).days + 1)]
+    day_name = lambda d: f"{d:%a %b %d}"
+    left, right = st.columns([1, 1.7], gap="large")
+    with left, st.container(key="wi_box"):
+        st.markdown("#### What if…")
+        extra = st.slider("I work extra hours", 0, 20, 0, step=1, format="%d h", key="wi_extra")
+        work_days = []
+        if extra:
+            work_days = st.multiselect("On these days", span, default=[d for d in span if d.weekday() in (4, 5)][:2],
+                                       format_func=day_name, key="wi_wdays")
+        off = st.multiselect("I take these days off", span, format_func=day_name, key="wi_off")
+        cur = float(state["prefs"].get("daily_max_hours", 6))
+        dmax = st.slider("Most study in one day", 2.0, 10.0, cur, step=0.5, format="%.1f h", key="wi_max")
+        earlier = st.select_slider("Start every deadline earlier", [0, 1, 2, 3, 5, 7], value=0,
+                                   format_func=lambda x: "no change" if not x else f"+{x} day{'s' if x > 1 else ''}", key="wi_early")
+        evs = W.movable_events(state, now.date())
+        names = {e["id"]: f"{S.course_code(state, e['course'])} {e['title']} ({date.fromisoformat(e['date']):%a %b %d})" for e in evs}
+        mv = st.selectbox("A deadline moves", [""] + list(names), format_func=lambda k: names.get(k, "no change"), key="wi_ev")
+        move = None
+        if mv:
+            new_day = st.date_input("…to", value=date.fromisoformat(next(e["date"] for e in evs if e["id"] == mv)) - timedelta(days=2),
+                                    min_value=now.date() + timedelta(days=1), key="wi_new")
+            move = (mv, new_day)
+        go = st.button("Run what-if", type="primary", icon=":material/science:", use_container_width=True, key="wi_go")
+    with right:
+        if go:
+            with st.spinner("Planning your next two weeks twice…"):
+                st.session_state.whatif = W.run(state, now, extra, work_days, off, dmax if dmax != cur else None, earlier, move)
+        r = st.session_state.get("whatif")
+        if r:
+            html(ui.whatif_result(r, {c["id"]: S.course_label(state, c["id"]) for c in state["data"]["courses"]}))
+            if r.get("moved"):
+                st.caption(f"Simulated: {r['moved']['title']} moved to {date.fromisoformat(r['moved']['to']):%a %b %d}.")
+        else:
+            st.info("Pick a change on the left and press **Run what-if**. Ideas: work 8 more hours this weekend, "
+                    "take Friday off, cap study at 4 h a day, or move an exam two days earlier.")
 
 # ---------------------------------------------------------------------------
 # Week plan
 # ---------------------------------------------------------------------------
 
 elif page == "Week plan":
-    html(ui.page_header("Week plan", "Your classes, commitments and planned study sessions."))
+    html(ui.page_header("Week plan", "Your classes, commitments and planned study sessions.", "week"))
     days = week_nav("week")
-    left, right = st.columns([2.7, 1])
-    with right:
+    stats = S.week_stats(state, days, now_dt())
+    html(ui.week_bar(S.week_line(state, stats, now_dt()), now_dt()))
+    left, right = st.columns([2.5, 1.15])
+    with right, st.container(key="wp_side"):
         f1, f2 = st.columns([1, 1], vertical_alignment="center")
         show_free = f1.toggle("Show free time", value=True)
         with f2.popover("Add to calendar", use_container_width=True):
@@ -478,8 +835,7 @@ elif page == "Week plan":
                        "Export again after a change: the same items are updated, not doubled.")
         tab_sessions, tab_details = st.tabs(["Study sessions", "Deadline details"])
         with tab_sessions:
-            st.caption("Tick sessions you finished; this feeds plan completion. "
-                       "(Placeholder scheduler until the real one is connected.)")
+            st.caption("Tick sessions you finished; this feeds plan completion.")
             with st.container(key="panel_week_sessions"):
                 session_checklist(S.plan_week(state, days), "week")
         with tab_details:
@@ -505,14 +861,70 @@ elif page == "Week plan":
 # ---------------------------------------------------------------------------
 
 elif page == "Courses":
-    html(ui.page_header("Courses", "What was read from your syllabi, and how well you already know each course."))
-    with st.expander("Upload syllabi"):
-        uploads = st.file_uploader("Upload syllabi", accept_multiple_files=True, type=["pdf", "txt", "docx"],
-                                   label_visibility="collapsed")
-    for f in uploads or []:
-        from interfaces import extract_syllabus
-        if extract_syllabus(f.name, f.getvalue()) is None:
-            st.info(f"{f.name}: automatic extraction isn't connected yet, so the prepared course data is shown.")
+    html(ui.page_header("Courses", "What was read from your syllabi, and how well you already know each course.", "book"))
+    def upload_box() -> None:
+        files = st.file_uploader("Upload syllabi", accept_multiple_files=True, type=["pdf", "docx", "txt"],
+                                 label_visibility="collapsed", key=f"syl_up_{st.session_state.get('syl_round', 0)}")
+        reads = st.session_state.setdefault("syl_reads", {})
+        for f in files or []:
+            k = f"{f.name}:{f.size}"
+            if k not in reads:
+                with st.spinner(f"Reading {f.name}…"):
+                    reads[k] = {"file": f.name, **SI.read_upload(state, f.name, f.getvalue())}
+        shown = [reads[f"{f.name}:{f.size}"] for f in files or []]
+        ready = [r for r in shown if r["status"] == "ready"]
+        for k, r in enumerate(shown):
+            if r["status"] == "failed":
+                st.warning(f"**{r['file']}**: {r['note']}")
+                continue
+            sm = SI.summary(r["course"])
+            c1, c2 = st.columns([5, 1.3], vertical_alignment="center")
+            c1.markdown(ui.syllabus_found(r["file"], sm, r["note"], r["status"] == "duplicate"), unsafe_allow_html=True)
+            if r["status"] == "ready" and c2.button(f"Add {sm['code']}", key=f"syl_add_{k}", type="primary",
+                                                    use_container_width=True, icon=":material/add:"):
+                SI.add_course(state, r["course"])
+                save()
+                r["status"] = "duplicate"
+                st.rerun()
+        if len(ready) > 1 and st.button(f"Add all {len(ready)} courses", type="primary", key="syl_add_all",
+                                        icon=":material/playlist_add:"):
+            for r in ready:
+                SI.add_course(state, r["course"])
+                r["status"] = "duplicate"
+            save()
+            st.rerun()
+
+    if not state["data"]["courses"]:
+        html(ui.no_courses())
+        with st.container(key="syl_box"):
+            upload_box()
+        st.stop()
+    with st.container(key="syl_box"):
+        html(ui.add_course_head(len(state["data"]["courses"])))
+        upload_box()
+
+    rd = RD.course_readiness(state, now_dt())
+    html(ui.readiness_head(rd))
+    colors = S.course_colors(state)
+    sel = st.session_state.get("rd_sel")
+    if sel not in {c["course"] for c in rd["courses"] if c["events"]}:
+        sel = None
+    per_row = 5
+    for r0 in range(0, len(rd["courses"]), per_row):
+        row = rd["courses"][r0:r0 + per_row]
+        for col, c in zip(st.columns(per_row), row):
+            look = "" if sel is None else ("sel" if c["course"] == sel else "dim")
+            with col, st.container(key=f"rdc_{c['course']}"):
+                html(ui.readiness_card(c, colors, look))
+                if c["events"] and st.button("Details", key=f"rdb_{c['course']}",
+                                             help=f"Why {c['label']} is at {c['score']}%"):
+                    st.session_state.rd_sel = None if sel == c["course"] else c["course"]
+                    st.rerun()
+    html(ui.readiness_note())
+    if sel:
+        html(ui.readiness_panel(next(c for c in rd["courses"] if c["course"] == sel)))
+    elif any(c["events"] for c in rd["courses"]):
+        html('<div class="sp-rdpick">Click a course to see why it has that score and what would raise it.</div>')
 
     overview = S.course_overview(state)
     levels = list(FAMILIARITY)
@@ -525,6 +937,20 @@ elif page == "Courses":
                                      key=f"fam_{c['id']}", help="Familiar courses get less study time.")
             changed |= S.set_familiarity(state, c["id"], level)
             st.caption(f"Study time ×{S.familiarity_multipliers(state)[c['id']]}")
+            nick = st.text_input("Nickname (optional)", value=S.nickname(state, c["id"]), key=f"nick_{c['id']}", max_chars=12,
+                                 placeholder="e.g. AI",
+                                 help="Added after the course name everywhere, e.g. “CMPSC 441 · AI”. Leave empty to show just the course name.")
+            if nick.strip() != S.nickname(state, c["id"]):
+                names = dict(S.pref(state, "nicknames"))
+                names[c["id"]] = nick.strip()
+                state["prefs"]["nicknames"] = names
+                changed = True
+            with st.popover("Remove course", icon=":material/delete:", use_container_width=True):
+                st.caption(f"Removes {c['code']} and its deadlines and study sessions. Posts you applied to it are lost too.")
+                if st.button(f"Remove {c['code']}", key=f"rm_{c['id']}", type="primary"):
+                    SI.remove_course(state, c["id"])
+                    save()
+                    st.rerun()
     if changed:
         save()
 
@@ -564,7 +990,13 @@ elif page == "Courses":
 # ---------------------------------------------------------------------------
 
 elif page == "Add change":
-    html(ui.page_header("Add a change", "Paste a Canvas announcement or email, or type what your professor said in class."))
+    html(ui.page_header("Add a change", "Paste a Canvas announcement or email, or type what your professor said in class.", "plus"))
+    if not state["data"]["courses"]:
+        html(ui.no_courses(compact=True))
+        if st.button("Upload syllabi", type="primary", key="ac_upload", icon=":material/upload_file:"):
+            st.session_state.goto = "Courses"
+            st.rerun()
+        st.stop()
     main, side = st.columns([1.8, 1])
 
     with main:
@@ -619,10 +1051,15 @@ elif page == "Add change":
                       html(ui.class_change_card(item.summary(state["data"]), item.evidence[0]))
                   else:
                       r = item.result
-                      html(ui.interpretation(S.result_dict(r), S.course_code(state, r.course) if r.course else None,
-                                             titles.get(r.matched_event)))
-                      if reading.mode not in ("short", "quick"):
-                          html(ui.evidence_note(item.evidence))
+                      sentence = r.confirmation(state["data"]).rstrip("?").strip()
+                      ok = r.confidence >= S.pref(state, "unsure_below") and not r.questions
+                      html(ui.change_card(sentence, ok, colors.get(r.course), [] if "topics:" in sentence else r.topics,
+                                          "" if ok else "Syllentra wasn't sure how it read this. Check the date and course."))
+                      with st.expander("How it was read"):
+                          html(ui.interpretation(S.result_dict(r), S.course_code(state, r.course) if r.course else None,
+                                                 titles.get(r.matched_event), colors.get(r.course)))
+                          if reading.mode not in ("short", "quick"):
+                              html(ui.evidence_note(item.evidence))
                       # "Which one do you mean?" answered with a dropdown instead of retyping.
                       if r.course and r.event_type and not r.matched_event and r.intent in ("move", "cancel"):
                           options = S.link_candidates(state, r)
@@ -657,7 +1094,8 @@ elif page == "Add change":
               if reading.mode != "quick":
                   tags = S.tag_text(state, reading.text)
                   if reading.mode == "short":
-                      html(ui.tagged_text(tags["words"], tags["combined"]))
+                      with st.expander("How the AI read it (word tags)"):
+                          html(ui.tagged_text(tags["words"], tags["combined"]))
                       item = reading.items[0]
                       if item.kind == "assessment" and not item.result.topics:
                           for phrase in S.hmm_topic_suggestions(state, reading.text, item.result.topics):
@@ -667,21 +1105,33 @@ elif page == "Add change":
                   else:
                       with st.expander("How the AI read the post (word tags)"):
                           html(ui.tagged_text(tags["words"], tags["combined"]))
-                  with st.expander("Rules vs. HMM, word by word"):
-                      st.dataframe(pd.DataFrame({"Word": tags["words"], "Rules": tags["rules"], "HMM": tags["hmm"],
-                                                 "HMM sure": tags["confidence"], "Used": tags["combined"]}),
-                                   hide_index=True, use_container_width=True)
+                  if S.pref(state, "dev_mode"):
+                    with st.expander("Rules vs. HMM, word by word"):
+                        st.dataframe(pd.DataFrame({"Word": tags["words"], "Rules": tags["rules"], "HMM": tags["hmm"],
+                                                   "HMM sure": tags["confidence"], "Used": tags["combined"]}),
+                                     hide_index=True, use_container_width=True)
 
             chosen = [it for it in reading.items if it.selected and S.item_ready(it)]
             b1, b2 = st.columns(2)
             label = "Confirm change" if len(reading.items) == 1 else f"Apply {len(chosen)} selected"
             if b1.button(label, type="primary", disabled=not chosen, use_container_width=True):
                 before = len(state["data"].get("history", []))
+                plan_before = S.plan_snapshot(state)
                 for it in chosen:
                     st.toast(S.apply_item(state, it, reading.title or reading.text[:120]))
                 st.session_state.flash |= {h["event"] for h in state["data"].get("history", [])[before:] if h.get("event")}
+                st.session_state.changed = S.change_summary(state, before, plan_before)
+                if not st.session_state.demo:
+                    st.session_state.goto = "Dashboard"
                 if st.session_state.demo:
-                    st.session_state.goto = "Dashboard"            # demo: go see the confirmed quiz on the calendar
+                    st.session_state.goto = "Dashboard"            # demo: go see the change on the calendar
+                    new = [h for h in state["data"].get("history", [])[before:] if h.get("event")]
+                    ev = next((e for c in state["data"]["courses"] for e in c["events"]
+                               if new and e["id"] == new[0]["event"] and e.get("date")), None)
+                    if ev:
+                        first = date.fromisoformat(ev["date"])
+                        st.session_state.week_offset = ((first - timedelta(days=first.weekday()))
+                                                        - (today - timedelta(days=today.weekday()))).days // 7
                 st.session_state.pending = None
                 save()
                 st.rerun()
@@ -709,7 +1159,7 @@ elif page == "Add change":
                 html('<div class="sp-card" style="padding-bottom:4px"><h3>Change history</h3></div>')
                 for h in entries:
                     row, btn = st.columns([5, 1], vertical_alignment="center")
-                    row.markdown(ui.history_item(h), unsafe_allow_html=True)
+                    row.markdown(ui.history_item(h, next((colors[c] for c in colors if (h.get("event") or "").startswith(c)), None)), unsafe_allow_html=True)
                     if btn.button("Undo", key=f"undo_{h['index']}", disabled=bool(h["blocked"]),
                                   help=h["blocked"] or "Undo just this change; later changes stay"):
                         st.toast(S.undo_one(state, h["index"]) or "Couldn't undo that change")
@@ -721,7 +1171,7 @@ elif page == "Add change":
 # ---------------------------------------------------------------------------
 
 elif page == "My schedule":
-    html(ui.page_header("My schedule", "Work, practice, commute: study sessions are planned around these. Classes come from your syllabi."))
+    html(ui.page_header("My schedule", "Work, practice, commute: study sessions are planned around these. Classes come from your syllabi.", "clock"))
     personal = state["personal"]
     TYPES = ["Work", "Personal", "Sport", "Commute"]
     ss = st.session_state
@@ -806,7 +1256,7 @@ elif page == "My schedule":
 elif page == "Analytics":
     head, pick = st.columns([3, 2], vertical_alignment="bottom")
     with head:
-        html(ui.page_header("Your semester at a glance", "Every week of the term, course by course. Hover a cell to see what is due."))
+        html(ui.page_header("Your semester at a glance", "Every week of the term, course by course. Hover a cell to see what is due.", "bars"))
     metrics = list(S.HEAT_METRICS)
     metric = pick.radio("Show", metrics, format_func=S.HEAT_METRICS.get, horizontal=True, key="heat_metric",
                         label_visibility="collapsed")
@@ -827,7 +1277,7 @@ elif page == "Analytics":
 # ---------------------------------------------------------------------------
 
 elif page == "Label data":
-    html(ui.page_header("Label announcements", "Tag each word so the HMM can learn. Tags are pre-filled by the current model: fix the wrong ones, then save."))
+    html(ui.page_header("Label announcements", "Tag each word so the HMM can learn. Tags are pre-filled by the current model: fix the wrong ones, then save.", "tag"))
     rows = S.labeled_rows()
     queue = [q for q in S.unlabeled_sentences() if f"{q[0]}: {q[1]}" not in st.session_state.get("lab_skipped", set())]
     c1, c2, c3, c4 = st.columns(4)
@@ -896,7 +1346,7 @@ elif page == "Label data":
 # ---------------------------------------------------------------------------
 
 elif page == "Settings":
-    html(ui.page_header("Settings", "Changes save as you make them."))
+    html(ui.page_header("Settings", "Changes save as you make them.", "gear"))
     p = state["prefs"]
     changed = []
 
@@ -935,6 +1385,14 @@ elif page == "Settings":
                                    help="Time kept free before and after each class (walking, a snack).", key="set_buffer")
                 daily_max = c1.slider("Most study in one day", 1, 12, p["daily_max_hours"], format="%d h",
                                       help="Used by the scheduler when it spreads sessions over the week.", key="set_daily_max")
+                lengths = {60: "1 hour", 90: "1.5 hours", 120: "2 hours"}
+                block = c2.select_slider("Study session length", list(lengths), value=int(S.pref(state, "block_minutes")),
+                                         format_func=lengths.get, key="set_block_len",
+                                         help="Longer sessions mean fewer, bigger blocks on your calendar.")
+                setp("block_minutes", block, "Study session length")
+                focus = c1.toggle("Fewer courses per day", value=S.pref(state, "focus") == "fewer", key="set_focus",
+                                  help="Groups studying so each day focuses on one or two courses instead of many short switches.")
+                setp("focus", "fewer" if focus else "mixed", "Fewer courses per day")
                 if day_start >= day_end:
                     st.error("The latest study time has to be after the earliest.")
                 else:
@@ -960,7 +1418,6 @@ elif page == "Settings":
                 off_names = st.multiselect("Days off", WEEKDAYS, default=[WEEKDAYS[i] for i in S.pref(state, "days_off")],
                                            key="set_days_off", label_visibility="collapsed", placeholder="No days off")
                 setp("days_off", sorted(WEEKDAYS.index(n) for n in off_names), "Days off")
-            st.caption("The study plan is still made by the placeholder scheduler; Ergi's scheduler will use these same settings.")
 
     # --- Deadlines ----------------------------------------------------------
     with tab_due:
@@ -1103,6 +1560,12 @@ elif page == "Settings":
                     state["use_demo_date"], state["demo_today"] = use_demo, fixed.isoformat()
                     S.refresh_estimates(state)
                     st.session_state.week_offset = 0
+                    save()
+                    st.rerun()
+                dev = st.toggle("Developer tools", value=bool(S.pref(state, "dev_mode")), key="set_dev",
+                                help="Shows the Label data page and the word-by-word AI details. For the team, not for students.")
+                if dev != bool(S.pref(state, "dev_mode")):
+                    p["dev_mode"] = dev
                     save()
                     st.rerun()
                 if not st.session_state.demo and st.button("Start the presentation demo", key="set_demo",

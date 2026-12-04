@@ -53,30 +53,10 @@ def schedule(data: dict, days: list[date], prefs: loader.Preferences,
     """Place study sessions into free time for the given days.
 
     familiarity: course id -> multiplier (1.0 = new material, lower = less time).
-
-    TODO (Ergi): replace with the real search-based scheduler.
-    PLACEHOLDER ONLY so the UI has something to draw: for each upcoming
-    deadline it puts one 1-hour block in the first free slot on each of the
-    prefs.lead_days days before it (default 1), skipping prefs.days_off.
-    No optimization, no weights, no conflict handling between deadlines.
-    The real scheduler should respect the same prefs (study window, days off,
-    lead days, daily maximum).
+    The search-based scheduler lives in scheduler.py (Ergi).
     """
-    sessions = []
-    used: dict[date, list[tuple[time, time]]] = {}
-    lead = getattr(prefs, "lead_days", {}) or {}
-    days_off = set(getattr(prefs, "days_off", ()) or ())
-    look_ahead = max([1] + list(lead.values())) + 1
-    for ev in loader.events_between(data, days[0], days[-1] + timedelta(days=look_ahead)):
-        if ev.get("status") == "cancelled":
-            continue
-        n_days = lead.get("exam" if ev["type"] == "final_exam" else ev["type"], 1)
-        for offset in range(1, n_days + 1):          # one session on each of the days before it
-            target = ev["_span"][0] - timedelta(days=offset)
-            if target not in days or target < today or target.weekday() in days_off:
-                continue
-            _place(data, ev, target, prefs, personal, used, sessions)
-    return sessions
+    import scheduler          # imported here: scheduler.py imports StudySession from this file
+    return scheduler.plan(data, days, prefs, personal, familiarity, today)
 
 
 def _place(data, ev, target, prefs, personal, used, sessions) -> None:

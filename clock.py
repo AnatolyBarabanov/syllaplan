@@ -27,6 +27,17 @@ def span(start: str, end: str) -> str:
     return f"{t(start)}–{t(end)}"
 
 
+def span_short(start: str, end: str) -> str:
+    """'9:00–10:15 AM' (one AM/PM when both match) or '09:00–10:15'."""
+    a, b = t(start), t(end)
+    if MODE != "24":
+        if a[-2:] == b[-2:]:
+            a = a[:-3]
+        else:                                    # '11:15a–12:05p' keeps a narrow block readable
+            a, b = a[:-3] + a[-2].lower(), b[:-3] + b[-2].lower()
+    return f"{a}–{b}"
+
+
 def hour(h: int) -> str:
     """Axis label: '1 PM' or '13:00'."""
     return f"{h:02d}:00" if MODE == "24" else f"{h % 12 or 12} {'AM' if h < 12 or h == 24 else 'PM'}"

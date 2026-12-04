@@ -3,3 +3,7 @@
 [theme]
 base = "light"
 primaryColor = "#2563EB"
+
+# Hide Streamlit's own "Deploy" button and menu: the app has its own controls.
+[client]
+toolbarMode = "minimal"

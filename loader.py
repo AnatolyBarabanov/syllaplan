@@ -59,6 +59,10 @@ class Preferences:
     buffer_minutes: int = 10          # travel/break time kept free around each class
     days_off: tuple = ()              # weekdays with no studying (0 = Monday ... 6 = Sunday)
     lead_days: dict = field(default_factory=dict)   # deadline type -> start studying this many days before
+    daily_max_hours: float = 6        # most study in one day
+    block_minutes: int = 60           # preferred length of one study session (app default: 90)
+    min_session: int = 0              # shortest study session (0 = scheduler default)
+    focus_weight: float = 0.0         # cost per extra course on one day (0 = off)
 
 
 # ---------------------------------------------------------------------------
@@ -128,11 +132,12 @@ def class_blocks(data: dict, day: date) -> list[Block]:
 
 
 def personal_blocks(personal: list[dict], day: date) -> list[Block]:
-    """Recurring personal commitments, e.g. {"days": ["TH"], "start": "18:00",
-    "end": "22:00", "label": "Work"}. These are things syllabi can't know."""
+    """Personal commitments, e.g. {"days": ["TH"], "start": "18:00", "end": "22:00",
+    "label": "Work"}, or one-off ones with "date" instead of "days". Syllabi can't know these."""
     return [Block(day, parse_time(p["start"]), parse_time(p["end"]), p.get("label", "Personal"))
             for p in personal
-            if day.weekday() in (DAY_CODES[d] for d in p["days"])]
+            if (p["date"] == day.isoformat() if p.get("date")          # one-off: {"date": "2026-12-03", ...}
+                else day.weekday() in (DAY_CODES[d] for d in p.get("days", [])))]
 
 
 def busy_blocks(data: dict, day: date, personal: list[dict] | None = None) -> list[Block]:

@@ -28,6 +28,8 @@ def default_state(name: str = "Anatoly", sample_schedule: bool = True) -> dict:
     """A fresh state from the syllabi. New profiles start with an empty schedule (sample_schedule=False)."""
     data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
     demo_today = "2026-10-01"
+    if not sample_schedule:
+        data["courses"] = []           # a new account adds its own courses by uploading syllabi (Courses)
     estimates.refresh(data, date.fromisoformat(demo_today))   # estimated quizzes from syllabus rules
     return {
         "version": STATE_VERSION,
