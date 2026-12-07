@@ -20,7 +20,7 @@ from extractor_helpers import (
     parse_meeting_line,
     to_lines,
 )
-from line_hmm import LineHMMTagger, load_labeled_sequences
+from line_hmm import LineHMMTagger, keyword_line_label, load_labeled_sequences
 
 BASE_DIR = Path(__file__).parent
 DEFAULT_LABELED_LINES = BASE_DIR / "labeled_syllabus_lines.jsonl"
@@ -109,9 +109,16 @@ def extract_syllabus(
     events: list[dict] = []
     seen_events: set[tuple] = set()
 
+    last_date, last_week = None, None
     for idx, (line, label) in enumerate(zip(lines, line_labels), start=1):
-        # 1. Meeting times on MEETING lines (or lines with clear meeting schedule syntax)
-        if label == "MEETING":
+        prev_line = lines[idx - 2] if idx > 1 else ""
+        prev_label = line_labels[idx - 2] if idx > 1 else "OTHER"
+        # Schedule tables are often split over several lines (date / day / topic / "Quiz-1"):
+        # inside one run of SCHEDULE lines, a line without its own date uses the last date seen.
+        if label != "SCHEDULE":
+            last_date, last_week = None, None
+        # 1. Meeting times on MEETING lines, or lines the keyword rules see as a meeting line
+        if label == "MEETING" or keyword_line_label(line) == "MEETING":
             m_info = parse_meeting_line(line)
             if m_info and (m_info["start"] or m_info["end"]):
                 key = (tuple(m_info["days"]), m_info["start"], m_info["end"])
@@ -121,7 +128,10 @@ def extract_syllabus(
 
         # 2. Grading weights on GRADING lines
         if label == "GRADING":
-            for g_item in parse_grading_line(line):
+            g_line = line
+            if re.fullmatch(r"\s*\d+(?:\.\d+)?\s*%\s*", line) and prev_label == "GRADING" and not re.search(r"\d", prev_line):
+                g_line = f"{prev_line} {line.strip()}"      # "Quizzes" on one line, "15%" on the next
+            for g_item in parse_grading_line(g_line):
                 key = (g_item["label"].lower(), g_item.get("weight"), g_item.get("points"))
                 if key not in seen_grading:
                     seen_grading.add(key)
@@ -132,6 +142,10 @@ def extract_syllabus(
             dw_list = extract_dates_and_weeks(line, default_year, term)
             wk = next((d["week"] for d in dw_list if d["week"] is not None), None)
             dt = next((d["date"] for d in dw_list if d["date"] is not None), None)
+            if dt or wk is not None:
+                last_date, last_week = dt, wk
+            else:
+                dt, wk = last_date, last_week
             topic_txt = re.sub(r"^\s*(?:week|wk)\s*\d{1,2}\s*[:\-–|.]?\s*", "", line, flags=re.I).strip()
             s_key = (dt, wk, topic_txt.lower())
             if topic_txt and s_key not in seen_schedule:

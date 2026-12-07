@@ -69,3 +69,62 @@ unseen-4	[Dr. Mejia|COURSE] said the [quiz|TYPE] [this week|DATE] will be on [Th
 unseen-5	[Monday's|DATE] [463|COURSE] [quiz|TYPE] moved to [Friday|DATE]
 unseen-6	[463|COURSE] [test|TYPE] [after Thanksgiving|DATE]
 unseen-7	[Exam 1|TYPE] in [CMPSC441|COURSE] rescheduled to [10/20|DATE]
+# --- Added Dec 7, 2026 (Anatoly, AI-assisted, each line reviewed). Development posts, the team's typed
+# --- examples and announcement-like sentences from the development syllabi. Held-out posts and
+# --- held-out syllabi are NOT labeled, so every held-out score stays a first-run score.
+project-1	[488|COURSE] [sprint 2 deliverable|TYPE] due [Oct 16|DATE]
+project-2	[441|COURSE] [final project submission|TYPE] due [Dec 7|DATE]
+project-3	[Proposal|TYPE] due [Oct 20|DATE] for the [capstone|COURSE]
+untracked-1	Submit [homework 3|TYPE] by [Friday|DATE] at [10 pm|TIME]
+untracked-2	[463|COURSE] [lab 5 report|TYPE] due [next Tuesday|DATE]
+post-441-quiz3	[Quiz|TYPE] in [Next Class (10-08-2026)|DATE]
+post-441-quiz3	We will have a [quiz|TYPE] in the [next class|DATE] covering the lectures from the last quiz up to today.
+post-441-quiz3	Good luck!
+post-441-midterm	[Midterm Exam|TYPE] Reminder
+post-441-midterm	Our [midterm exam|TYPE] is [next Tuesday (10-13-2026)|DATE].
+post-441-midterm	It covers everything up to today.
+post-463-midterm	Types of questions: Short answers, multiple choice, essay and so forth
+post-463-midterm	Exam duration: 50 minutes
+post-463-midterm	Allowed materials: PDF lecture notes, PDFs from Google Colab, hand-written notes, and any printed materials
+post-460-async	[Tuesday, September 22, 2026|DATE]
+post-460-async	You do NOT need to come to Lab 210 [tomorrow|DATE].
+post-460-async	Please continue developing your [semester project|TYPE] and complete [Steps 2 through 5|TOPIC].
+post-460-async	Your [presentation|TYPE] must include at least ONE slide for EACH step.
+post-460-async	Important: Your [presentation|TYPE] must contain a minimum of five content slides, one for each project step.
+post-460-async	Please come prepared to explain your work and answer questions.
+post-460-async	Please begin working on [Step 6|TOPIC] of your [semester project|TYPE].
+post-460-async	Remember: You do not need to finish [Step 6|TOPIC] [tomorrow|DATE].
+post-460-async	Prepare for [Thursday's|DATE] [DrRacket|TOPIC] [Assessment|TYPE]
+post-460-async	We Meet Again [Thursday, September 24|DATE]
+post-460-async	A discussion of your progress on [Step 6|TOPIC] and the development of your AI agents.
+post-460-async	Please use [tomorrow's|DATE] asynchronous class time to review your previous work, practice independently, and prepare for the [assessment|TYPE].
+post-460-async	Please take advantage of [tomorrow's|DATE] asynchronous class time.
+post-460-async	I hope you had a wonderful weekend and that you are enjoying the course and everything we have been learning so far!
+post-460-async	Best regards, Dr. Gina Mejía-Madrid
+syl-463	[Mid-term|TYPE] will be on the [7th week|DATE] (Exact date will be announced by the instructor).
+syl-463	[Early final exam|TYPE] will be on the [13th week|DATE] (Exact date will be announced by the instructor).
+syl-463	There can be [Quiz|TYPE] [every 2 weeks on Wednesday|DATE] (subject to change).
+syl-463	[Assignment|TYPE] and [project|TYPE] due dates will be announced when the work is assigned.
+syl-463	Students who miss a [quiz|TYPE] without prior permission may receive a zero.
+syl-463	[15: Final Project Presentation|TYPE]
+syl-463	[8: Graph Search Algorithms|TOPIC]
+syl-441	[Final Project Deliverables|TYPE] due dates: will be announced by the instructor.
+syl-441	Students need to perform a formal [presentation|TYPE] for the [final project|TYPE].
+syl-441	[10/13/26|DATE] T [Exam-1|TYPE]
+syl-441	[09/15/26|DATE] T [Quiz-1|TYPE]
+syl-441	[12/08/26|DATE] T [Final Project Presentations|TYPE]
+syl-441	Missed [quizzes|TYPE] without prior instructor notification will result in a zero-grade value.
+syl-460	[7|DATE] [Midterm exam|TYPE] [Quiz|TYPE]
+syl-460	[15|DATE] [Project Final Presentations|TYPE] [Quiz|TYPE]
+syl-460	[16|DATE] [Final Exam|TYPE]
+syl-460	[Assignments|TYPE]: Due date of [Assignments|TYPE] will be announced by the instructor.
+syl-470	[Homework|TYPE] and [quiz|TYPE] assignments may be submitted up to one week after the original due date.
+syl-470	Late submissions are NOT accepted for [exams|TYPE] or the [FINAL|TYPE].
+syl-470	Day/Time: [Monday, Wednesday, and Friday|DATE]: [4:40 pm - 5:30 pm|TIME]
+syl-488	[Module 4: Deployment|TOPIC] Weeks: 4
+syl-488	50% of the Project work is the [sprint deliverables|TYPE] shown above
+syl-488	Team [deliverables|TYPE] must be turned into the Canvas dropbox area by the due date.
+syl-446	[11/03/26|DATE] T [BIRCH|TOPIC] [Quiz-4|TYPE]
+syl-446	[10/15/26|DATE] Th [Final Project Proposal and Presentation|TYPE]
+syl-412	[12/01/2026|DATE] T [Lab: 9|TYPE] – [Build your own data structure|TOPIC]
+syl-413	[10/22/2025|DATE] Th [Lab: 6|TYPE] [Data Compression Algorithm - Huffman Coding|TOPIC]
