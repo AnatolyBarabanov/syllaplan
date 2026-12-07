@@ -6,6 +6,7 @@ results tables used in the report.
 
     python evaluate_scheduler.py            # all tables
     python evaluate_scheduler.py --quick    # shorter search budgets
+    python evaluate_scheduler.py --strategies   # only Table 3 (Plan repair strategies)
 
 Test weeks: a plan starts on the Monday before the test week (or earlier for
 project weeks) and covers every deadline due by the Sunday of the test week.
@@ -27,7 +28,7 @@ from __future__ import annotations
 
 import argparse
 import copy
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import announcement_parser
 import changes
@@ -227,10 +228,100 @@ def print_repairs(rows: list[dict]) -> None:
               f"{r['broken']:>8}{r['placed']:>8.0%}{r['cost']:>8.0f}{r['ms']:>8.0f}")
 
 
+# ---------------------------------------------------------------------------
+# Plan repair in the app: three strategies on the same changed week
+# ---------------------------------------------------------------------------
+
+STRATEGY_NOW = datetime(2026, 12, 3, 8, 0)      # Thu Dec 3, before the day's first session
+TABLE3 = "\nTable 3. Plan repair in the app: three strategies on the same changed week (Dec 3-13)\n"
+
+
+def _app_state(today: date) -> dict:
+    import store
+    st = store.default_state()
+    st["use_demo_date"], st["demo_today"] = True, today.isoformat()
+    return st
+
+
+def strategy_table() -> list[dict]:
+    """The app's Plan repair (plan_repair.propose) on 5 changes during the last week of
+    classes. Each change is solved three ways: least disruption (min-conflicts repair),
+    balanced (heuristic search) and finish soonest (greedy)."""
+    import plan_repair as R
+    today = STRATEGY_NOW.date()
+
+    def quiz_moved(st):
+        ev = changes.find_event(st["data"], "CMPSC460-quiz-week-15")
+        ev.update({"date": "2026-12-06", "window": None, "date_precision": "exact"})
+
+    def quiz_announced(st):
+        changes.find_course(st["data"], "CMPSC441")["events"].append(
+            {"id": "CMPSC441-added-1", "course": "CMPSC441", "type": "quiz", "title": "Quiz (announced)",
+             "date": "2026-12-08", "time": None, "date_precision": "exact", "window": None,
+             "weight": 0.025, "topics": []})
+
+    cases = [
+        ("Missed today's sessions (now 4 PM Thu)", {"now": datetime(2026, 12, 3, 16, 0)}),
+        ("6-hour work shift Fri 9 AM-3 PM", {"came_up": {"date": "2026-12-04", "start": "09:00", "end": "15:00",
+                                                       "label": "Work shift"}}),
+        ("6-hour work shift Sat 12-6 PM", {"came_up": {"date": "2026-12-05", "start": "12:00", "end": "18:00",
+                                                     "label": "Work shift"}}),
+        ("Skipped the next session", {"skip": "next"}),
+        ("460 quiz moved 2 days earlier (Dec 8 -> 6)", {"change": quiz_moved}),
+        ("441 quiz announced for next class (Dec 8)", {"change": quiz_announced}),
+    ]
+    rows = []
+    for name, case in cases:
+        now = case.get("now", STRATEGY_NOW)
+        st = _app_state(today)
+        skip = None
+        if case.get("skip"):
+            skip = [R.upcoming(st, now)[0]["id"]]
+        if case.get("change"):
+            # The plan the student had BEFORE the change is the one to repair.
+            before = R.current_plan(st, today)
+            case["change"](st)
+            original = R.current_plan
+            R.current_plan = lambda state, day: [dict(s) for s in before]
+            try:
+                prop = R.propose(st, now, case.get("came_up"), skip)
+            finally:
+                R.current_plan = original
+        else:
+            prop = R.propose(st, now, case.get("came_up"), skip)
+        for key in ("least", "balanced", "fastest"):
+            o = prop["options"][key]
+            rows.append({"change": name, "strategy": R.STRATEGIES[key][0], "moved": o["moved"],
+                         "new": o["new"], "unplaced_h": o["unplaced_hours"], "cost": o["cost"],
+                         "broken": len(o["problems"]), "ms": o["ms"], "suggest": prop["suggest"] == key})
+    return rows
+
+
+def print_strategies(rows: list[dict]) -> None:
+    head = f"{'Change':<44}{'strategy':<20}{'moved':>7}{'new':>5}{'cannot fit':>12}{'broken':>8}{'cost':>8}{'ms':>7}"
+    print(head)
+    print("-" * len(head))
+    last = None
+    for r in rows:
+        name = r["change"] if r["change"] != last else ""
+        last = r["change"]
+        mark = "  <- suggested" if r["suggest"] else ""
+        print(f"{name:<44}{r['strategy']:<20}{r['moved']:>7}{r['new']:>5}{r['unplaced_h']:>10.1f} h"
+              f"{r['broken']:>8}{r['cost']:>8.0f}{r['ms']:>7}{mark}")
+    print("\nmoved = sessions of the old plan now at another time; new = extra sessions (new study needed);"
+          "\ncannot fit = study hours left unplaced. Suggested = what the app recommends"
+          " (nothing unplaced, then fewest moves, then cost).")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Evaluate the study scheduler.")
     ap.add_argument("--quick", action="store_true", help="shorter search budgets")
+    ap.add_argument("--strategies", action="store_true", help="only Table 3 (Plan repair strategies)")
     args = ap.parse_args()
+    if args.strategies:
+        print(TABLE3)
+        print_strategies(strategy_table())
+        return
     budget = 0.3 if args.quick else 1.0
 
     data = base_data()
@@ -251,6 +342,8 @@ def main() -> None:
     print_plans(rows)
     print("\nTable 2. Changes: re-planning from scratch vs. min-conflicts repair (weeks 6-8)\n")
     print_repairs(repair_table(data, budget))
+    print(TABLE3)
+    print_strategies(strategy_table())
 
 
 if __name__ == "__main__":

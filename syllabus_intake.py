@@ -59,34 +59,47 @@ def prepared_courses() -> dict[str, dict]:
     return {c["code"]: c for c in data["courses"]}
 
 
+def _counts(course: dict) -> str:
+    sm = summary(course)
+    dated = sum(1 for e in course.get("events", []) if e.get("date") or e.get("window"))
+    return (f'{sm["meetings"]} class meeting{"s" if sm["meetings"] != 1 else ""} a week, {sm["events"]} deadlines '
+            f'({dated} with dates), {sm["grading"]} grading items')
+
+
 def read_upload(state: dict, name: str, raw: bytes) -> dict:
-    """What one uploaded file gives: {"status", "course", "source", "code", "note"}."""
+    """What one uploaded file gives: {"status", "course", "source", "code", "note", "alt"}.
+
+    The extractor (Alex) always runs. If the course is one of ours with checked data,
+    that data is used by default (the extractor's dates aren't reliable yet) and the
+    extractor's version is offered as "alt"; any other course uses the extractor's result."""
     text = file_text(name, raw)
-    course, note = None, ""
+    extracted, problem = None, ""
     try:
-        course = interfaces.extract_syllabus(name, raw)
+        extracted = interfaces.extract_syllabus(name, raw)
     except Exception as e:                          # the extractor failing must not break the page
-        course = None
-        note = f"The extractor stopped on this file ({type(e).__name__})."
-    if course:
-        source, note = "extractor", "Read by the syllabus extractor."
+        problem = f"The extractor stopped on this file ({type(e).__name__}). "
+    code = (extracted or {}).get("code") or course_code(name, text)
+    prep = prepared_courses().get(code) if code else None
+    alt = None
+    if prep:
+        course, source, alt = copy.deepcopy(prep), "prepared", extracted
+        note = (problem + (f"The extractor read: {_counts(extracted)}. " if extracted else "")
+                + "Using this course's checked data" + (" (you can use the extractor's version instead)." if extracted else "."))
+    elif extracted:
+        course, source = extracted, "extractor"
+        note = f"Read by the syllabus extractor: {_counts(extracted)}. Check the dates; some may be missing."
     else:
-        code = course_code(name, text)
-        prep = prepared_courses()
-        if code and code in prep:
-            course, source = copy.deepcopy(prep[code]), "prepared"
-            note = "Matched to this course's checked data (the extractor isn't connected yet)."
-        else:
-            why = ("couldn't read any text from it" + (" (PDF reading needs pypdf: pip install pypdf)"
-                                                         if name.lower().endswith(".pdf") and not _has_pypdf() else
-                                                         " (a scanned PDF has no text; try the Word or text version)"
-                                                         if name.lower().endswith(".pdf") else "")
-                   if not text.strip() else f"found {code}, which has no course data yet" if code
-                   else "couldn't find a course code in it")
-            return {"status": "failed", "course": None, "source": None, "code": code, "note": f"Couldn't add it: {why}."}
+        why = ("couldn't read any text from it" + (" (PDF reading needs pypdf: pip install pypdf)"
+                                                     if name.lower().endswith(".pdf") and not _has_pypdf() else
+                                                     " (a scanned PDF has no text; try the Word or text version)"
+                                                     if name.lower().endswith(".pdf") else "")
+               if not text.strip() else f"found {code}, but the extractor couldn't read its details" if code
+               else "couldn't find a course code in it")
+        return {"status": "failed", "course": None, "source": None, "code": code, "note": problem + f"Couldn't add it: {why}.",
+                "alt": None}
     have = {c["id"] for c in state["data"]["courses"]}
     status = "duplicate" if course["id"] in have else "ready"
-    return {"status": status, "course": course, "source": source, "code": course.get("code"), "note": note}
+    return {"status": status, "course": course, "source": source, "code": course.get("code"), "note": note, "alt": alt}
 
 
 def summary(course: dict) -> dict:

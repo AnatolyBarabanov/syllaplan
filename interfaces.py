@@ -38,9 +38,11 @@ def extract_syllabus(file_name: str, file_bytes: bytes) -> dict | None:
     (same keys as an entry of data["courses"]: id, code, meetings, grading,
     events, schedule...). Return None if nothing could be extracted.
 
-    TODO (Alex): replace with the real extractor.
+    The extractor is Alex's (syllabus_extractor.py: a line-level HMM finds which lines
+    are meetings, grading, schedule rows or deadlines; rules read the details).
     """
-    return None
+    import syllabus_extractor          # imported here so the app starts even if it fails to load
+    return syllabus_extractor.extract_syllabus(file_name, file_bytes)
 
 
 # ---------------------------------------------------------------------------

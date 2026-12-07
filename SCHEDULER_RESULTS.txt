@@ -1,0 +1,142 @@
+Syllentra scheduler evaluation - python evaluate_scheduler.py, run 2026-12-05 on the newest code (syllaplan_full.zip)
+
+
+Table 1. Planning: every method on the same weeks
+
+Test week                                               method         broken  placed days/item  night sd h/day    cost      ms
+-------------------------------------------------------------------------------------------------------------------------------
+Week 4 (normal) [8 blocks]                              cram                0    100%      1.00   100%     1.87     430      0
+                                                        greedy              0    100%      1.00     5%     2.01     153      0
+                                                        backtracking        0    100%      1.00     5%     2.01     153      0
+                                                        heuristic           0    100%      1.33     5%     0.97      38   1000*
+                                                        minconflicts        0    100%      1.33     5%     0.97      38   1000*
+
+Week 4 (normal) + heavy work [8 blocks]                 cram                0    100%      1.00   100%     1.87     408      0
+                                                        greedy              0    100%      1.17     5%     1.80     113      0
+                                                        backtracking        0    100%      1.17     5%     1.80     113      0
+                                                        heuristic           0    100%      1.33     5%     0.97      38   1000*
+                                                        minconflicts        0    100%      1.33     5%     0.97      38    681*
+
+Week 7 (crunch: 4 deadlines) [10 blocks]                cram                0    100%      1.00   100%     1.24     263      0
+                                                        greedy              0    100%      1.00    13%     1.51     223      0
+                                                        backtracking        0    100%      1.00    13%     1.51     223      0
+                                                        heuristic           0    100%      1.43    13%     0.77      30   1000*
+                                                        minconflicts        0    100%      1.43    13%     0.77      30    960*
+
+Week 7 (crunch: 4 deadlines) + heavy work [10 blocks]   cram                0    100%      1.14    87%     1.01     169      0
+                                                        greedy              0    100%      1.00    13%     1.51     221      0
+                                                        backtracking        0    100%      1.00    13%     1.51     221      0
+                                                        heuristic           0    100%      1.43    13%     0.77      32   1000*
+                                                        minconflicts        0    100%      1.43    13%     0.77      30    710*
+
+Week 12 (normal) [5 blocks]                             cram                0    100%      1.00   100%     1.63     250      0
+                                                        greedy              0    100%      1.00     0%     1.47      77      0
+                                                        backtracking        0    100%      1.00     0%     1.47      77      0
+                                                        heuristic           0    100%      1.25     0%     0.95      20   1000*
+                                                        minconflicts        0    100%      1.25     0%     0.95      20    858*
+
+Week 12 (normal) + heavy work [5 blocks]                cram                0    100%      1.00   100%     1.78     236      0
+                                                        greedy              0    100%      1.00     0%     1.60      77      0
+                                                        backtracking        0    100%      1.00     0%     1.60      77      0
+                                                        heuristic           0    100%      1.25     0%     1.00      20    117
+                                                        minconflicts        0    100%      1.25     0%     1.00      20    260
+
+Thanksgiving -> week 14 [1 blocks]                      cram                0    100%      1.00   100%     0.24      10      0
+                                                        greedy              0    100%      1.00     0%     0.24       2      0
+                                                        backtracking        0    100%      1.00     0%     0.24       2      0
+                                                        heuristic           0    100%      1.00     0%     0.24       0      0
+                                                        minconflicts        0    100%      1.00     0%     0.24       0    282
+
+Thanksgiving -> week 14 + heavy work [1 blocks]         cram                0    100%      1.00   100%     0.24       6      0
+                                                        greedy              0    100%      1.00     0%     0.24       2      0
+                                                        backtracking        0    100%      1.00     0%     0.24       2      0
+                                                        heuristic           0    100%      1.00     0%     0.24       0      0
+                                                        minconflicts        0    100%      1.00     0%     0.24       0    104
+
+Week 15 (projects + presentations) [13 blocks]          cram                0    100%      1.14    50%     2.37     667      0
+                                                        greedy              0    100%      1.14     0%     2.18     347      0
+                                                        backtracking        0    100%      1.14     0%     2.18     347      0
+                                                        heuristic           0    100%      1.86     0%     1.10      92   1000*
+                                                        minconflicts        0    100%      1.86     0%     1.22      82   1000*
+
+Week 15 (projects + presentations) + heavy work [13 blocks]cram                0    100%      1.71    32%     1.87     363      0
+                                                        greedy              0    100%      1.43     0%     1.73     220      0
+                                                        backtracking        0    100%      1.43     0%     1.73     220      0
+                                                        heuristic           0    100%      1.86     0%     1.10     102   1000*
+                                                        minconflicts        0    100%      1.86     0%     1.22      86    713*
+
+Ergi's 412/413/457 (projects) [14 blocks]               cram                0    100%      1.75    57%     2.51    1022      0
+                                                        greedy              0    100%      1.75     0%     2.73     520      0
+                                                        backtracking        0    100%      1.75     0%     2.73     520      0
+                                                        heuristic           0    100%      3.25     0%     0.76     142   1000*
+                                                        minconflicts        0    100%      3.50     0%     1.07     108   1001*
+
+Ergi's 412/413/457 (projects) + heavy work [14 blocks]  cram                0    100%      2.50    29%     1.85     550      0
+                                                        greedy              0    100%      1.75     0%     2.73     520      0
+                                                        backtracking        0    100%      1.75     0%     2.73     520      0
+                                                        heuristic           0    100%      3.50     0%     1.07     116   1000*
+                                                        minconflicts        0    100%      3.50     0%     1.07     116    953*
+
+Tight: week 4, max 1.5 h/day + evening job [11 blocks]  cram                0     86%      1.67    47%     0.52    1624      0
+                                                        greedy              0     91%      1.67    20%     0.67    1096      0
+                                                        backtracking        0    100%      1.83    18%     0.58      97    113*
+                                                        heuristic           0    100%      1.83    27%     0.54     108    263*
+                                                        minconflicts        0    100%      1.83    27%     0.49      98    483*
+
+Tight: week 15, max 3 h/day + evening job [13 blocks]   cram                0     82%      1.43    36%     1.31    4293      0
+                                                        greedy              0     91%      1.57    10%     1.11    2190      0
+                                                        backtracking        0     91%      1.57    10%     1.11    2190     91*
+                                                        heuristic           0     91%      1.57    15%     1.11    2210   1000*
+                                                        minconflicts        0     91%      1.57    15%     1.11    2198    733*
+
+Tight: week 15, max 4 h/day + evening job [13 blocks]   cram                0     91%      1.57    35%     1.50    2319      0
+                                                        greedy              0    100%      1.57     2%     1.47     215      0
+                                                        backtracking        0    100%      1.57     2%     1.47     215      0
+                                                        heuristic           0    100%      1.86     9%     1.27     157   1000*
+                                                        minconflicts        0    100%      1.86     9%     1.27     157    715*
+
+* search stopped at its node or time limit and kept the best plan found. For heuristic and
+  minconflicts this is expected: branch and bound keeps improving the plan until the budget ends.
+
+Table 2. Changes: re-planning from scratch vs. min-conflicts repair (weeks 6-8)
+
+Change                                              method     old plan broken     moved  broken  placed    cost      ms
+------------------------------------------------------------------------------------------------------------------------
+441 Quiz-3 moved Oct 6 -> Oct 8 (real post)         re-plan                  0      5/17       0    100%      53    1000
+                                                    repair                   0      1/17       0    100%      53       0
+460 midterm moved 2 days earlier (Oct 6 -> Oct 4)   re-plan                  1      6/17       0    100%      52    1000
+                                                    repair                   1      1/17       0    100%      56       0
+463 Quiz 4 confirmed for Oct 14 (real post, parsed) re-plan                  0      0/17       0    100%      55    1000
+                                                    repair                   0      0/17       0    100%      55       0
+441 quiz announced for next class (Oct 1)           re-plan                  0      4/17       0    100%      55    1001
+                                                    repair                   0      0/17       0    100%      57       0
+463 class on Oct 2 cancelled                        re-plan                  0      3/17       0    100%      55    1001
+                                                    repair                   0      0/17       0    100%      55       0
+Extra Wednesday work shift 12:00-20:00              re-plan                  1      4/17       0    100%      55    1000
+                                                    repair                   1      1/17       0    100%      55       0
+
+Table 3. Plan repair in the app: three strategies on the same changed week (Dec 3-13)
+
+Change                                      strategy              moved  new  cannot fit  broken    cost     ms
+---------------------------------------------------------------------------------------------------------------
+Missed today's sessions (now 4 PM Thu)      Least disruption          3    0       0.0 h       0     565      1  <- suggested
+                                            Balanced workload         4    0       0.0 h       0     573   1000
+                                            Finish soonest           20    0       0.0 h       0    1017      0
+6-hour work shift Fri 9 AM-3 PM             Least disruption          3    0       0.0 h       0     474      1  <- suggested
+                                            Balanced workload         8    0       0.0 h       0     459   1000
+                                            Finish soonest           20    0       0.0 h       0     963      0
+6-hour work shift Sat 12-6 PM               Least disruption          1    0       0.0 h       0     470      0  <- suggested
+                                            Balanced workload         2    0       0.0 h       0     470   1000
+                                            Finish soonest           19    0       0.0 h       0     907      0
+Skipped the next session                    Least disruption          1    0       0.0 h       0     486      0  <- suggested
+                                            Balanced workload         2    0       0.0 h       0     480   1000
+                                            Finish soonest           21    0       0.0 h       0     943      0
+460 quiz moved 2 days earlier (Dec 8 -> 6)  Least disruption          1    0       0.0 h       0     476      0  <- suggested
+                                            Balanced workload         7    0       0.0 h       0     564   1000
+                                            Finish soonest           18    0       0.0 h       0     903      0
+441 quiz announced for next class (Dec 8)   Least disruption          0    1       0.0 h       0     500      0  <- suggested
+                                            Balanced workload         1    1       0.0 h       0     500   1000
+                                            Finish soonest           19    1       0.0 h       0     960      0
+
+moved = sessions of the old plan now at another time; new = extra sessions (new study needed);
+cannot fit = study hours left unplaced. Suggested = what the app recommends (nothing unplaced, then fewest moves, then cost).

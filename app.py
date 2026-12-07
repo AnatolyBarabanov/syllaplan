@@ -880,12 +880,19 @@ elif page == "Courses":
             sm = SI.summary(r["course"])
             c1, c2 = st.columns([5, 1.3], vertical_alignment="center")
             c1.markdown(ui.syllabus_found(r["file"], sm, r["note"], r["status"] == "duplicate"), unsafe_allow_html=True)
-            if r["status"] == "ready" and c2.button(f"Add {sm['code']}", key=f"syl_add_{k}", type="primary",
-                                                    use_container_width=True, icon=":material/add:"):
-                SI.add_course(state, r["course"])
-                save()
-                r["status"] = "duplicate"
-                st.rerun()
+            if r["status"] == "ready":
+                if c2.button(f"Add {sm['code']}", key=f"syl_add_{k}", type="primary", use_container_width=True,
+                             icon=":material/add:"):
+                    SI.add_course(state, r["course"])
+                    save()
+                    r["status"] = "duplicate"
+                    st.rerun()
+                if r.get("alt") and c2.button("Extractor's version", key=f"syl_alt_{k}", use_container_width=True,
+                                              help="Add what the syllabus extractor read instead of the checked data"):
+                    SI.add_course(state, r["alt"])
+                    save()
+                    r["status"] = "duplicate"
+                    st.rerun()
         if len(ready) > 1 and st.button(f"Add all {len(ready)} courses", type="primary", key="syl_add_all",
                                         icon=":material/playlist_add:"):
             for r in ready:
