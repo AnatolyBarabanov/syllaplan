@@ -257,6 +257,34 @@ def extract_days(text: str) -> list[str]:
     return [d for d in order if d in found]
 
 
+_LETTER_DAYS = [("th", "TH"), ("tu", "TU"), ("tr", "TH"), ("mo", "MO"), ("we", "WE"), ("fr", "FR"), ("sa", "SA"), ("su", "SU"),
+                ("m", "MO"), ("t", "TU"), ("w", "WE"), ("r", "TH"), ("f", "FR"), ("s", "SA"), ("u", "SU")]
+
+
+def letter_days(text: str) -> list[str]:
+    """Day codes written with short letters, e.g. "T, Th" -> TU, TH; "TR" -> TU, TH; "MWF" -> MO, WE, FR.
+    Only tokens made entirely of day letters count, so ordinary words are ignored."""
+    found: list[str] = []
+    for tok in re.findall(r"[A-Za-z]+", text):
+        low, i, codes = tok.lower(), 0, []
+        if low == "tr":                          # "TR" = Tuesday + Thursday
+            codes = ["TU", "TH"]
+            i = 2
+        while i < len(low):
+            for pre, code in _LETTER_DAYS:
+                if low.startswith(pre, i) and not (pre == "tr"):
+                    codes.append(code)
+                    i += len(pre)
+                    break
+            else:
+                codes = []
+                break
+        if codes and (len(tok) <= 5) and (tok[0].isupper() or len(codes) > 1):
+            found += [c for c in codes if c not in found]
+    order = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]
+    return [d for d in order if d in found]
+
+
 def parse_meeting_line(line: str) -> dict | None:
     """Extract days, start time, end time, and location from a meeting line."""
     low = line.lower()
@@ -264,6 +292,11 @@ def parse_meeting_line(line: str) -> dict | None:
         return None
     days = extract_days(line)
     tr = TIME_RANGE_RE.search(line)
+    if tr and len(days) < 2:
+        # short day letters before the time: "T, Th", "TR", "M W F", "MWF", "Tu/Th"
+        short = letter_days(line[:tr.start()])
+        if len(short) > len(days):
+            days = short
     if not days and not tr:
         return None
     if not days and not re.search(r"\b(?:class|lecture|meeting|meets?|schedule)\b", low):
@@ -272,7 +305,7 @@ def parse_meeting_line(line: str) -> dict | None:
     start_24 = parse_time_str(tr.group(1)) if tr else None
     end_24 = parse_time_str(tr.group(2)) if tr else None
     if not days:
-        days = ["MO", "TU", "WE", "TH", "FR"]
+        return None              # no days found: don't guess Monday-Friday
 
     loc = None
     m_loc = re.search(r"(?:location|classroom|room|bldg|building)\s*[:\-]?\s*([^|\n;]+)", line, re.I)
