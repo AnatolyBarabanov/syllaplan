@@ -375,6 +375,11 @@ def extract_dates_and_weeks(text: str, default_year: int, term: str | None = Non
         wk = int(m.group(1))
         if 1 <= wk <= 20:
             items.append({"date": None, "week": wk, "precision": "week"})
+    if not any(i["week"] for i in items):
+        for m in re.finditer(r"\b(\d{1,2})(?:st|nd|rd|th)\s+week\b", text, re.I):   # "on the 7th week"
+            wk = int(m.group(1))
+            if 1 <= wk <= 20:
+                items.append({"date": None, "week": wk, "precision": "week"})
 
     return items
 
@@ -417,6 +422,10 @@ def parse_grading_line(line: str) -> list[dict]:
     if any(k in low for k in ("letter grade", "a−", "a-", "b+", "b-", "c+", "d ", "f below", "late penalty", "per day")) or re.match(r"^(?:a|a-|b\+|b|b-|c\+|c|d|f)\s+from\b", low):
         return []
 
+    # letter-grade scales: "A 100% to 93%", "B+ < 90% to 87%", "Grade: A 100% Near perfect attendance"
+    if re.match(r"^\s*(?:grade:\s*)?[A-F][+\-−]?\s+<?\s*\d", s) or re.search(r"%\s*to\s*<?\s*\d", low):
+        return []
+
     results: list[dict] = []
 
     # Table row format: Component | Weight/Points
@@ -457,6 +466,14 @@ def parse_grading_line(line: str) -> list[dict]:
 
     if results:
         return results
+
+    # One percentage at the end of a line whose label has digits or brackets:
+    # "Midterm Exam (7th week) 15%", "Project-1 and Project-2 20%", "In-class Lab Assignments (Lab:1-8) 80%"
+    m_end = re.fullmatch(r"\s*(.{2,80}?)[\s:\-–|]+(\d+(?:\.\d+)?)\s*%\s*\.?", s)
+    if m_end and not re.fullmatch(r"[A-F][+\-−]?", m_end.group(1).strip()):
+        lbl = m_end.group(1).strip(" .;-|:")
+        comp = re.sub(r"[^a-z0-9]+", "_", lbl.lower()).strip("_") or "component"
+        return [{"component": comp, "label": lbl, "weight": round(float(m_end.group(2)) / 100.0, 4)}]
 
     # Point-based grading: "Quizzes 100 points"
     for m in PTS_ITEM_RE.finditer(s):

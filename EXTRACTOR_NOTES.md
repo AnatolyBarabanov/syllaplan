@@ -37,25 +37,37 @@ Held-out syllabi were never labeled.
 
 ## Extraction Results (`python evaluate_syllabi.py`, run Dec 7, 2026)
 
-| Field | First submission | + meeting-day fix | + new labels and table fixes | Our 5 courses (dev) |
+Held-out = 17 syllabi never labeled or used to write rules. Dev = our 5 courses + 4 extra syllabi.
+
+| Field (held-out) | First submission | + new labels, table fixes | + weeks to dates, finals, grading | Dev (9 syllabi) |
 | --- | --- | --- | --- | --- |
-| Syllabi read (txt, pdf, docx) | 17/17 | 17/17 | 17/17 | 5/5 |
-| Course code | 15/17 | 15/17 | 15/17 | 4/5 |
-| Class meetings exactly right | 3/17 | 4/17 | **10/17** | 5/5 |
-| Grading weights found | 34/79 | 34/79 | **45/79 (57%)** | 19/25 |
-| Deadline dates found | 5/89 | 5/89 | **8/89 (9%)** | 9/56 |
-| Dates found that are not in the key | 19 | 19 | **3** | 2 |
+| Syllabi read (txt, pdf, docx) | 17/17 | 17/17 | 17/17 | 9/9 |
+| Course code | 15/17 | 15/17 | 15/17 | 8/9 |
+| Class meetings exactly right | 3/17 | 10/17 | **10/17 (59%)** | 6/9 |
+| Grading weights found | 34/79 (43%) | 45/79 (57%) | **53/79 (67%)** | 33/38 (87%) |
+| Deadline dates found | 5/89 (6%) | 8/89 (9%) | **20/89 (22%)** | 47/80 (59%) |
+| Dates found that are not in the key | 19 | 3 | 37 | 18 |
 
-All held-out columns are on the 17 held-out syllabi. Code fixes on Dec 7 (with the old labels they
-give meetings 10/17, grading 39/79, dates 5/89; the new labels add the rest):
-- short day letters ("T, Th", "TR", "MW") are read, and a line with no days no longer becomes Monday-Friday;
-- the meeting parser also runs on lines the keyword rules call MEETING;
-- a grading percentage on its own line is joined to the component name on the line above;
-- inside a schedule table, a row without its own date uses the last date above it
-  (tables are often split into date / day / topic / "Quiz-1" lines).
+What changed on Dec 7 (all written from the development syllabi):
+- line labels redone on 8 development syllabi (see above);
+- meetings: short day letters ("T, Th", "TR", "MW"), no Monday-Friday guess, meeting parser also on
+  lines the keyword rules call MEETING;
+- grading: a percentage on its own line joins the component name above it; labels with digits or
+  brackets ("Midterm Exam (7th week) 15%") are read; letter-grade scales ("A 100% to 93%") are skipped;
+- schedule tables: a row without its own date uses the date or week number above it ("7 Midterm exam
+  Quiz", a line that is just "7"); "To be decided" rows stop that;
+- weeks to dates: "Week 7" or "the 7th week" becomes the class days of that week, counted from the first
+  day of classes ("Classes begin", "Course Duration"), or the usual Penn State start if none is given;
+- final exam: the finals week from the syllabus's calendar list, or Monday-Thursday after the last day
+  of classes; a final exam is added when the grading has one;
+- events get their share of the matching grading weight (6 quizzes share "Quizzes 15%"), so the
+  scheduler plans study time by grade weight.
 
-Deadline dates are still the weakest part: most syllabi give weeks or date ranges, or list the
-assessments in a separate column, which the rules don't connect to dates yet.
+Why held-out dates stay low: many held-out syllabi keep dates in a separate column from the
+assessment, give "Week 6" with no start date, or say dates are announced in Canvas (nothing to find).
+The extra dates (37) come mostly from schedule rows that mention a quiz or project topic on a date
+that isn't the due date. Moving more held-out syllabi into training would raise these numbers, but
+then they would no longer be an honest test.
 
 ## Known Limits
 * Scanned image-only PDFs without embedded text return empty text from `pypdf`.

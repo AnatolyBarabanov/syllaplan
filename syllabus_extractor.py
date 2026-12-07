@@ -6,6 +6,7 @@ structural and deadline/grading/schedule rules.
 from __future__ import annotations
 
 import json
+from datetime import date, timedelta
 import re
 from pathlib import Path
 
@@ -57,6 +58,135 @@ def _clean_title(line: str) -> str:
     if len(txt) > 110:
         txt = txt[:107].rsplit(" ", 1)[0] + "..."
     return txt or "Course Deliverable"
+
+
+_MONTHS = {m: i for i, m in enumerate(
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], start=1)}
+_DAY_IDX = {"MO": 0, "TU": 1, "WE": 2, "TH": 3, "FR": 4, "SA": 5, "SU": 6}
+_NAMED = r"(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\s+"
+
+
+def _named_dates(text: str, year: int) -> list[date]:
+    out = []
+    for m in re.finditer(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:,?\s+(\d{4}))?", text, re.I):
+        try:
+            out.append(date(int(m.group(3) or year), _MONTHS[m.group(1).lower()], int(m.group(2))))
+        except ValueError:
+            pass
+    for m in re.finditer(r"\b(\d{1,2})/(\d{1,2})/(\d{2,4})\b", text):
+        y = int(m.group(3)) + (2000 if len(m.group(3)) == 2 else 0)
+        try:
+            out.append(date(y, int(m.group(1)), int(m.group(2))))
+        except ValueError:
+            pass
+    return out
+
+
+def semester_start(lines: list[str], term: str | None, year: int) -> date:
+    """First day of classes: from "Classes begin ...", "Course Duration: ...", "Start Date: ...",
+    otherwise the usual Penn State start (last Monday of August / second Monday of January)."""
+    for ln in lines:
+        low = ln.lower()
+        if re.search(r"classes begin|course duration|start date|first day of class|semester begins", low):
+            found = _named_dates(ln, year)
+            if found:
+                return min(found)
+    if (term or "").lower().startswith("spring"):
+        d = date(year, 1, 8)
+        return d + timedelta(days=(0 - d.weekday()) % 7)
+    d = date(year, 8, 31)
+    return d - timedelta(days=d.weekday())             # last Monday of August
+
+
+def final_exam_window(lines: list[str], year: int) -> tuple[date, date] | None:
+    """The university final-exam week from the calendar list ("Final Exams Monday, December 14 - Thursday, December 17")."""
+    for i, ln in enumerate(lines):
+        if re.search(r"\bfinal exams?\b(?!\s*conflict)", ln, re.I) and not re.search(r"conflict", ln, re.I):
+            found = _named_dates(" ".join(lines[i:i + 3]), year)
+            if len(found) >= 2:
+                return min(found[:2]), max(found[:2])
+    return None
+
+
+def finals_week_guess(lines: list[str], year: int, start: date) -> tuple[date, date]:
+    """No calendar list: finals are Monday-Thursday after the last day of classes
+    ("Course Duration: ... December 11", "Classes End ..."), else 16 weeks after the first day."""
+    for ln in lines:
+        if re.search(r"classes end|course duration|last day of class|end date", ln, re.I):
+            found = [d for d in _named_dates(ln, year) if d > start]
+            if found:
+                end = max(found)
+                mon = end + timedelta(days=(7 - end.weekday()) % 7 or 7)
+                return mon, mon + timedelta(days=3)
+    mon = start - timedelta(days=start.weekday()) + timedelta(weeks=16)
+    return mon, mon + timedelta(days=3)
+
+
+def _dates_from_weeks(lines, events, meetings, term, year, file_name, course_id, grading) -> None:
+    """Give dates to events that only have a week number, and to the final exam.
+
+    Week N = the class days of the N-th week after the first day of classes (a window from the first
+    to the last class day of that week). The final exam gets the final-exam week from the calendar."""
+    start = semester_start(lines, term, year)
+    monday = start - timedelta(days=start.weekday())
+    days = sorted({_DAY_IDX[d] for m in meetings for d in m.get("days", []) if d in _DAY_IDX}) or [0, 1, 2, 3, 4]
+    for e in events:
+        if e.get("date") or e.get("window") or e.get("week") is None:
+            continue
+        wk_mon = monday + timedelta(weeks=int(e["week"]) - 1)
+        first, last = wk_mon + timedelta(days=days[0]), wk_mon + timedelta(days=days[-1])
+        if first == last:
+            e["date"], e["date_precision"] = first.isoformat(), "week"
+        else:
+            e["window"], e["date_precision"] = {"start": first.isoformat(), "end": last.isoformat()}, "week"
+    fin = final_exam_window(lines, year) or finals_week_guess(lines, year, start)
+    finals = [e for e in events if e["type"] == "final_exam"]
+    for e in finals:
+        if not e.get("date") and not e.get("window"):
+            e["window"], e["date_precision"] = {"start": fin[0].isoformat(), "end": fin[1].isoformat()}, "range"
+    has_final = any(re.search(r"final\s*(exam|examination)?$|final exam", (g.get("label") or ""), re.I) for g in grading)
+    if not finals and has_final:
+        events.append({"id": f"{course_id}-final-exam", "course": course_id, "type": "final_exam", "title": "Final Exam",
+                       "date": None, "time": None, "date_precision": "range",
+                       "window": {"start": fin[0].isoformat(), "end": fin[1].isoformat()}, "week": None,
+                       "grading_component": None, "weight": None, "weight_derived": False, "topics": [],
+                       "source": {"file": file_name, "text": "Final exam week (university calendar)"}})
+
+
+_TYPE_WORDS = {
+    "quiz": ("quiz",), "exam": ("midterm", "mid-term", "term-1", "term-2", "exam"), "final_exam": ("final exam", "final examination"),
+    "project_deliverable": ("project", "deliverable", "sprint"), "presentation": ("presentation",),
+    "assignment": ("assignment", "homework", "lab"),
+}
+
+
+def _link_weights(events: list[dict], grading: list[dict]) -> None:
+    """Give each event its share of the matching grading component (e.g. 6 quizzes share "Quizzes 15%"),
+    so the scheduler plans study time by grade weight. Marked weight_derived."""
+    by_comp: dict[str, list[dict]] = {}
+    for e in events:
+        if e.get("weight") is not None:
+            continue
+        words = _TYPE_WORDS.get(e["type"], ())
+        best = None
+        for g in grading:
+            lab = (g.get("label") or "").lower()
+            if e["type"] == "final_exam" and lab.strip() == "final":
+                best = best or g                                  # "Final: 30%"
+                continue
+            if e["type"] != "final_exam" and "final exam" in lab:
+                continue
+            if g.get("weight") and any(w in lab for w in words):
+                if e["type"] == "exam" and "final" in lab:
+                    continue
+                best = best or g
+        if best:
+            by_comp.setdefault(best["component"], []).append(e)
+            e["grading_component"] = best["component"]
+    for comp, evs in by_comp.items():
+        w = next(g["weight"] for g in grading if g["component"] == comp)
+        for e in evs:
+            e["weight"], e["weight_derived"] = round(w / len(evs), 4), True
 
 
 def extract_syllabus(
@@ -129,7 +259,7 @@ def extract_syllabus(
         # 2. Grading weights on GRADING lines
         if label == "GRADING":
             g_line = line
-            if re.fullmatch(r"\s*\d+(?:\.\d+)?\s*%\s*", line) and prev_label == "GRADING" and not re.search(r"\d", prev_line):
+            if re.fullmatch(r"\s*\d+(?:\.\d+)?\s*%\s*", line) and prev_label == "GRADING" and "%" not in prev_line:
                 g_line = f"{prev_line} {line.strip()}"      # "Quizzes" on one line, "15%" on the next
             for g_item in parse_grading_line(g_line):
                 key = (g_item["label"].lower(), g_item.get("weight"), g_item.get("points"))
@@ -142,6 +272,12 @@ def extract_syllabus(
             dw_list = extract_dates_and_weeks(line, default_year, term)
             wk = next((d["week"] for d in dw_list if d["week"] is not None), None)
             dt = next((d["date"] for d in dw_list if d["date"] is not None), None)
+            if re.search(r"\b(tbd|tba|to be (decided|determined|announced))\b", line, re.I):
+                dt = wk = last_date = last_week = None          # "To be decided": no date to carry
+            elif dt is None and wk is None:
+                m_wk = re.match(r"^\s*(\d{1,2})\s*(?:[:.\-–|)]\s*|\s+(?=[A-Za-z])|$)", line)
+                if m_wk and 1 <= int(m_wk.group(1)) <= 17:
+                    wk = int(m_wk.group(1))
             if dt or wk is not None:
                 last_date, last_week = dt, wk
             else:
@@ -232,6 +368,8 @@ def extract_syllabus(
                     })
 
     grading = normalize_point_weights(grading_raw)
+    _dates_from_weeks(lines, events, meetings, term, default_year, file_name, course_id, grading)
+    _link_weights(events, grading)
 
     return {
         "id": course_id,
