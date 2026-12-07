@@ -19,6 +19,7 @@ Three sets of sentence patterns: TRAIN (HMM labels), DEV (find and fix mistakes)
 only before and after the fixes; its mistakes are never looked at).
 
 Run:  python synthetic_posts.py                 (reader score on 200 generated TEST posts)
+      python synthetic_posts.py --messy         (same, with typos, short forms and no capitals)
       python synthetic_posts.py --dev --misses  (DEV posts, with the mistakes listed)
       python synthetic_posts.py --sample        (print a few generated posts)
 """
@@ -162,6 +163,55 @@ def test_posts(data: dict, n: int = 200, seed: int = 7, patterns: list[str] | No
     return out
 
 
+ABBREV = {"tuesday": ["tues", "tue"], "thursday": ["thurs", "thu"], "wednesday": ["wed"], "monday": ["mon"],
+          "friday": ["fri"], "next": ["nxt"], "tomorrow": ["tmrw", "tomorow"], "midterm": ["mid-term", "mid term"],
+          "quiz": ["quizz"], "lecture": ["lec"], "class": ["clas"]}
+KEEP = re.compile(r"\d|^[A-Z]{2,}$")      # numbers and codes are left alone
+
+
+def _typo(word: str, rng: random.Random) -> str:
+    """One keyboard slip: swap, drop or double a letter (never the first letter)."""
+    if len(word) < 4:
+        return word
+    i = rng.randrange(1, len(word) - 1)
+    kind = rng.choice(["swap", "drop", "double"])
+    if kind == "swap":
+        return word[:i] + word[i + 1] + word[i] + word[i + 2:]
+    if kind == "drop":
+        return word[:i] + word[i + 1:]
+    return word[:i] + word[i] + word[i:]
+
+
+def messy(text: str, rng: random.Random, rate: float = 0.12) -> str:
+    """How people really type: lowercase, no final punctuation, short forms and typos.
+    The meaning (course, type, date, time, topics) stays the same."""
+    def fix(m: re.Match) -> str:
+        w = m.group(0)
+        low = w.lower()
+        if KEEP.search(w):
+            return w
+        if low in ABBREV and rng.random() < 0.5:
+            return rng.choice(ABBREV[low])
+        if rng.random() < rate:
+            return _typo(w, rng)
+        return w
+    out = re.sub(r"[A-Za-z]+", fix, text)
+    if rng.random() < 0.5:
+        out = out.lower()
+    if rng.random() < 0.5:
+        out = re.sub(r"[.!]+(\s|$)", r"\1", out)
+    return out
+
+
+def messy_posts(data: dict, n: int = 200, seed: int = 21, patterns: list[str] | None = None) -> list[dict]:
+    rng = random.Random(seed + 1000)
+    posts = test_posts(data, n, seed, patterns or TEST_PATTERNS)
+    for p in posts:
+        p["clean"] = p["text"]
+        p["text"] = messy(p["text"], rng)
+    return posts
+
+
 def _topic_hit(want: str, got: list[str]) -> bool:
     w = want.lower()
     return any(w in g.lower() or g.lower() in w for g in got)
@@ -196,14 +246,17 @@ def score_reader(data: dict, posts: list[dict]) -> dict:
 def main() -> None:
     data = json.loads((BASE / "syllaplan_fall2026.json").read_text(encoding="utf-8"))
     dev = "--dev" in sys.argv
-    posts = test_posts(data, seed=11 if dev else 7, patterns=DEV_PATTERNS if dev else TEST_PATTERNS)
+    if "--messy" in sys.argv:          # same TEST/DEV split, new posts with typos and short forms
+        posts = messy_posts(data, seed=31 if dev else 21, patterns=DEV_PATTERNS if dev else TEST_PATTERNS)
+    else:
+        posts = test_posts(data, seed=11 if dev else 7, patterns=DEV_PATTERNS if dev else TEST_PATTERNS)
     if "--sample" in sys.argv:
         for p in posts[:8]:
             print(p["today"], "|", p["text"].replace("\n", " / "), "\n   ->", p["expected"])
         return
     res = score_reader(data, posts)
     n, ok = res["n"], res["ok"]
-    print(f"Reader on {n} generated {'DEV' if dev else 'TEST'} posts:")
+    print(f"Reader on {n} generated {'messy ' if '--messy' in sys.argv else ''}{'DEV' if dev else 'TEST'} posts:")
     for f in ("found", "course", "event_type", "date", "time", "topics", "all"):
         print(f"  {f:<11} {ok[f]}/{n} ({ok[f] / n:.0%})")
     if "--misses" in sys.argv and dev:              # only the dev set is ever debugged

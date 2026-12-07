@@ -33,6 +33,7 @@ from datetime import date, datetime, timedelta
 
 import announcement_parser as ap
 import course_context as cc
+import spelling
 from announcement_parser import ParseResult
 
 MONTHS = ap.MONTHS
@@ -466,6 +467,13 @@ def numbered_lectures(text: str) -> list[str]:
 
 
 def read_post(text: str, data: dict, today: date, course_hint: str | None = None) -> PostReading:
+    """Read a post. Typos and short forms ("quizz", "nxt tues") are fixed first (spelling.py)."""
+    reading = _read_post(spelling.fix(text, data), data, today, course_hint)
+    reading.text = text
+    return reading
+
+
+def _read_post(text: str, data: dict, today: date, course_hint: str | None = None) -> PostReading:
     year = date.fromisoformat(data["semester"]["start"]).year
     author, posted, title, body = read_header(text, year)
     reading = PostReading(text=text, author=author, title=title,
