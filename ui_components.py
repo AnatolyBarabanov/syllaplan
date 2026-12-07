@@ -670,6 +670,9 @@ section[data-testid="stSidebar"] .sp-brand .mono, .sp-brand .mono { color:#0B2D5
 .st-key-panel_today [data-testid="stColumn"]:first-child { flex:0 0 26px !important; min-width:26px !important; width:26px !important; }
 .st-key-panel_today [data-testid="stColumn"]:last-child:not(:nth-child(2)) { flex:0 0 78px !important; min-width:78px !important; }
 .st-key-panel_today .stButton button { min-height:32px; padding:2px 10px; font-size:13px; }
+/* the Study-now strip is not a checklist row: its text column takes the free width, Start keeps its own */
+.st-key-panel_today .st-key-study_now [data-testid="stColumn"]:first-child { flex:1 1 auto !important; width:auto !important; min-width:0 !important; }
+.st-key-panel_today .st-key-study_now [data-testid="stColumn"]:last-child { flex:0 0 96px !important; min-width:96px !important; width:96px !important; }
 /* deadlines + this week, side by side */
 .sp-pair { display:flex; flex-direction:column; gap:12px; }
 .sp-mini { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; color:var(--ink); min-width:0; }

@@ -15,38 +15,93 @@ Cloud with a free Supabase database: step by step in **DEPLOY.md**.
     pip install -r requirements.txt
     streamlit run app.py
 
+## Team and parts
+| Part | Who | AI technique | Main files | Notes and results |
+|---|---|---|---|---|
+| Syllabus extractor | Alex Watson | Line-level HMM (Viterbi) + extraction rules | syllabus_extractor.py, line_hmm.py, extractor_helpers.py | EXTRACTOR_NOTES.md |
+| Announcement reader | Anatoly Barabanov | Spelling step + rules + word-level HMM (Viterbi, forward-backward, Baum-Welch) | post_parser.py, announcement_parser.py, hmm_tagger.py, tagging.py, spelling.py | ANNOUNCEMENT_NOTES.md |
+| Study scheduler | Ergi Demiraj | CSP: greedy, backtracking, MRV/LCV + forward checking + branch and bound, min-conflicts repair | scheduler.py, evaluate_scheduler.py | SCHEDULER_NOTES.md, SCHEDULER_RESULTS.txt |
+| App | Anatoly Barabanov | Streamlit UI on top of all three | app.py, ui_components.py, services.py | this file |
+
+## Study scheduler (Ergi Demiraj)
+Turns deadlines and free time into study sessions. Written from scratch in plain Python (no solver libraries).
+- **Study time per deadline:** `base × grade weight × familiarity` (base 20 h per 100% of the grade for quizzes
+  and exams, 40 h for projects and presentations; half for a quiz that is only estimated), split into
+  60–90 min study blocks or 2–3 h project blocks.
+- **CSP:** each block is a variable. Its domain is every start time on a 30-minute grid inside the student's
+  free time (classes, work shifts and one-off commitments removed), within the lead window before the deadline,
+  skipping days off.
+- **Hard constraints:** no overlaps, at most the daily study limit, every block before its deadline.
+  **Soft cost:** two blocks of one deadline on the same day, study the night before, exam review too early,
+  project work in the last 3 days, late or early hours, uneven days (hours² per day), and 1000 per hour
+  that cannot be placed (so a partial plan is returned instead of a failure).
+- **Five methods** (`scheduler.solve(problem, method)`): `cram` (as late as possible, baseline), `greedy`
+  (first free slot, baseline), `backtracking`, `heuristic` (MRV with degree tie-break, LCV with the soft cost,
+  forward checking, branch and bound with a 1 s budget) and `minconflicts` (local search on the heuristic plan).
+- **Repair after a change:** `scheduler.repair_problem()` / `scheduler.repair()` start from the old plan and run
+  min-conflicts with a penalty for every session that moves, so only what the change broke moves.
+- **Plan checker:** `scheduler.check()` lists every hard rule a plan breaks (used in tests and in Plan repair).
+- **Used by the app:** `interfaces.schedule()` calls `scheduler.plan()` for every week view; Plan repair
+  (plan_repair.py) solves a changed week three ways with Ergi's methods (least disruption = min-conflicts repair,
+  balanced = heuristic, finish soonest = greedy); What-if (what_if.py) plans a copy of the data.
+- **Results** (`python evaluate_scheduler.py`, full tables in SCHEDULER_RESULTS.txt): 0 hard rules broken by
+  every method in every test week; in a tight week greedy places 91% of the study and backtracking 100%;
+  week-7 crunch cost 30 (heuristic) vs 223 (greedy); week 15 cost 82 (min-conflicts) vs 347 (greedy) vs 667
+  (cram); after a real quiz moved, repair moved 1 of 17 sessions and re-planning 5.
+- Run: `python scheduler.py --week 7 [--method greedy]`, `python evaluate_scheduler.py [--quick | --strategies]`.
+- Ergi also contributed the CMPSC 412, 413 and 457 syllabi and their answer keys (answer_key_extra.json).
+
+## Syllabus extractor (Alex Watson)
+- `to_lines` reads .txt, .pdf (pypdf) and .docx; each line becomes a shape symbol (`DATE+ASSESS`, `GRADE+PCT`,
+  `MEET+DAYS+TIME`, ...); a line HMM (line_hmm.py) decodes MEETING / GRADING / SCHEDULE / DEADLINE / OTHER with
+  Viterbi; rules (extractor_helpers.py) read meetings, grading weights, schedule rows and deadlines.
+- Data: labeled_syllabus_lines.jsonl (3,045 lines, 16 syllabi); 17 held-out syllabi from 7 departments split into
+  8 training (answer_key_train2.json) and 9 test (answer_key_test.json, scored once).
+- Results: line HMM 84.4% vs keyword rules 64.0% (leave one syllabus out); on the 9 test syllabi grading weights
+  34/40 (85%), meetings 6/9, deadline dates 6/37. Run `python evaluate_syllabi.py` and `python line_hmm.py`.
+- In the app: Courses → upload a syllabus (syllabus_intake.py). For our own 5 courses the checked data is used by
+  default and the extractor's version is offered next to it.
+
 ## Files
 | File | What it does | Owner |
 |---|---|---|
 | app.py | Streamlit UI (all pages) | Anatoly |
-| ui_components.py | HTML/CSS pieces matching the design mockup | Anatoly |
-| services.py | Logic layer: plain data in/out (reusable by a future web backend) | Anatoly |
-| store.py | Saves your changes to state.json | Anatoly |
+| ui_components.py | HTML/CSS pieces of the design | Anatoly |
+| services.py | Logic layer: plain data in/out | Anatoly |
+| store.py, accounts.py | Saving each profile (profiles/ folder or Supabase), sign-in | Anatoly |
+| reset_password.py | Sets a new password for a profile saved on this computer | Anatoly |
+| scheduler.py | CSP model, five solving methods, repair, plan checker | Ergi |
+| evaluate_scheduler.py, SCHEDULER_RESULTS.txt | Scheduler results tables (planning, changes, plan repair strategies) | Ergi |
+| SCHEDULER_NOTES.md | Study-hours formula, CSP, methods and results | Ergi |
+| syllabus_extractor.py, extractor_helpers.py | Syllabus extractor: file reading and field rules | Alex (final-week fixes: Anatoly) |
+| line_hmm.py | Line-level HMM for syllabus lines | Alex |
+| evaluate_syllabi.py | Extractor scores against the answer keys | Alex |
+| syllabi/heldout/, answer_key_heldout.json, build_heldout_key.py | Held-out syllabi (7 departments) and their keys. Test only | Alex |
+| answer_key_train2.json, answer_key_test.json | The held-out set split into training (8) and test (9) | Team |
+| labeled_syllabus_lines.jsonl, EXTRACTOR_NOTES.md | Line labels and extractor notes | Alex, Anatoly |
+| answer_key_extra.json | Answer keys for the teammates' courses (446, 412, 413, 457) | Alex, Ergi |
+| interfaces.py | extract_syllabus() -> Alex's extractor, schedule() -> Ergi's scheduler | Alex / Ergi |
 | announcement_parser.py | NLP: short messages -> structured changes | Anatoly |
 | post_parser.py | NLP: full Canvas posts -> list of detected items | Anatoly |
-| estimates.py | Estimated quizzes from syllabus rules and announced patterns | Anatoly |
-| course_context.py | "Next class" dates and topic matching against the syllabus schedule | Anatoly |
-| evaluate_posts.py | Accuracy on real announcements | Anatoly |
+| spelling.py | Fixes typos and short forms ("qiuz", "nxt tues") before reading | Anatoly |
 | tagging.py | Word tags (COURSE/TYPE/DATE/TIME/TOPIC), tokenizer, rule-based tagger | Anatoly |
-| hmm_tagger.py | HMM tagger: training, Viterbi, forward-backward confidence, Baum-Welch; baseline and second-order HMM for comparison; evaluation (`python hmm_tagger.py`, takes a few minutes) | Anatoly |
-| LABELING_GUIDE.md | Rules for tagging words consistently (also shown on the Label data page) | Team |
-| add_post.py | Adds a NEW announcement to the held-out test: saves it, runs the reader once, records the first-run score | Anatoly |
-| other_courses.py | Course data for posts from classmates' courses (from the answer keys); never enters Anatoly's calendar | Anatoly |
-| labeled_announcements.jsonl | Labeled training data for the HMM (grows from the Label data page) | Team |
-| syllabus_augment.py | Training sentences generated from syllabus topics (distant supervision) | Anatoly |
-| syllabi/ | The original syllabi: 5 of Anatoly's courses, Alex's CMPSC 446, Ergi's CMPSC 412, 413 and 457 | Team |
-| answer_key_extra.json | Answer keys for the teammates' courses (446, 412, 413, 457), kept out of Anatoly's calendar | Alex |
-| syllabi/heldout/, answer_key_heldout.json, build_heldout_key.py | Held-out test set: 17 syllabi (7 departments): Anatoly's past courses, other students' Fall 2026 courses, and repeat copies of the same course. Test only: never tune rules on these | Alex |
-| seed_labels.txt, build_dataset.py | Starter labels in [words|TAG] notation and the script that builds the JSONL | Anatoly |
+| hmm_tagger.py | Word HMM: training, Viterbi, forward-backward, Baum-Welch, comparisons | Anatoly |
+| course_context.py | "Next class" dates and topic matching against the syllabus | Anatoly |
+| estimates.py | Estimated quiz dates from syllabus rules and announced patterns | Anatoly |
 | changes.py | Applies / undoes changes, keeps history | Anatoly |
-| loader.py | Free time, busy time, deadlines | Shared |
-| interfaces.py | extract_syllabus() -> Alex, schedule() -> Ergi | Alex / Ergi |
-| syllaplan_fall2026.json | Course data (also the test labels; verify by hand) | Shared |
-
-## Plugging in
-- Alex: replace the body of `extract_syllabus()` in interfaces.py. Return a course dict in the JSON format.
-- Ergi: replace the body of `schedule()` in interfaces.py. The current body is a placeholder.
-- The UI does not need to change for either.
+| plan_repair.py | Plan repair: three strategies on the changed week, pin, undo (uses Ergi's methods) | Anatoly |
+| what_if.py | What-if planning on a copy of the data | Anatoly |
+| readiness.py | Course readiness score with explanations | Anatoly |
+| syllabus_intake.py | Syllabus upload: runs the extractor, adds or removes a course | Anatoly |
+| evaluate_posts.py, add_post.py, announcement_tests.json, samples/ | Reader accuracy on real posts; first-run scores | Anatoly |
+| synthetic_posts.py, ANNOUNCEMENT_NOTES.md | Generated test posts (clean and messy) and reader results | Anatoly |
+| labeled_announcements.jsonl, seed_labels.txt, build_dataset.py, LABELING_GUIDE.md | Word labels for the HMM | Team |
+| syllabus_augment.py | Training sentences generated from syllabus topics | Anatoly |
+| evaluate_predictions.py | How close syllabus and estimated dates were to the announced ones | Anatoly |
+| other_courses.py | Course data for classmates' courses (never enters Anatoly's calendar) | Anatoly |
+| loader.py, clock.py | Free time, busy time, deadlines; time format | Shared |
+| syllaplan_fall2026.json | Course data for our 5 courses (also the answer key) | Shared |
+| syllabi/ | Original syllabi: Anatoly's 5 courses, Alex's CMPSC 446, Ergi's CMPSC 412, 413 and 457 | Team |
 
 ## Notes
 - Appearance: Light / Dark / Auto buttons in the sidebar (also in Settings), and a calendar size menu next to the week buttons (Fit to screen or Compact). Streamlit's own theme is locked to light in `.streamlit/config.toml`; the app draws both themes itself.
@@ -88,7 +143,7 @@ Cloud with a free Supabase database: step by step in **DEPLOY.md**.
 - Hidden states = tags, observations = words. Transition and emission probabilities are
   counted from labeled_announcements.jsonl (with smoothing; unseen words use their shape).
 - Viterbi finds the most likely tag sequence; forward-backward gives the model's confidence
-  per word. The app only lets the HMM add a span when it is >= 90% sure, and offers
+  per word. The app only lets the HMM add a span when it is >= 90% sure (`hmm_tagger.CONFIDENCE`), and offers
   (never silently applies) topics the HMM finds that the rules missed.
 - `python hmm_tagger.py` prints the comparison (rules vs HMM vs both, leave-one-source-out),
   the learning curve, and what the HMM learned. `python hmm_tagger.py "some sentence"` tags one sentence.
@@ -109,10 +164,10 @@ Cloud with a free Supabase database: step by step in **DEPLOY.md**.
   Shown as "Probably covers" on the dashboard, in the Courses table, and in Add change.
 
 ## Working together (GitHub)
-- Everyone works on their own branch and their own files, then opens a pull request:
-  - Alex: `alex/extractor` (extract_syllabus in interfaces.py, plus your own new files)
-  - Ergi: `ergi/scheduler` (schedule in interfaces.py, plus your own new files)
-  - Anatoly: `anatoly/app` (app, announcement reader, HMM)
-- Pull the main branch (`master`) before you start each day: `git pull origin master`
-- Don't commit `state.json` (it holds your personal app data); it's in .gitignore.
-- Labeled data (`labeled_announcements.jsonl`) is shared: pull before labeling, push right after, to avoid conflicts.
+- Pull before you start: `git pull origin master`.
+- Never commit `state.json`, `profiles/` or `.streamlit/secrets.toml` (all in .gitignore).
+- Keep the repository private: it holds other students' syllabi.
+
+## AI-use disclosure
+Parts of the code, the first drafts of the labels and the notes were drafted with Claude (Anthropic) and reviewed
+by the team. The app itself calls no AI service: every model is trained and run locally in this code.
