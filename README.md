@@ -23,6 +23,34 @@ Cloud with a free Supabase database: step by step in **DEPLOY.md**.
 | Study scheduler | Ergi Demiraj | CSP: greedy, backtracking, MRV/LCV + forward checking + branch and bound, min-conflicts repair | scheduler.py, evaluate_scheduler.py | SCHEDULER_NOTES.md, SCHEDULER_RESULTS.txt |
 | App | Anatoly Barabanov | Streamlit UI on top of all three | app.py, ui_components.py, services.py | this file |
 
+## Announcement reader and app (Anatoly Barabanov)
+Reads Canvas posts and short messages ("441 quiz next class") into changes the student previews and confirms,
+and builds the app around all three parts.
+- **Spelling step** (spelling.py): short forms and typos are fixed first ("nxt tues" -> "next Tuesday",
+  "qiuz" -> "quiz", "Learing" -> "Learning") using edit distance to the words the reader needs; a correctly spelled
+  English word is never changed.
+- **Word tagger:** every word gets COURSE, TYPE, DATE, TIME, TOPIC or O. Rules (tagging.py) tag what they are sure
+  of; a word-level HMM (hmm_tagger.py: counts with smoothing, word shapes for unknown words, Viterbi, forward-backward
+  confidence, optional Baum-Welch on unlabeled sentences) only adds a span where the rules found nothing and it is
+  at least 90% sure. Trained on labeled_announcements.jsonl (152 sentences from 55 sources).
+- **Reading a post** (post_parser.py, announcement_parser.py): finds the author and posting date, then reads the post
+  as a short message, a titled post, a list of assessments or a general scan, and turns each item into a change.
+- **Course context** (course_context.py, estimates.py): "next class" and "the 7th week" become dates from the course's
+  meeting days; topics are matched to the syllabus schedule; quizzes not announced yet get estimated dates; each
+  item is matched to an existing quiz or exam so a moved date doesn't create a duplicate.
+- **Safety:** every change is previewed and confirmed, unsure readings get a Double-check badge, and every change
+  can be undone (changes.py).
+- **App** (app.py, ui_components.py, services.py): Dashboard, Week plan, Courses (syllabus upload, readiness),
+  Add change, Planning tools (plan repair and what-if, built on Ergi's scheduler), My schedule, Analytics,
+  Label data, Settings; light and dark themes; profiles on this computer or online (Supabase); calendar export
+  (.ics); Presentation demo.
+- **Results:** 10 unseen real posts, first run: 53/72 fields (74%); all 24 real posts after fixes: 26/26 items found;
+  word tags with leave-one-source-out: rules + HMM 83%, HMM alone 58%; 200 generated test posts with every field
+  right: 63% -> 85% (clean) and 35% -> 79% (with typos). Run `python evaluate_posts.py`, `python hmm_tagger.py`,
+  `python synthetic_posts.py [--messy]`. Details in ANNOUNCEMENT_NOTES.md.
+- In the final week Anatoly also extended the syllabus extractor: relabeled and added syllabus lines (3,045 in total),
+  set up the training/test split, and improved the grading and schedule-table rules (see EXTRACTOR_NOTES.md).
+
 ## Study scheduler (Ergi Demiraj)
 Turns deadlines and free time into study sessions. Written from scratch in plain Python (no solver libraries).
 - **Study time per deadline:** `base × grade weight × familiarity` (base 20 h per 100% of the grade for quizzes
