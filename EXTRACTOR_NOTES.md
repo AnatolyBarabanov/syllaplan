@@ -7,67 +7,80 @@ The syllabus extractor uses a two-stage pipeline without hardcoding course IDs, 
 2. **Line-Level HMM (`LineHMMTagger` in `line_hmm.py`)**: Maps each line to a structural observation symbol (`DATE+ASSESS`, `WEEK+TOPIC`, `MEET+DAYS+TIME`, `GRADE+PCT`, `PCT`, `PTS`, `DEADLINE+DATE`, `OTHER`) and decodes hidden states (`MEETING`, `GRADING`, `SCHEDULE`, `DEADLINE`, `OTHER`) using smoothed transition/emission probabilities and Viterbi decoding.
 3. **Targeted Extraction Rules (`extractor_helpers.py`, `syllabus_extractor.py`)**: Runs meeting parsing on `MEETING` lines, grading percentage/point extraction and normalization on `GRADING` lines, schedule/event parsing on `SCHEDULE` lines, and sentence deadline extraction on `DEADLINE` lines, inferring term and year from the syllabus header.
 
+## Data split (decided Dec 7, 2026, before the last round of work)
+
+| Set | Syllabi | Used for |
+| --- | --- | --- |
+| Development | our 5 courses + 4 extra (CMPSC 446, 412, 413, 457) | labels, writing rules |
+| Training 2 | 8 of the former held-out syllabi: CMPSC 472 (FA26, SP26), CMPSC 487W (FA26, SP26), CMPSC 462, CAS 352, ENGL 202C, BA 243 (`answer_key_train2.json`) | labels, writing rules |
+| **Test** | the other 9: CMPSC 412 (FA25), 497 (FA25), 430, 497-002, 445, 446 (canvas), AMST 106, CRIMJ 459, INART 115 (`answer_key_test.json`) | **scored once at the end; never labeled, never read while writing rules** |
+
+Both 472 syllabi and both 487W syllabi went into training together, so no test syllabus has a twin in training.
+
 ## Line-Level HMM Results (Leave-One-Document-Out CV)
 
 | Labeled data | Documents | Lines | HMM line accuracy | Keyword rules |
 | --- | --- | --- | --- | --- |
 | First version (Alex) | 2 | 382 | 40.8% | 75.9% |
-| Dec 7 relabel (8 development syllabi) | 8 | 1741 | **83.7%** | 58.2% |
+| Relabel of the development syllabi | 8 | 1741 | 83.7% | 58.2% |
+| **+ 8 training-2 syllabi** | **16** | **3045** | **84.4%** | 64.0% |
 
-With 2 documents, each fold trained on one syllabus, so the HMM could not generalize. On Dec 7 the
-labels were redone with one written guide (below) on all 8 readable development syllabi (the .doc
-file for CMPSC 457 has no readable text). With 8 documents the HMM beats the keyword rules by 25
-points, mostly because it learns that schedule tables continue over many short lines.
-
-Per state (HMM recall / rules recall): SCHEDULE 95% / 4%, GRADING 100% / 89%, OTHER 81% / 75%,
-MEETING 44% / 50%, DEADLINE 33% / 43%. MEETING and DEADLINE are rare (16 and 21 lines), so the
+Per state (HMM recall / rules recall): GRADING 98% / 90%, OTHER 86% / 79%, SCHEDULE 81% / 6%,
+MEETING 26% / 56%, DEADLINE 24% / 48%. MEETING and DEADLINE lines are rare (27 and 25), so the
 extractor also runs the meeting parser on lines the keyword rules call MEETING.
 
 Labeling guide used for the line labels:
 - MEETING: when and where the class meets (days and times, classroom, class Zoom link). Office
   hours are OTHER.
-- GRADING: grading components and their weights (a component name and its percentage on the next
-  line are both GRADING). The letter-grade scale is OTHER.
+- GRADING: grading components and their weights (a component name and its percentage or points on
+  the next line are both GRADING). The letter-grade scale is OTHER.
 - SCHEDULE: every line of the course schedule table (week or date, day, topic, assessment).
-- DEADLINE: a course assessment's due date or timing outside the table ("Mid-term will be on the
-  7th week", "Final Project Deliverables due dates will be announced"). University calendar dates
+- DEADLINE: a course assessment's due date or timing outside the table. University calendar dates
   (add/drop, graduation) and late-penalty policies are OTHER.
 - OTHER: everything else.
-Held-out syllabi were never labeled.
+Labels were drafted with AI help and reviewed by the team. Test syllabi were never labeled.
 
-## Extraction Results (`python evaluate_syllabi.py`, run Dec 7, 2026)
+## Extraction Results (`python evaluate_syllabi.py`)
 
-Held-out = 17 syllabi never labeled or used to write rules. Dev = our 5 courses + 4 extra syllabi.
+**Test set: 9 syllabi, scored once** (before = the version at the start of Dec 7's last round):
 
-| Field (held-out) | First submission | + new labels, table fixes | + weeks to dates, finals, grading | Dev (9 syllabi) |
-| --- | --- | --- | --- | --- |
-| Syllabi read (txt, pdf, docx) | 17/17 | 17/17 | 17/17 | 9/9 |
-| Course code | 15/17 | 15/17 | 15/17 | 8/9 |
-| Class meetings exactly right | 3/17 | 10/17 | **10/17 (59%)** | 6/9 |
-| Grading weights found | 34/79 (43%) | 45/79 (57%) | **53/79 (67%)** | 33/38 (87%) |
-| Deadline dates found | 5/89 (6%) | 8/89 (9%) | **20/89 (22%)** | 47/80 (59%) |
-| Dates found that are not in the key | 19 | 3 | 37 | 18 |
+| Field | Before | After |
+| --- | --- | --- |
+| Syllabi read | 9/9 | 9/9 |
+| Course code | 7/9 | 7/9 |
+| Class meetings exactly right | 5/9 (56%) | **6/9 (67%)** |
+| Grading weights found | 28/40 (70%) | **34/40 (85%)** |
+| Deadline dates found | 7/37 (19%) | 6/37 (16%) |
+| Dates found that are not in the key | 27 | **20** |
 
-What changed on Dec 7 (all written from the development syllabi):
-- line labels redone on 8 development syllabi (see above);
-- meetings: short day letters ("T, Th", "TR", "MW"), no Monday-Friday guess, meeting parser also on
-  lines the keyword rules call MEETING;
-- grading: a percentage on its own line joins the component name above it; labels with digits or
-  brackets ("Midterm Exam (7th week) 15%") are read; letter-grade scales ("A 100% to 93%") are skipped;
-- schedule tables: a row without its own date uses the date or week number above it ("7 Midterm exam
-  Quiz", a line that is just "7"); "To be decided" rows stop that;
+Training and development sets (used to write the rules, so optimistic):
+
+| Field | Training 2 (8) | Development (9) |
+| --- | --- | --- |
+| Class meetings | 8/8 | 7/9 |
+| Grading weights | 35/39 (90%) | 35/38 (92%) |
+| Deadline dates | 36/52 (69%) | 49/80 (61%) |
+
+For comparison, Alex's first version on all 17 former held-out syllabi: 5/17 read, grading 20/79, dates 0/89.
+
+What the rules do now:
+- meetings: short day letters ("T, Th", "TR", "MW"), no Monday-Friday guess, office hours skipped,
+  "9:05PM-10:20AM" read as AM, meeting parser also on lines the keyword rules call MEETING;
+- grading: a percentage or "600 points" on its own line joins the component name above it; labels with
+  digits or brackets are read; "100 points Technical Manual" is read; letter-grade scales, late-penalty
+  lines and "Total" rows are skipped; points become weights (600/800 = 75%);
+- schedule tables: a row without its own date uses the date or week number above it; "To be decided"
+  stops that; "Sep 22, 24 | ..." rows become a two-day window; a row is a deadline only if it says
+  something is due, submitted, presented or taken;
 - weeks to dates: "Week 7" or "the 7th week" becomes the class days of that week, counted from the first
-  day of classes ("Classes begin", "Course Duration"), or the usual Penn State start if none is given;
-- final exam: the finals week from the syllabus's calendar list, or Monday-Thursday after the last day
-  of classes; a final exam is added when the grading has one;
-- events get their share of the matching grading weight (6 quizzes share "Quizzes 15%"), so the
-  scheduler plans study time by grade weight.
+  day of classes (or the usual Penn State start: first Monday after Aug 20 / second Monday of January);
+- final exam: finals week from the syllabus's calendar list, or Monday-Thursday after classes end;
+- events get their share of the matching grading weight, so the scheduler plans study time by weight.
 
-Why held-out dates stay low: many held-out syllabi keep dates in a separate column from the
-assessment, give "Week 6" with no start date, or say dates are announced in Canvas (nothing to find).
-The extra dates (37) come mostly from schedule rows that mention a quiz or project topic on a date
-that isn't the due date. Moving more held-out syllabi into training would raise these numbers, but
-then they would no longer be an honest test.
+Why test dates stay low: the improvements in dates came from table layouts that the test syllabi mostly
+don't use. Test syllabi put dates in Canvas ("dates will be announced"), give dates only for some
+assessments, or list quizzes and their dates in separate places. Dates are the clearest next step:
+more training syllabi with these layouts, and linking an assessment to a date in another column.
 
 ## Known Limits
 * Scanned image-only PDFs without embedded text return empty text from `pypdf`.

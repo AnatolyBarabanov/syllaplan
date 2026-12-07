@@ -1,0 +1,2262 @@
+{
+ "note": "Split of the 17 former held-out syllabi made on Dec 7, 2026 before any further work: 8 syllabi moved to TRAINING (labeled lines, used to improve the rules).",
+ "semesters": {
+  "Fall 2025": {
+   "classes_begin": "2025-08-25",
+   "breaks": [
+    {
+     "name": "Thanksgiving",
+     "start": "2025-11-23",
+     "end": "2025-11-29"
+    }
+   ],
+   "classes_end": "2025-12-12",
+   "finals": [
+    "2025-12-15",
+    "2025-12-18"
+   ],
+   "source": "printed in the CMPSC 412/462/497 syllabi"
+  },
+  "Fall 2026": {
+   "classes_begin": "2026-08-24",
+   "breaks": [
+    {
+     "name": "Labor Day",
+     "start": "2026-09-07",
+     "end": "2026-09-07"
+    },
+    {
+     "name": "Thanksgiving",
+     "start": "2026-11-22",
+     "end": "2026-11-28"
+    }
+   ],
+   "classes_end": "2026-12-11",
+   "finals": [
+    "2026-12-14",
+    "2026-12-18"
+   ],
+   "source": "same as syllaplan_fall2026.json"
+  },
+  "Spring 2026": {
+   "classes_begin": "2026-01-12",
+   "breaks": [
+    {
+     "name": "Spring Break",
+     "start": "2026-03-09",
+     "end": "2026-03-15"
+    }
+   ],
+   "classes_end": "2026-05-01",
+   "finals": [
+    "2026-05-04",
+    "2026-05-08"
+   ],
+   "source": "begin/end from CMPSC 497-002; break from CAS 352/CMPSC 430; finals dates assumed - verify"
+  }
+ },
+ "rules": {
+  "tracked_types": [
+   "quiz",
+   "exam",
+   "final_exam",
+   "presentation",
+   "project_deliverable"
+  ],
+  "untracked": "Homework, labs, discussion boards, article responses and short papers stay out of the calendar."
+ },
+ "flags": [
+  "Course codes are not unique: two different 'CMPSC 497' special topics. IDs include the semester (and section).",
+  "Departments outside CS: English, Communication, American Studies, Business, Criminal Justice/Sociology, Integrative Arts. BA 243 has no meeting times; CMPSC 472 has no dates; AMST 106 has days but no times.",
+  "Fall 2026 courses from other students (AMST 106, BA 243, CRIMJ 459, INART 115) overlap Anatoly's current semester: they stay out of his calendar.",
+  "Week-number conventions differ: INART 115 counts Thanksgiving week, AMST 106 and ENGL 202C skip it.",
+  "Same course in two copies: CMPSC 487W and 472 (Spring 2026 vs Fall 2026), CMPSC 446 (Alex's file vs a Canvas-page copy). Extraction should agree on everything that didn't change.",
+  "CMPSC 445 shares a template with CMPSC 463 (same instructor), so it tests whether 463-tuned rules generalize.",
+  "CMPSC 412 Fall 2025 vs Ergi's Fall 2026 copy: same course, different year, room and dates.",
+  "CMPSC 430 and 487W share a template (same instructor); CMPSC 412, 462 and 497 (Fall 2025) share another."
+ ],
+ "courses": [
+  {
+   "id": "CMPSC462-FA25",
+   "code": "CMPSC 462",
+   "section": null,
+   "semester": "Fall 2025",
+   "title": "Data Structures and Algorithms",
+   "instructor": "Vinayak Elangovan",
+   "department": "Computer Science",
+   "course_type": "mixed",
+   "meetings": [
+    {
+     "days": [
+      "TU",
+      "TH"
+     ],
+     "start": "09:05",
+     "end": "10:20",
+     "location": "Woodland Building 345",
+     "modality": "in_person"
+    }
+   ],
+   "grading": [
+    {
+     "component": "assignments",
+     "label": "Assignments & Participation",
+     "weight": 0.35,
+     "tracked": false
+    },
+    {
+     "component": "term1",
+     "label": "Term-1 Exam",
+     "weight": 0.1,
+     "tracked": true
+    },
+    {
+     "component": "projects",
+     "label": "Project-1 and Project-2",
+     "weight": 0.2,
+     "tracked": true
+    },
+    {
+     "component": "final_project",
+     "label": "Final Project",
+     "weight": 0.2,
+     "tracked": true
+    },
+    {
+     "component": "term2",
+     "label": "Term-2 Exam",
+     "weight": 0.15,
+     "tracked": true
+    }
+   ],
+   "recurring": [],
+   "schedule": [
+    {
+     "date": "2025-08-26",
+     "week": null,
+     "topic": "Syllabus, Introduction to Books and Online Tools"
+    },
+    {
+     "date": "2025-08-28",
+     "week": null,
+     "topic": "Python In-built Data structures (List and Dictionary) - Overview"
+    },
+    {
+     "date": "2025-09-02",
+     "week": null,
+     "topic": "Python In-built Data structures (Tuple and Set) - Overview"
+    },
+    {
+     "date": "2025-09-04",
+     "week": null,
+     "topic": "Arrays"
+    },
+    {
+     "date": "2025-09-09",
+     "week": null,
+     "topic": "Recursive Algorithms"
+    },
+    {
+     "date": "2025-09-11",
+     "week": null,
+     "topic": "Recursive Algorithms"
+    },
+    {
+     "date": "2025-09-16",
+     "week": null,
+     "topic": "Stack, Queues and Deques"
+    },
+    {
+     "date": "2025-09-18",
+     "week": null,
+     "topic": "Algorithm Analysis"
+    },
+    {
+     "date": "2025-09-23",
+     "week": null,
+     "topic": "Algorithm Analysis"
+    },
+    {
+     "date": "2025-09-25",
+     "week": null,
+     "topic": "Searching & Sorting Algorithms"
+    },
+    {
+     "date": "2025-09-30",
+     "week": null,
+     "topic": "Searching & Sorting Algorithms; Trees"
+    },
+    {
+     "date": "2025-10-02",
+     "week": null,
+     "topic": "Trees - Binary Search"
+    },
+    {
+     "date": "2025-10-07",
+     "week": null,
+     "topic": "Trees/Graphs"
+    },
+    {
+     "date": "2025-10-09",
+     "week": null,
+     "topic": "Graphs/Revision"
+    },
+    {
+     "date": "2025-10-14",
+     "week": null,
+     "topic": "Midterm Exam"
+    },
+    {
+     "date": "2025-10-16",
+     "week": null,
+     "topic": "Graphs"
+    },
+    {
+     "date": "2025-10-21",
+     "week": null,
+     "topic": "Final Project proposal"
+    },
+    {
+     "date": "2025-10-23",
+     "week": null,
+     "topic": "Graphs"
+    },
+    {
+     "date": "2025-10-28",
+     "week": null,
+     "topic": "Graphs - spanning tree introduction"
+    },
+    {
+     "date": "2025-10-30",
+     "week": null,
+     "topic": "Graphs - shortest path algorithms introduction"
+    },
+    {
+     "date": "2025-11-04",
+     "week": null,
+     "topic": "Linked List - Singly, Circularly, Doubly"
+    },
+    {
+     "date": "2025-11-06",
+     "week": null,
+     "topic": "Linked List - Singly, Circularly, Doubly"
+    },
+    {
+     "date": "2025-11-11",
+     "week": null,
+     "topic": "Heaps"
+    },
+    {
+     "date": "2025-11-13",
+     "week": null,
+     "topic": "Priority Queues and Hash table"
+    },
+    {
+     "date": "2025-11-18",
+     "week": null,
+     "topic": "Balancing Tree - AVL"
+    },
+    {
+     "date": "2025-11-20",
+     "week": null,
+     "topic": "Balancing Tree - AVL"
+    },
+    {
+     "date": "2025-12-02",
+     "week": null,
+     "topic": "Revision"
+    },
+    {
+     "date": "2025-12-04",
+     "week": null,
+     "topic": "Term-2 Exam"
+    },
+    {
+     "date": "2025-12-09",
+     "week": null,
+     "topic": "Final Project peer review"
+    },
+    {
+     "date": "2025-12-11",
+     "week": null,
+     "topic": "Final Project discussion/presentation"
+    }
+   ],
+   "events": [
+    {
+     "id": "CMPSC462-FA25-project-1",
+     "course": "CMPSC462-FA25",
+     "type": "project_deliverable",
+     "title": "Project-1",
+     "date": "2025-09-30",
+     "time": null,
+     "date_precision": "day",
+     "window": null,
+     "week": null,
+     "grading_component": "projects",
+     "weight": 0.1,
+     "weight_derived": true,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 462 syllabus (Fall 2025)",
+      "text": "9/16 Stack, Queues and Deques Project-1 ... 9/30 Project-1 Due and Project-2"
+     },
+     "notes": "Assigned 9/16, due 9/30. Weight split evenly from 'Project-1 and Project-2 20%'."
+    },
+    {
+     "id": "CMPSC462-FA25-midterm",
+     "course": "CMPSC462-FA25",
+     "type": "exam",
+     "title": "Midterm Exam (Term-1 Exam)",
+     "date": "2025-10-14",
+     "time": "09:05",
+     "date_precision": "day",
+     "window": null,
+     "week": null,
+     "grading_component": "term1",
+     "weight": 0.1,
+     "weight_derived": false,
+     "topics": [
+      "Syllabus, Introduction to Books and Online Tools",
+      "Python In-built Data structures (List and Dictionary) - Overview",
+      "Python In-built Data structures (Tuple and Set) - Overview",
+      "Arrays",
+      "Recursive Algorithms",
+      "Recursive Algorithms",
+      "Stack, Queues and Deques",
+      "Algorithm Analysis",
+      "Algorithm Analysis",
+      "Searching & Sorting Algorithms",
+      "Searching & Sorting Algorithms; Trees",
+      "Trees - Binary Search",
+      "Trees/Graphs",
+      "Graphs/Revision"
+     ],
+     "source": {
+      "file": "CMPSC 462 syllabus (Fall 2025)",
+      "text": "10/14/2025 T Midterm Exam and Project-2 due"
+     },
+     "notes": "Schedule says 'Midterm Exam'; grading table calls it 'Term-1 Exam'."
+    },
+    {
+     "id": "CMPSC462-FA25-project-2",
+     "course": "CMPSC462-FA25",
+     "type": "project_deliverable",
+     "title": "Project-2",
+     "date": "2025-10-14",
+     "time": null,
+     "date_precision": "day",
+     "window": null,
+     "week": null,
+     "grading_component": "projects",
+     "weight": 0.1,
+     "weight_derived": true,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 462 syllabus (Fall 2025)",
+      "text": "10/14/2025 T Midterm Exam and Project-2 due"
+     },
+     "notes": "Same day as the midterm."
+    },
+    {
+     "id": "CMPSC462-FA25-final-proposal",
+     "course": "CMPSC462-FA25",
+     "type": "project_deliverable",
+     "title": "Final Project proposal",
+     "date": "2025-10-21",
+     "time": null,
+     "date_precision": "day",
+     "window": null,
+     "week": null,
+     "grading_component": "final_project",
+     "weight": null,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 462 syllabus (Fall 2025)",
+      "text": "10/21/2025 T Final Project proposal"
+     },
+     "notes": ""
+    },
+    {
+     "id": "CMPSC462-FA25-term2",
+     "course": "CMPSC462-FA25",
+     "type": "exam",
+     "title": "Term-2 Exam",
+     "date": "2025-12-04",
+     "time": "09:05",
+     "date_precision": "day",
+     "window": null,
+     "week": null,
+     "grading_component": "term2",
+     "weight": 0.15,
+     "weight_derived": false,
+     "topics": [
+      "Graphs",
+      "Graphs",
+      "Graphs - spanning tree introduction",
+      "Graphs - shortest path algorithms introduction",
+      "Linked List - Singly, Circularly, Doubly",
+      "Linked List - Singly, Circularly, Doubly",
+      "Heaps",
+      "Priority Queues and Hash table",
+      "Balancing Tree - AVL",
+      "Balancing Tree - AVL",
+      "Revision"
+     ],
+     "source": {
+      "file": "CMPSC 462 syllabus (Fall 2025)",
+      "text": "12/04/2025 Th Term-2 Exam"
+     },
+     "notes": "Second exam in the last class week, not a final exam. Coverage assumed: material after the midterm."
+    },
+    {
+     "id": "CMPSC462-FA25-peer-review",
+     "course": "CMPSC462-FA25",
+     "type": "project_deliverable",
+     "title": "Final Project peer review report",
+     "date": "2025-12-09",
+     "time": null,
+     "date_precision": "day",
+     "window": null,
+     "week": null,
+     "grading_component": "final_project",
+     "weight": null,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 462 syllabus (Fall 2025)",
+      "text": "12/09/2025 T Final Project peer review - report must be uploaded in CANVAS after the class"
+     },
+     "notes": ""
+    },
+    {
+     "id": "CMPSC462-FA25-final-presentation-class",
+     "course": "CMPSC462-FA25",
+     "type": "presentation",
+     "title": "Final Project discussion/presentation",
+     "date": "2025-12-11",
+     "time": "09:05",
+     "date_precision": "day",
+     "window": null,
+     "week": null,
+     "grading_component": "final_project",
+     "weight": null,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 462 syllabus (Fall 2025)",
+      "text": "12/11/2025 Th Final Project discussion/presentation"
+     },
+     "notes": ""
+    },
+    {
+     "id": "CMPSC462-FA25-final-project",
+     "course": "CMPSC462-FA25",
+     "type": "project_deliverable",
+     "title": "Final Project due and final presentation",
+     "date": "2025-12-17",
+     "time": "08:00",
+     "date_precision": "day",
+     "window": null,
+     "week": null,
+     "grading_component": "final_project",
+     "weight": 0.2,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 462 syllabus (Fall 2025)",
+      "text": "12/17/25 8:00AM - 9:50AM Final Project Due - submissions and Final project presentation"
+     },
+     "notes": "Uses the final-exam slot for a project presentation and submission, not an exam."
+    }
+   ],
+   "source_file": "syllabi/heldout/CMPSC462_DataStructures_FA25.txt",
+   "flags": [
+    "Name mismatch: 'Midterm Exam' in the schedule vs 'Term-1 Exam' in grading.",
+    "Final-exam slot (12/17 8:00-9:50) is a project presentation, not an exam: must not become final_exam.",
+    "Boilerplate mentions quizzes and a final exam that the grading doesn't have.",
+    "One schedule cell spills onto the next line ('Trees' under 9/30)."
+   ]
+  },
+  {
+   "id": "ENGL202C-FA25",
+   "code": "ENGL 202C",
+   "section": "002",
+   "semester": "Fall 2025",
+   "title": "Technical Writing",
+   "instructor": "Charles Archer",
+   "department": "English",
+   "course_type": "project-based",
+   "meetings": [
+    {
+     "days": [
+      "MO",
+      "WE",
+      "FR"
+     ],
+     "start": "11:15",
+     "end": "12:05",
+     "location": "Spring House 101",
+     "modality": "in_person"
+    }
+   ],
+   "grading": [
+    {
+     "component": "manual",
+     "label": "Technical Manual",
+     "weight": 0.1667,
+     "tracked": true
+    },
+    {
+     "component": "job_packet",
+     "label": "Job Application Packet",
+     "weight": 0.1667,
+     "tracked": true
+    },
+    {
+     "component": "proposal",
+     "label": "Final Project: Proposal",
+     "weight": 0.1667,
+     "tracked": true
+    },
+    {
+     "component": "final_project",
+     "label": "Final Project",
+     "weight": 0.1667,
+     "tracked": true
+    },
+    {
+     "component": "article_responses",
+     "label": "Ten Article Responses",
+     "weight": 0.1667,
+     "tracked": false
+    },
+    {
+     "component": "attendance",
+     "label": "Attendance",
+     "weight": 0.1667,
+     "tracked": false
+    }
+   ],
+   "recurring": [
+    {
+     "type": "assignment",
+     "grading_component": "article_responses",
+     "rule": "Article responses brought to class on Fridays (weeks listed in the calendar); all due in Canvas at the end of the semester.",
+     "dates": null
+    }
+   ],
+   "schedule": [
+    {
+     "date": null,
+     "week": 1,
+     "topic": "Course Introduction; Academic Writing"
+    },
+    {
+     "date": null,
+     "week": 2,
+     "topic": "Technical Manual Assignment; Introduction to Technical Communication; Purpose, Audience"
+    },
+    {
+     "date": null,
+     "week": 3,
+     "topic": "Technical Definitions; Library Research, APA Style"
+    },
+    {
+     "date": null,
+     "week": 4,
+     "topic": "Film: Money, Power, and Wall Street (2012)"
+    },
+    {
+     "date": null,
+     "week": 5,
+     "topic": "Writing Workshops, Conferences"
+    },
+    {
+     "date": null,
+     "week": 6,
+     "topic": "Job Application Packet Assignment; Resume & Cover Letter Writing"
+    },
+    {
+     "date": null,
+     "week": 7,
+     "topic": "Mock Interviews"
+    },
+    {
+     "date": null,
+     "week": 8,
+     "topic": "Writing Workshops, Conferences"
+    },
+    {
+     "date": null,
+     "week": 9,
+     "topic": "Final Project Proposal Assignment; Topic Assessment; Proposal Example"
+    },
+    {
+     "date": null,
+     "week": 10,
+     "topic": "Film: TBD"
+    },
+    {
+     "date": null,
+     "week": 11,
+     "topic": "Writing Workshops, Conferences"
+    },
+    {
+     "date": null,
+     "week": 12,
+     "topic": "Final Project Assignment; Final Project Example"
+    },
+    {
+     "date": null,
+     "week": 13,
+     "topic": "Ethics, Lessons from the Past"
+    },
+    {
+     "date": null,
+     "week": 14,
+     "topic": "Writing Workshops"
+    },
+    {
+     "date": null,
+     "week": 15,
+     "topic": "Conferences"
+    },
+    {
+     "date": null,
+     "week": 16,
+     "topic": "FINAL EXAMS"
+    }
+   ],
+   "events": [
+    {
+     "id": "ENGL202C-FA25-technical-manual",
+     "course": "ENGL202C-FA25",
+     "type": "project_deliverable",
+     "title": "Technical Manual",
+     "date": null,
+     "time": null,
+     "date_precision": "unknown",
+     "window": {
+      "start": "2025-09-22",
+      "end": "2025-10-03"
+     },
+     "week": null,
+     "grading_component": "manual",
+     "weight": 0.1667,
+     "weight_derived": true,
+     "topics": [],
+     "source": {
+      "file": "ENGL 202C syllabus (Fall 2025)",
+      "text": "UNIT 1: Technical Manual ... Week 5 Writing Workshops, Conferences"
+     },
+     "notes": "No due date in the syllabus; window inferred from the end of Unit 1."
+    },
+    {
+     "id": "ENGL202C-FA25-job-packet",
+     "course": "ENGL202C-FA25",
+     "type": "project_deliverable",
+     "title": "Job Application Packet",
+     "date": null,
+     "time": null,
+     "date_precision": "unknown",
+     "window": {
+      "start": "2025-10-13",
+      "end": "2025-10-24"
+     },
+     "week": null,
+     "grading_component": "job_packet",
+     "weight": 0.1667,
+     "weight_derived": true,
+     "topics": [],
+     "source": {
+      "file": "ENGL 202C syllabus (Fall 2025)",
+      "text": "UNIT 2: Job Application Packet ... Week 8 Writing Workshops, Conferences"
+     },
+     "notes": "No due date; inferred from the end of Unit 2."
+    },
+    {
+     "id": "ENGL202C-FA25-proposal",
+     "course": "ENGL202C-FA25",
+     "type": "project_deliverable",
+     "title": "Final Project Proposal",
+     "date": null,
+     "time": null,
+     "date_precision": "unknown",
+     "window": {
+      "start": "2025-11-03",
+      "end": "2025-11-14"
+     },
+     "week": null,
+     "grading_component": "proposal",
+     "weight": 0.1667,
+     "weight_derived": true,
+     "topics": [],
+     "source": {
+      "file": "ENGL 202C syllabus (Fall 2025)",
+      "text": "UNIT 3: Final Project Proposal ... Week 11 Writing Workshops, Conferences"
+     },
+     "notes": "No due date; inferred from the end of Unit 3."
+    },
+    {
+     "id": "ENGL202C-FA25-final-project",
+     "course": "ENGL202C-FA25",
+     "type": "project_deliverable",
+     "title": "Final Project",
+     "date": null,
+     "time": null,
+     "date_precision": "unknown",
+     "window": {
+      "start": "2025-12-08",
+      "end": "2025-12-18"
+     },
+     "week": 16,
+     "grading_component": "final_project",
+     "weight": 0.1667,
+     "weight_derived": true,
+     "topics": [],
+     "source": {
+      "file": "ENGL 202C syllabus (Fall 2025)",
+      "text": "Final Project assignment (due at end of term) ... Week 16 FINAL EXAMS"
+     },
+     "notes": "'Due at end of term'; there is no final exam - week 16 is finals week."
+    }
+   ],
+   "source_file": "syllabi/heldout/ENGL202C_TechnicalWriting_FA25.pdf",
+   "flags": [
+    "Points (100 each of 600), not percentages: weights must be derived.",
+    "No due dates at all; only unit order and week numbers. 'Week 16 FINAL EXAMS' is finals week, not an exam in this course.",
+    "Week numbering must skip Thanksgiving week for week 16 to land on finals week (Dec 15-18).",
+    "Course is all papers: a good test that essays/papers become project_deliverable, while article responses stay homework.",
+    "Contains crisis-line phone numbers and support-office text that must not be read as dates or times."
+   ]
+  },
+  {
+   "id": "CMPSC487W-SP26",
+   "code": "CMPSC 487W",
+   "section": "001",
+   "semester": "Spring 2026",
+   "title": "Software Engineering and Design",
+   "instructor": "Md Hossain",
+   "department": "Computer Science",
+   "course_type": "project-based",
+   "meetings": [
+    {
+     "days": [
+      "TU",
+      "TH"
+     ],
+     "start": "13:35",
+     "end": "14:50",
+     "location": "Online (Zoom inside Canvas)",
+     "modality": "online"
+    }
+   ],
+   "grading": [
+    {
+     "component": "continuous",
+     "label": "Continuous evaluation (attendance, code review, class presentations)",
+     "weight": 0.2,
+     "tracked": false
+    },
+    {
+     "component": "proposal",
+     "label": "Project proposal",
+     "weight": 0.1,
+     "tracked": true
+    },
+    {
+     "component": "report1",
+     "label": "Progress report I",
+     "weight": 0.1,
+     "tracked": true
+    },
+    {
+     "component": "report2",
+     "label": "Progress report II",
+     "weight": 0.1,
+     "tracked": true
+    },
+    {
+     "component": "final_presentation",
+     "label": "Final project presentation",
+     "weight": 0.25,
+     "tracked": true
+    },
+    {
+     "component": "final_report",
+     "label": "Final project report and codes",
+     "weight": 0.25,
+     "tracked": true
+    }
+   ],
+   "recurring": [],
+   "schedule": [
+    {
+     "date": "2026-01-13",
+     "week": null,
+     "topic": "Syllabus; Overview of Software Engineering; Project team Formation"
+    },
+    {
+     "date": "2026-01-20",
+     "week": null,
+     "topic": "Software Process: Waterfall model, Prototyping, Agile software development; Projects assignment to teams"
+    },
+    {
+     "date": "2026-01-27",
+     "week": null,
+     "topic": "Requirement Analysis: Functional and Non-functional requirements"
+    },
+    {
+     "date": "2026-02-03",
+     "week": null,
+     "topic": "Use Case for Requirement Analysis; Project Management; Trello"
+    },
+    {
+     "date": "2026-02-10",
+     "week": null,
+     "topic": "Class Presentation: project proposal"
+    },
+    {
+     "date": "2026-02-17",
+     "week": null,
+     "topic": "Design and Modeling"
+    },
+    {
+     "date": "2026-02-24",
+     "week": null,
+     "topic": "Design and Modeling (Continued); Version Control: Git, GitHub; Software Testing"
+    },
+    {
+     "date": "2026-03-03",
+     "week": null,
+     "topic": "Class Presentation: project updates (20% implementation)"
+    },
+    {
+     "date": "2026-03-17",
+     "week": null,
+     "topic": "Sit-with-the-team: code review"
+    },
+    {
+     "date": "2026-03-24",
+     "week": null,
+     "topic": "Sit-with-the-team: code review"
+    },
+    {
+     "date": "2026-03-31",
+     "week": null,
+     "topic": "Class Presentation: project updates (70% implementation)"
+    },
+    {
+     "date": "2026-04-07",
+     "week": null,
+     "topic": "Sit-with-the-team: code review"
+    },
+    {
+     "date": "2026-04-14",
+     "week": null,
+     "topic": "Sit-with-the-team: code review"
+    },
+    {
+     "date": "2026-04-21",
+     "week": null,
+     "topic": "Final Project Presentation"
+    },
+    {
+     "date": "2026-04-28",
+     "week": null,
+     "topic": "Final Project Submission"
+    }
+   ],
+   "events": [
+    {
+     "id": "CMPSC487W-SP26-proposal-presentation",
+     "course": "CMPSC487W-SP26",
+     "type": "presentation",
+     "title": "Class Presentation: project proposal",
+     "date": null,
+     "time": null,
+     "date_precision": "week",
+     "window": {
+      "start": "2026-02-10",
+      "end": "2026-02-12"
+     },
+     "week": null,
+     "grading_component": "continuous",
+     "weight": null,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 487W syllabus (Spring 2026)",
+      "text": "Feb 10, 12 | Class Presentation: project proposal"
+     },
+     "notes": ""
+    },
+    {
+     "id": "CMPSC487W-SP26-proposal",
+     "course": "CMPSC487W-SP26",
+     "type": "project_deliverable",
+     "title": "Project proposal submission",
+     "date": null,
+     "time": null,
+     "date_precision": "week",
+     "window": {
+      "start": "2026-02-10",
+      "end": "2026-02-12"
+     },
+     "week": null,
+     "grading_component": "proposal",
+     "weight": 0.1,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 487W syllabus (Spring 2026)",
+      "text": "Project proposal (including requirement analysis and timeline) submission"
+     },
+     "notes": ""
+    },
+    {
+     "id": "CMPSC487W-SP26-update1-presentation",
+     "course": "CMPSC487W-SP26",
+     "type": "presentation",
+     "title": "Class Presentation: project updates (20%)",
+     "date": null,
+     "time": null,
+     "date_precision": "week",
+     "window": {
+      "start": "2026-03-03",
+      "end": "2026-03-05"
+     },
+     "week": null,
+     "grading_component": "continuous",
+     "weight": null,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 487W syllabus (Spring 2026)",
+      "text": "Mar 3, 5 | Class Presentation: project updates"
+     },
+     "notes": ""
+    },
+    {
+     "id": "CMPSC487W-SP26-report1",
+     "course": "CMPSC487W-SP26",
+     "type": "project_deliverable",
+     "title": "Project progress report I",
+     "date": null,
+     "time": null,
+     "date_precision": "week",
+     "window": {
+      "start": "2026-03-03",
+      "end": "2026-03-05"
+     },
+     "week": null,
+     "grading_component": "report1",
+     "weight": 0.1,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 487W syllabus (Spring 2026)",
+      "text": "Project progress report I (including design specification) submission"
+     },
+     "notes": ""
+    },
+    {
+     "id": "CMPSC487W-SP26-update2-presentation",
+     "course": "CMPSC487W-SP26",
+     "type": "presentation",
+     "title": "Class Presentation: project updates (70%)",
+     "date": null,
+     "time": null,
+     "date_precision": "week",
+     "window": {
+      "start": "2026-03-31",
+      "end": "2026-04-02"
+     },
+     "week": null,
+     "grading_component": "continuous",
+     "weight": null,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 487W syllabus (Spring 2026)",
+      "text": "Mar 31, Apr 2 | Class Presentation: project updates"
+     },
+     "notes": ""
+    },
+    {
+     "id": "CMPSC487W-SP26-report2",
+     "course": "CMPSC487W-SP26",
+     "type": "project_deliverable",
+     "title": "Project progress report II",
+     "date": null,
+     "time": null,
+     "date_precision": "week",
+     "window": {
+      "start": "2026-03-31",
+      "end": "2026-04-02"
+     },
+     "week": null,
+     "grading_component": "report2",
+     "weight": 0.1,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 487W syllabus (Spring 2026)",
+      "text": "Project progress report II (including test strategy specification) submission"
+     },
+     "notes": ""
+    },
+    {
+     "id": "CMPSC487W-SP26-final-presentation",
+     "course": "CMPSC487W-SP26",
+     "type": "presentation",
+     "title": "Final Project Presentation",
+     "date": null,
+     "time": null,
+     "date_precision": "week",
+     "window": {
+      "start": "2026-04-21",
+      "end": "2026-04-23"
+     },
+     "week": null,
+     "grading_component": "final_presentation",
+     "weight": 0.25,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 487W syllabus (Spring 2026)",
+      "text": "Apr 21, 23 | Final Project Presentation"
+     },
+     "notes": ""
+    },
+    {
+     "id": "CMPSC487W-SP26-final-submission",
+     "course": "CMPSC487W-SP26",
+     "type": "project_deliverable",
+     "title": "Final Project Submission (report, slides, client letter, code)",
+     "date": null,
+     "time": null,
+     "date_precision": "week",
+     "window": {
+      "start": "2026-04-28",
+      "end": "2026-04-30"
+     },
+     "week": null,
+     "grading_component": "final_report",
+     "weight": 0.25,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 487W syllabus (Spring 2026)",
+      "text": "Apr 28, 30 | Final Project Submission which includes: report, slides, evaluation letter, source code"
+     },
+     "notes": ""
+    }
+   ],
+   "source_file": "syllabi/heldout/CMPSC487W_SoftwareEngineering_SP26.docx",
+   "flags": [
+    "Purely project-based: 8 tracked events, no quizzes or exams.",
+    "Presentations and submissions share a week; exact day (Tue or Thu) not given.",
+    "Class presentations count inside 'Continuous evaluation' (20%), so they have no weight of their own.",
+    "Same template as CMPSC 430 (same instructor): good check that rules generalize within a template."
+   ]
+  },
+  {
+   "id": "CAS352-SP26",
+   "code": "CAS 352",
+   "section": "002",
+   "semester": "Spring 2026",
+   "title": "Organizational Communication",
+   "instructor": "Surabhi Sahay",
+   "department": "Communication Arts & Sciences",
+   "course_type": "mixed",
+   "meetings": [
+    {
+     "days": [
+      "TU"
+     ],
+     "start": "09:05",
+     "end": "10:20",
+     "location": "Sutherland 306",
+     "modality": "hybrid"
+    }
+   ],
+   "grading": [
+    {
+     "component": "participation",
+     "label": "Regular class participation",
+     "weight": 0.08,
+     "tracked": false
+    },
+    {
+     "component": "discussion",
+     "label": "Online Discussion board (8 x 4%)",
+     "weight": 0.32,
+     "tracked": false
+    },
+    {
+     "component": "presentation",
+     "label": "Applied presentations",
+     "weight": 0.1,
+     "tracked": true
+    },
+    {
+     "component": "precis",
+     "label": "Precis (2 papers x 10%)",
+     "weight": 0.2,
+     "tracked": false
+    },
+    {
+     "component": "quizzes",
+     "label": "Quizzes (3 online)",
+     "weight": 0.3,
+     "tracked": true
+    }
+   ],
+   "recurring": [
+    {
+     "type": "assignment",
+     "grading_component": "discussion",
+     "rule": "Discussion boards: initial post due Wednesday 11:59pm, replies due Sunday 11:59pm, in the weeks listed.",
+     "dates": null
+    },
+    {
+     "type": "assignment",
+     "grading_component": "precis",
+     "rule": "Precis 1 due week 4 (Feb 2-8); Precis 2 due week 12 (Mar 30-Apr 5).",
+     "dates": null
+    }
+   ],
+   "schedule": [
+    {
+     "date": "2026-01-13",
+     "week": 1,
+     "topic": "Introduction"
+    },
+    {
+     "date": "2026-01-20",
+     "week": 2,
+     "topic": "Classical Approaches: Scientific and Bureaucratic Management"
+    },
+    {
+     "date": "2026-01-27",
+     "week": 3,
+     "topic": "Human Relations Approach"
+    },
+    {
+     "date": "2026-02-03",
+     "week": 4,
+     "topic": "Systems Approach; Constitutive Approach (Montreal School)"
+    },
+    {
+     "date": "2026-02-10",
+     "week": 5,
+     "topic": "Power: Control, Resistance, Dominant vs. Minority interests"
+    },
+    {
+     "date": "2026-02-17",
+     "week": 6,
+     "topic": "Socialization"
+    },
+    {
+     "date": "2026-02-24",
+     "week": 7,
+     "topic": "Decision-Making Processes: Groupthink, Workplace democracy, Collaboration, Organizational Knowledge"
+    },
+    {
+     "date": "2026-03-03",
+     "week": 8,
+     "topic": "Conflict Management Processes: Dissent"
+    },
+    {
+     "date": null,
+     "week": 9,
+     "topic": "No Class (Spring Break)"
+    },
+    {
+     "date": "2026-03-17",
+     "week": 10,
+     "topic": "Emotions at Workplace"
+    },
+    {
+     "date": "2026-03-24",
+     "week": 11,
+     "topic": "Technological Processes"
+    },
+    {
+     "date": "2026-03-31",
+     "week": 12,
+     "topic": "Organizational Change and Crisis"
+    },
+    {
+     "date": "2026-04-07",
+     "week": 13,
+     "topic": "Organizational Listening"
+    },
+    {
+     "date": "2026-04-14",
+     "week": 14,
+     "topic": "It's a Wrap; In-class Presentations"
+    },
+    {
+     "date": "2026-04-21",
+     "week": 15,
+     "topic": "In-class Presentations"
+    },
+    {
+     "date": null,
+     "week": 16,
+     "topic": "No Class"
+    }
+   ],
+   "events": [
+    {
+     "id": "CAS352-SP26-quiz-1",
+     "course": "CAS352-SP26",
+     "type": "quiz",
+     "title": "Quiz 1",
+     "date": "2026-02-15",
+     "time": "23:59",
+     "date_precision": "day",
+     "window": {
+      "start": "2026-02-13",
+      "end": "2026-02-15"
+     },
+     "week": 5,
+     "grading_component": "quizzes",
+     "weight": 0.1,
+     "weight_derived": true,
+     "topics": [
+      "Introduction",
+      "Classical Approaches: Scientific and Bureaucratic Management",
+      "Human Relations Approach",
+      "Systems Approach; Constitutive Approach (Montreal School)"
+     ],
+     "source": {
+      "file": "CAS 352 syllabus (Spring 2026)",
+      "text": "Week 5 (02/10) ... Quiz 1: Includes readings and lecture on units 1, 2, 3 and 4"
+     },
+     "notes": "Online quiz: opens Friday 8am, due Sunday 11:59pm of that week. "
+    },
+    {
+     "id": "CAS352-SP26-quiz-2",
+     "course": "CAS352-SP26",
+     "type": "quiz",
+     "title": "Quiz 2",
+     "date": "2026-03-29",
+     "time": "23:59",
+     "date_precision": "day",
+     "window": {
+      "start": "2026-03-27",
+      "end": "2026-03-29"
+     },
+     "week": 11,
+     "grading_component": "quizzes",
+     "weight": 0.1,
+     "weight_derived": true,
+     "topics": [
+      "Systems Approach; Constitutive Approach (Montreal School)",
+      "Power: Control, Resistance, Dominant vs. Minority interests",
+      "Socialization",
+      "Decision-Making Processes: Groupthink, Workplace democracy, Collaboration, Organizational Knowledge",
+      "Conflict Management Processes: Dissent",
+      "Emotions at Workplace"
+     ],
+     "source": {
+      "file": "CAS 352 syllabus (Spring 2026)",
+      "text": "Week 11 (03/24) ... Quiz 2: Includes readings and lectures from unit 4 to unit 10"
+     },
+     "notes": "Online quiz: opens Friday 8am, due Sunday 11:59pm of that week. Covers units 4-10: overlaps Quiz 1 by one unit, and unit 9 is spring break."
+    },
+    {
+     "id": "CAS352-SP26-quiz-3",
+     "course": "CAS352-SP26",
+     "type": "quiz",
+     "title": "Quiz 3",
+     "date": "2026-04-12",
+     "time": "23:59",
+     "date_precision": "day",
+     "window": {
+      "start": "2026-04-10",
+      "end": "2026-04-12"
+     },
+     "week": 13,
+     "grading_component": "quizzes",
+     "weight": 0.1,
+     "weight_derived": true,
+     "topics": [
+      "Introduction",
+      "Classical Approaches: Scientific and Bureaucratic Management",
+      "Human Relations Approach",
+      "Systems Approach; Constitutive Approach (Montreal School)",
+      "Power: Control, Resistance, Dominant vs. Minority interests",
+      "Socialization",
+      "Decision-Making Processes: Groupthink, Workplace democracy, Collaboration, Organizational Knowledge",
+      "Conflict Management Processes: Dissent",
+      "Emotions at Workplace",
+      "Technological Processes",
+      "Organizational Change and Crisis",
+      "Organizational Listening"
+     ],
+     "source": {
+      "file": "CAS 352 syllabus (Spring 2026)",
+      "text": "Week 13 (04/7) ... Quiz 3: Includes readings throughout the semester"
+     },
+     "notes": "Online quiz: opens Friday 8am, due Sunday 11:59pm of that week. Cumulative."
+    },
+    {
+     "id": "CAS352-SP26-presentations",
+     "course": "CAS352-SP26",
+     "type": "presentation",
+     "title": "Applied presentation (team)",
+     "date": null,
+     "time": null,
+     "date_precision": "window",
+     "window": {
+      "start": "2026-04-14",
+      "end": "2026-04-21"
+     },
+     "week": null,
+     "grading_component": "presentation",
+     "weight": 0.1,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CAS 352 syllabus (Spring 2026)",
+      "text": "Week 14 (04/14) In-class Presentations - Team 3; Week 15 (04/21) Teams 1, 2, 4"
+     },
+     "notes": "The date depends on the student's team (Apr 14 for Team 3, Apr 21 for Teams 1, 2, 4). The grading text also says 'due at the end of the year as a recorded presentation'."
+    }
+   ],
+   "source_file": "syllabi/heldout/CAS352_OrganizationalCommunication_SP26.docx",
+   "flags": [
+    "Typo in the meeting time: 'Tuesday 9:05PM-10:20AM' (should be AM).",
+    "Section 002 at the top, but the email rule says 'CAS 352-001'.",
+    "Online quizzes with a Fri 8am - Sun 11:59pm window, not in class: the quiz 'date' is the Sunday deadline.",
+    "Quiz coverage is stated outright, a direct test for coverage prediction (Quiz 2 overlaps Quiz 1 at unit 4).",
+    "Precis papers (20%) are short written assignments: kept as homework here - a judgment call.",
+    "Presentation date depends on team assignment, which the syllabus doesn't know for a given student.",
+    "Hybrid course: one in-person meeting a week plus online work."
+   ]
+  },
+  {
+   "id": "CMPSC472-SP26",
+   "code": "CMPSC 472",
+   "section": "001",
+   "semester": "Spring 2026",
+   "title": "Operating Systems",
+   "instructor": "Frank Ganther",
+   "department": "Computer Science",
+   "course_type": "mixed",
+   "meetings": [
+    {
+     "days": [
+      "MO",
+      "WE",
+      "FR"
+     ],
+     "start": "11:15",
+     "end": "12:05",
+     "location": "Woodland room 342",
+     "modality": "in_person"
+    }
+   ],
+   "grading": [
+    {
+     "component": "labs",
+     "label": "Labs",
+     "weight": 0.4,
+     "tracked": false
+    },
+    {
+     "component": "assignment",
+     "label": "Assignment",
+     "weight": 0.3,
+     "tracked": false
+    },
+    {
+     "component": "midterm",
+     "label": "Midterm Exam",
+     "weight": 0.1,
+     "tracked": true
+    },
+    {
+     "component": "final_project",
+     "label": "Final Exam - Project",
+     "weight": 0.2,
+     "tracked": true
+    }
+   ],
+   "recurring": [],
+   "schedule": [
+    {
+     "date": null,
+     "week": null,
+     "topic": "Introduction and Orientation"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Learning the C programming language"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Operating Systems Introduction"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "OS Structures"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Processes"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Threads"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Process Synchronization"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Process Scheduling"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Memory Management"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Virtual Memory"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Mass Storage Structure"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "File Storage Structure"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "File System Implementation"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "I/O Systems"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Protection"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Security"
+    }
+   ],
+   "events": [
+    {
+     "id": "CMPSC472-SP26-midterm",
+     "course": "CMPSC472-SP26",
+     "type": "exam",
+     "title": "Midterm Exam",
+     "date": null,
+     "time": null,
+     "date_precision": "unknown",
+     "window": {
+      "start": "2026-02-23",
+      "end": "2026-03-06"
+     },
+     "week": null,
+     "grading_component": "midterm",
+     "weight": 0.1,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 472 syllabus (Spring 2026)",
+      "text": "Midterm Exam 10%"
+     },
+     "notes": "No date anywhere in the syllabus; window is a guess (weeks 7-8, before spring break)."
+    },
+    {
+     "id": "CMPSC472-SP26-final-project",
+     "course": "CMPSC472-SP26",
+     "type": "project_deliverable",
+     "title": "Final Exam - Project",
+     "date": null,
+     "time": null,
+     "date_precision": "unknown",
+     "window": {
+      "start": "2026-05-04",
+      "end": "2026-05-08"
+     },
+     "week": null,
+     "grading_component": "final_project",
+     "weight": 0.2,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 472 syllabus (Spring 2026)",
+      "text": "Final Exam - Project 20%"
+     },
+     "notes": "Ambiguous: a project that replaces the final exam. Window assumed to be finals week."
+    }
+   ],
+   "source_file": "syllabi/heldout/CMPSC472_OperatingSystems_SP26.pdf",
+   "flags": [
+    "No dates at all: topics are a two-column list without weeks, and the order 'is subject to change'.",
+    "'Final Exam - Project' is ambiguous (exam or project?); classified as project_deliverable.",
+    "Says 'while we are learning remotely' although meetings are in person.",
+    "Two-column topic list in the PDF: reading it line by line mixes the columns.",
+    "Office hours (4 rows of days and times) must not be read as class meetings."
+   ]
+  },
+  {
+   "id": "BA243-FA26",
+   "code": "BA 243",
+   "section": null,
+   "semester": "Fall 2026",
+   "title": "Social, Legal, and Ethical Environment of Business",
+   "instructor": "Salar Ghahramani",
+   "department": "Business",
+   "owner": "another student's course (shared with permission) - not in Anatoly's calendar",
+   "course_type": "mixed",
+   "meetings": [],
+   "grading": [
+    {
+     "component": "online_quizzes",
+     "label": "15 online assignments (lesson quizzes)",
+     "weight": 0.75,
+     "tracked": true
+    },
+    {
+     "component": "essay",
+     "label": "Essay/Research Assignment (in class)",
+     "weight": 0.125,
+     "tracked": true
+    },
+    {
+     "component": "participation",
+     "label": "Participation",
+     "weight": 0.125,
+     "tracked": false
+    }
+   ],
+   "recurring": [
+    {
+     "type": "quiz",
+     "grading_component": "online_quizzes",
+     "rule": "15 self-paced online lesson quizzes (lessons 1-15); all due by Dec 4, 2026 11:59 PM. Lessons 16-17: discussion only.",
+     "dates": null
+    }
+   ],
+   "schedule": [
+    {
+     "date": null,
+     "week": null,
+     "module": 1,
+     "topic": "The Legal System"
+    },
+    {
+     "date": null,
+     "week": null,
+     "module": 2,
+     "topic": "Constitutional Law and Business"
+    },
+    {
+     "date": null,
+     "week": null,
+     "module": 3,
+     "topic": "Constitutional Law Research"
+    },
+    {
+     "date": null,
+     "week": null,
+     "module": 4,
+     "topic": "The Courts"
+    },
+    {
+     "date": null,
+     "week": null,
+     "module": 5,
+     "topic": "Case Understanding"
+    },
+    {
+     "date": null,
+     "week": null,
+     "module": 6,
+     "topic": "Contract Law & Ethics I"
+    },
+    {
+     "date": null,
+     "week": null,
+     "module": 7,
+     "topic": "Contract Law & Ethics II"
+    },
+    {
+     "date": null,
+     "week": null,
+     "module": 8,
+     "topic": "Tort Law and Ethics"
+    },
+    {
+     "date": null,
+     "week": null,
+     "module": 9,
+     "topic": "Corporate Law & Business Organizations"
+    },
+    {
+     "date": null,
+     "week": null,
+     "module": 10,
+     "topic": "SEC & Securities Law"
+    },
+    {
+     "date": null,
+     "week": null,
+     "module": 11,
+     "topic": "Securities Law Research"
+    },
+    {
+     "date": null,
+     "week": null,
+     "module": 12,
+     "topic": "Competition and Antitrust Laws"
+    },
+    {
+     "date": null,
+     "week": null,
+     "module": 13,
+     "topic": "Employment Law I - Employee Rights & Ethics"
+    },
+    {
+     "date": null,
+     "week": null,
+     "module": 14,
+     "topic": "Employment Law II - Discrimination & Ethics"
+    },
+    {
+     "date": null,
+     "week": null,
+     "module": 15,
+     "topic": "Intellectual Property Law"
+    },
+    {
+     "date": null,
+     "week": null,
+     "module": 16,
+     "topic": "Environmental Law, Ethics, & Business"
+    },
+    {
+     "date": null,
+     "week": null,
+     "module": 17,
+     "topic": "Business Ethics and Corporate Social Responsibility"
+    }
+   ],
+   "events": [
+    {
+     "id": "BA243-FA26-online-quizzes",
+     "course": "BA243-FA26",
+     "type": "quiz",
+     "title": "All 15 online lesson quizzes (self-paced)",
+     "date": "2026-12-04",
+     "time": "23:59",
+     "date_precision": "day",
+     "window": null,
+     "week": null,
+     "grading_component": "online_quizzes",
+     "weight": 0.75,
+     "weight_derived": true,
+     "topics": [
+      "The Legal System",
+      "Constitutional Law and Business",
+      "Constitutional Law Research",
+      "The Courts",
+      "Case Understanding",
+      "Contract Law & Ethics I",
+      "Contract Law & Ethics II",
+      "Tort Law and Ethics",
+      "Corporate Law & Business Organizations",
+      "SEC & Securities Law",
+      "Securities Law Research",
+      "Competition and Antitrust Laws",
+      "Employment Law I - Employee Rights & Ethics",
+      "Employment Law II - Discrimination & Ethics",
+      "Intellectual Property Law"
+     ],
+     "source": {
+      "file": "BA 243 syllabus",
+      "text": "All lessons must be completed by 11:59 PM on December 4, 2026."
+     },
+     "notes": "One hard deadline for 15 quizzes. The scheduler should spread them over the semester, not cram them."
+    },
+    {
+     "id": "BA243-FA26-essay",
+     "course": "BA243-FA26",
+     "type": "exam",
+     "title": "Essay/Research Assignment (in class)",
+     "date": null,
+     "time": null,
+     "date_precision": "unknown",
+     "window": null,
+     "week": null,
+     "grading_component": "essay",
+     "weight": 0.125,
+     "weight_derived": true,
+     "topics": [],
+     "source": {
+      "file": "BA 243 syllabus",
+      "text": "Essay/Research Assignment (in class) 100 points"
+     },
+     "notes": "An in-class written assessment with no date - treated like an exam. Will be announced."
+    }
+   ],
+   "source_file": "syllabi/heldout/BA243_LegalEnvironment_FA26.txt",
+   "flags": [
+    "No class meeting days, times or room anywhere ('hybrid course').",
+    "No dates except one: all 15 quizzes due Dec 4. Modules are grouped into 4 'clusters' without weeks.",
+    "Points (600/100/100 of 800), not percentages.",
+    "'Make-up Policy & Late Assignments' paragraph appears twice (copy-paste).",
+    "'In class' essay: type is ambiguous (exam vs project); classified as exam.",
+    "Mentions 'readings on which you may be quizzed or tested' - pop quizzes possible but not graded separately."
+   ]
+  },
+  {
+   "id": "CMPSC487W-FA26",
+   "code": "CMPSC 487W",
+   "section": "001",
+   "semester": "Fall 2026",
+   "title": "Software Engineering and Design",
+   "instructor": "Md Hossain",
+   "department": "Computer Science",
+   "owner": "another student's course (shared with permission) - not in Anatoly's calendar",
+   "course_type": "project-based",
+   "meetings": [
+    {
+     "days": [
+      "TU",
+      "TH"
+     ],
+     "start": "12:05",
+     "end": "13:20",
+     "location": "Online (Zoom inside Canvas)",
+     "modality": "online"
+    }
+   ],
+   "grading": [
+    {
+     "component": "continuous",
+     "label": "Continuous evaluation (attendance, code review, class presentations)",
+     "weight": 0.2,
+     "tracked": false
+    },
+    {
+     "component": "proposal",
+     "label": "Project proposal",
+     "weight": 0.1,
+     "tracked": true
+    },
+    {
+     "component": "report1",
+     "label": "Progress report I",
+     "weight": 0.1,
+     "tracked": true
+    },
+    {
+     "component": "report2",
+     "label": "Progress report II",
+     "weight": 0.1,
+     "tracked": true
+    },
+    {
+     "component": "final_presentation",
+     "label": "Final project presentation",
+     "weight": 0.25,
+     "tracked": true
+    },
+    {
+     "component": "final_report",
+     "label": "Final project report and codes",
+     "weight": 0.25,
+     "tracked": true
+    }
+   ],
+   "recurring": [],
+   "schedule": [
+    {
+     "date": "2026-08-25",
+     "week": null,
+     "topic": "Syllabus; Overview of Software Engineering; Project team Formation"
+    },
+    {
+     "date": "2026-09-01",
+     "week": null,
+     "topic": "Software Process: Waterfall model, Prototyping, Agile software development; Projects assignment to teams"
+    },
+    {
+     "date": "2026-09-08",
+     "week": null,
+     "topic": "Requirement Analysis: Functional and Non-functional requirements"
+    },
+    {
+     "date": "2026-09-15",
+     "week": null,
+     "topic": "Use Case for Requirement Analysis; Project Management; Trello"
+    },
+    {
+     "date": "2026-09-22",
+     "week": null,
+     "topic": "Class Presentation: project proposal"
+    },
+    {
+     "date": "2026-09-29",
+     "week": null,
+     "topic": "Design and Modeling"
+    },
+    {
+     "date": "2026-10-06",
+     "week": null,
+     "topic": "Design Patterns; Version Control: Git, GitHub; Software Testing"
+    },
+    {
+     "date": "2026-10-13",
+     "week": null,
+     "topic": "Class Presentation: project updates (20% implementation)"
+    },
+    {
+     "date": "2026-10-20",
+     "week": null,
+     "topic": "Sit-with-the-team: code review"
+    },
+    {
+     "date": "2026-10-27",
+     "week": null,
+     "topic": "Sit-with-the-team: code review"
+    },
+    {
+     "date": "2026-11-03",
+     "week": null,
+     "topic": "Class Presentation: project updates (70% implementation)"
+    },
+    {
+     "date": "2026-11-10",
+     "week": null,
+     "topic": "Sit-with-the-team: code review"
+    },
+    {
+     "date": "2026-11-17",
+     "week": null,
+     "topic": "Sit-with-the-team: code review"
+    },
+    {
+     "date": "2026-12-01",
+     "week": null,
+     "topic": "Final Project Presentation"
+    },
+    {
+     "date": "2026-12-08",
+     "week": null,
+     "topic": "Final Project Submission"
+    }
+   ],
+   "events": [
+    {
+     "id": "CMPSC487W-FA26-proposal-presentation",
+     "course": "CMPSC487W-FA26",
+     "type": "presentation",
+     "title": "Class Presentation: project proposal",
+     "date": null,
+     "time": null,
+     "date_precision": "week",
+     "window": {
+      "start": "2026-09-22",
+      "end": "2026-09-24"
+     },
+     "week": null,
+     "grading_component": "continuous",
+     "weight": null,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 487W syllabus (Fall 2026)",
+      "text": "Sep 22, 24 | Class Presentation: project proposal"
+     },
+     "notes": ""
+    },
+    {
+     "id": "CMPSC487W-FA26-proposal",
+     "course": "CMPSC487W-FA26",
+     "type": "project_deliverable",
+     "title": "Project proposal submission",
+     "date": null,
+     "time": null,
+     "date_precision": "week",
+     "window": {
+      "start": "2026-09-22",
+      "end": "2026-09-24"
+     },
+     "week": null,
+     "grading_component": "proposal",
+     "weight": 0.1,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 487W syllabus (Fall 2026)",
+      "text": "Project proposal (including requirement analysis and timeline) submission"
+     },
+     "notes": ""
+    },
+    {
+     "id": "CMPSC487W-FA26-update1-presentation",
+     "course": "CMPSC487W-FA26",
+     "type": "presentation",
+     "title": "Class Presentation: project updates (20%)",
+     "date": null,
+     "time": null,
+     "date_precision": "week",
+     "window": {
+      "start": "2026-10-13",
+      "end": "2026-10-15"
+     },
+     "week": null,
+     "grading_component": "continuous",
+     "weight": null,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 487W syllabus (Fall 2026)",
+      "text": "Oct 13, 15 | Class Presentation: project updates"
+     },
+     "notes": ""
+    },
+    {
+     "id": "CMPSC487W-FA26-report1",
+     "course": "CMPSC487W-FA26",
+     "type": "project_deliverable",
+     "title": "Project progress report I",
+     "date": null,
+     "time": null,
+     "date_precision": "week",
+     "window": {
+      "start": "2026-10-13",
+      "end": "2026-10-15"
+     },
+     "week": null,
+     "grading_component": "report1",
+     "weight": 0.1,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 487W syllabus (Fall 2026)",
+      "text": "Project progress report I (including design specification) submission"
+     },
+     "notes": ""
+    },
+    {
+     "id": "CMPSC487W-FA26-update2-presentation",
+     "course": "CMPSC487W-FA26",
+     "type": "presentation",
+     "title": "Class Presentation: project updates (70%)",
+     "date": null,
+     "time": null,
+     "date_precision": "week",
+     "window": {
+      "start": "2026-11-03",
+      "end": "2026-11-05"
+     },
+     "week": null,
+     "grading_component": "continuous",
+     "weight": null,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 487W syllabus (Fall 2026)",
+      "text": "Nov 3, 5 | Class Presentation: project updates"
+     },
+     "notes": ""
+    },
+    {
+     "id": "CMPSC487W-FA26-report2",
+     "course": "CMPSC487W-FA26",
+     "type": "project_deliverable",
+     "title": "Project progress report II",
+     "date": null,
+     "time": null,
+     "date_precision": "week",
+     "window": {
+      "start": "2026-11-03",
+      "end": "2026-11-05"
+     },
+     "week": null,
+     "grading_component": "report2",
+     "weight": 0.1,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 487W syllabus (Fall 2026)",
+      "text": "Project progress report II (including test strategy specification) submission"
+     },
+     "notes": ""
+    },
+    {
+     "id": "CMPSC487W-FA26-final-presentation",
+     "course": "CMPSC487W-FA26",
+     "type": "presentation",
+     "title": "Final Project Presentation",
+     "date": null,
+     "time": null,
+     "date_precision": "week",
+     "window": {
+      "start": "2026-12-01",
+      "end": "2026-12-03"
+     },
+     "week": null,
+     "grading_component": "final_presentation",
+     "weight": 0.25,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 487W syllabus (Fall 2026)",
+      "text": "Dec 1, 3 | Final Project Presentation"
+     },
+     "notes": ""
+    },
+    {
+     "id": "CMPSC487W-FA26-final-submission",
+     "course": "CMPSC487W-FA26",
+     "type": "project_deliverable",
+     "title": "Final Project Submission (report, slides, client letter, code)",
+     "date": null,
+     "time": null,
+     "date_precision": "week",
+     "window": {
+      "start": "2026-12-08",
+      "end": "2026-12-10"
+     },
+     "week": null,
+     "grading_component": "final_report",
+     "weight": 0.25,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 487W syllabus (Fall 2026)",
+      "text": "Dec 8, 10 | Final Project Submission which includes: ..."
+     },
+     "notes": ""
+    }
+   ],
+   "source_file": "syllabi/heldout/CMPSC487W_SoftwareEngineering_FA26.docx",
+   "flags": [
+    "Same course and template as CMPSC487W-SP26: only dates, time and one topic ('Design Patterns') differ. Should extract identically apart from those.",
+    "Thanksgiving row 'Nov 24, 26' (Nov 26 is Thanksgiving Day).",
+    "Online course: Zoom inside Canvas."
+   ]
+  },
+  {
+   "id": "CMPSC472-FA26",
+   "code": "CMPSC 472",
+   "section": "001",
+   "semester": "Fall 2026",
+   "title": "Operating Systems",
+   "instructor": "Frank Ganther",
+   "department": "Computer Science",
+   "owner": "another student's course (shared with permission) - not in Anatoly's calendar",
+   "course_type": "mixed",
+   "meetings": [
+    {
+     "days": [
+      "MO",
+      "WE",
+      "FR"
+     ],
+     "start": "10:10",
+     "end": "11:00",
+     "location": "Woodland room 342",
+     "modality": "in_person"
+    }
+   ],
+   "grading": [
+    {
+     "component": "labs",
+     "label": "Labs",
+     "weight": 0.4,
+     "tracked": false
+    },
+    {
+     "component": "assignment",
+     "label": "Assignment",
+     "weight": 0.3,
+     "tracked": false
+    },
+    {
+     "component": "midterm",
+     "label": "Midterm Exam",
+     "weight": 0.1,
+     "tracked": true
+    },
+    {
+     "component": "final_project",
+     "label": "Final Exam - Project",
+     "weight": 0.2,
+     "tracked": true
+    }
+   ],
+   "recurring": [],
+   "schedule": [
+    {
+     "date": null,
+     "week": null,
+     "topic": "Introduction and Orientation"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Learning the C programming language"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Operating Systems Introduction"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "OS Structures"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Processes"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Threads"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Process Synchronization"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Process Scheduling"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Memory Management"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Virtual Memory"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Mass Storage Structure"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "File Storage Structure"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "File System Implementation"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "I/O Systems"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Protection"
+    },
+    {
+     "date": null,
+     "week": null,
+     "topic": "Security"
+    }
+   ],
+   "events": [
+    {
+     "id": "CMPSC472-FA26-midterm",
+     "course": "CMPSC472-FA26",
+     "type": "exam",
+     "title": "Midterm Exam",
+     "date": null,
+     "time": null,
+     "date_precision": "unknown",
+     "window": {
+      "start": "2026-10-05",
+      "end": "2026-10-16"
+     },
+     "week": null,
+     "grading_component": "midterm",
+     "weight": 0.1,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 472 syllabus (Fall 2026)",
+      "text": "Midterm Exam 10%"
+     },
+     "notes": "No date anywhere; window is a guess (weeks 7-8)."
+    },
+    {
+     "id": "CMPSC472-FA26-final-project",
+     "course": "CMPSC472-FA26",
+     "type": "project_deliverable",
+     "title": "Final Exam - Project",
+     "date": null,
+     "time": null,
+     "date_precision": "unknown",
+     "window": {
+      "start": "2026-12-14",
+      "end": "2026-12-18"
+     },
+     "week": null,
+     "grading_component": "final_project",
+     "weight": 0.2,
+     "weight_derived": false,
+     "topics": [],
+     "source": {
+      "file": "CMPSC 472 syllabus (Fall 2026)",
+      "text": "Final Exam - Project 20%"
+     },
+     "notes": "Ambiguous: a project in place of the final exam. Finals week assumed."
+    }
+   ],
+   "source_file": "syllabi/heldout/CMPSC472_OperatingSystems_FA26.pdf",
+   "flags": [
+    "Same course and template as CMPSC472-SP26: only the meeting time and office hours changed.",
+    "Office hours include 'Th 7:30 - 9:30p' (a lone 'p'): must not become a class meeting.",
+    "Same issues as the Spring copy: no dates, ambiguous 'Final Exam - Project', two-column topic list."
+   ]
+  }
+ ]
+}

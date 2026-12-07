@@ -8,8 +8,9 @@ Runs interfaces.extract_syllabus on every syllabus in an answer key and compares
   grading    grading weights found (each weight in the key matched once)
   dates      dates of deadlines found (exact dates, or start/end of a date range)
 
-Run:  python evaluate_syllabi.py                       # held-out set (17 syllabi)
-      python evaluate_syllabi.py answer_key_extra.json syllaplan_fall2026.json
+Run:  python evaluate_syllabi.py                       # TEST set (9 syllabi never used for labels or rules)
+      python evaluate_syllabi.py answer_key_train2.json answer_key_extra.json syllaplan_fall2026.json
+The split is described in EXTRACTOR_NOTES.md (answer_key_heldout.json still has all 17).
 """
 
 from __future__ import annotations
@@ -84,5 +85,5 @@ def score(key_file: str) -> dict:
 
 
 if __name__ == "__main__":
-    for f in sys.argv[1:] or ["answer_key_heldout.json"]:
+    for f in sys.argv[1:] or ["answer_key_test.json"]:
         score(f)

@@ -306,6 +306,8 @@ def parse_meeting_line(line: str) -> dict | None:
     end_24 = parse_time_str(tr.group(2)) if tr else None
     if not days:
         return None              # no days found: don't guess Monday-Friday
+    if start_24 and end_24 and start_24 > end_24 and int(start_24[:2]) >= 12:
+        start_24 = f"{int(start_24[:2]) - 12:02d}{start_24[2:]}"   # "9:05PM-10:20AM" is a typo for AM
 
     loc = None
     m_loc = re.search(r"(?:location|classroom|room|bldg|building)\s*[:\-]?\s*([^|\n;]+)", line, re.I)
@@ -419,7 +421,11 @@ def parse_grading_line(line: str) -> list[dict]:
     if not s:
         return []
     low = s.lower()
-    if any(k in low for k in ("letter grade", "a−", "a-", "b+", "b-", "c+", "d ", "f below", "late penalty", "per day")) or re.match(r"^(?:a|a-|b\+|b|b-|c\+|c|d|f)\s+from\b", low):
+    # skip letter-grade scales and late-penalty rules (the old check "d " in the line also threw away
+    # every line containing a word ending in d, e.g. "Project-1 and Project-2 20%")
+    if (any(k in low for k in ("letter grade", "late penalty", "per day", "grade deduction", "grade reduction"))
+            or re.match(r"^\s*(?:grade:\s*)?[a-f][+\-−]?\s*(?:from|<|\d|$)", low)
+            or re.match(r"^\s*[a-f][+\-−]?\s+(?:below|above)\b", low)):
         return []
 
     # letter-grade scales: "A 100% to 93%", "B+ < 90% to 87%", "Grade: A 100% Near perfect attendance"
@@ -474,6 +480,13 @@ def parse_grading_line(line: str) -> list[dict]:
         lbl = m_end.group(1).strip(" .;-|:")
         comp = re.sub(r"[^a-z0-9]+", "_", lbl.lower()).strip("_") or "component"
         return [{"component": comp, "label": lbl, "weight": round(float(m_end.group(2)) / 100.0, 4)}]
+
+    # Leading points: "100 points Technical Manual"
+    m_lp = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*(?:pts?|points?)\s+(.{2,70})", s, re.I)
+    if m_lp:
+        lbl = m_lp.group(2).strip(" .;-|:")
+        comp = re.sub(r"[^a-z0-9]+", "_", lbl.lower()).strip("_") or "component"
+        return [{"component": comp, "label": lbl, "points": float(m_lp.group(1)), "weight": None}]
 
     # Point-based grading: "Quizzes 100 points"
     for m in PTS_ITEM_RE.finditer(s):

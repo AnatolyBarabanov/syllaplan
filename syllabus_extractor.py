@@ -94,8 +94,8 @@ def semester_start(lines: list[str], term: str | None, year: int) -> date:
     if (term or "").lower().startswith("spring"):
         d = date(year, 1, 8)
         return d + timedelta(days=(0 - d.weekday()) % 7)
-    d = date(year, 8, 31)
-    return d - timedelta(days=d.weekday())             # last Monday of August
+    d = date(year, 8, 20)
+    return d + timedelta(days=(0 - d.weekday()) % 7)   # first Monday on or after Aug 20 (Fall 2026: Aug 24)
 
 
 def final_exam_window(lines: list[str], year: int) -> tuple[date, date] | None:
@@ -245,10 +245,13 @@ def extract_syllabus(
         prev_label = line_labels[idx - 2] if idx > 1 else "OTHER"
         # Schedule tables are often split over several lines (date / day / topic / "Quiz-1"):
         # inside one run of SCHEDULE lines, a line without its own date uses the last date seen.
-        if label != "SCHEDULE":
+        if label != "SCHEDULE" and not (label == "DEADLINE" and prev_label == "SCHEDULE"):
             last_date, last_week = None, None
         # 1. Meeting times on MEETING lines, or lines the keyword rules see as a meeting line
-        if label == "MEETING" or keyword_line_label(line) == "MEETING":
+        near = " ".join(lines[max(0, idx - 5):idx]).lower()
+        office = (re.search(r"office|student hours|appointment", line, re.I)
+                  or (re.search(r"office hours|student hours", near) and not re.search(r"\b(class|meet|meeting|lecture|times?)\b", line, re.I)))
+        if (label == "MEETING" or keyword_line_label(line) == "MEETING") and not office:
             m_info = parse_meeting_line(line)
             if m_info and (m_info["start"] or m_info["end"]):
                 key = (tuple(m_info["days"]), m_info["start"], m_info["end"])
@@ -259,9 +262,12 @@ def extract_syllabus(
         # 2. Grading weights on GRADING lines
         if label == "GRADING":
             g_line = line
-            if re.fullmatch(r"\s*\d+(?:\.\d+)?\s*%\s*", line) and prev_label == "GRADING" and "%" not in prev_line:
+            if (re.fullmatch(r"\s*\d+(?:\.\d+)?\s*(?:%|pts?|points?)\s*", line, re.I) and prev_label == "GRADING"
+                    and "%" not in prev_line and not re.search(r"\bpoints?\b", prev_line, re.I)):
                 g_line = f"{prev_line} {line.strip()}"      # "Quizzes" on one line, "15%" on the next
             for g_item in parse_grading_line(g_line):
+                if re.fullmatch(r"(grand\s+)?total(\s+points)?", (g_item.get("label") or "").strip().lower()):
+                    continue                                      # "Total 600 points" is the sum, not an item
                 key = (g_item["label"].lower(), g_item.get("weight"), g_item.get("points"))
                 if key not in seen_grading:
                     seen_grading.add(key)
@@ -272,6 +278,17 @@ def extract_syllabus(
             dw_list = extract_dates_and_weeks(line, default_year, term)
             wk = next((d["week"] for d in dw_list if d["week"] is not None), None)
             dt = next((d["date"] for d in dw_list if d["date"] is not None), None)
+            row_win = None
+            m_wo = re.match(r"^\s*([A-Za-z]{3,9})\.?\s+(\d{1,2}),\s*(?:([A-Za-z]{3,9})\.?\s+)?(\d{1,2})\s*(?:\||$)", line)
+            if m_wo and m_wo.group(1)[:3].lower() in _MONTHS:
+                try:
+                    y = default_year
+                    d1 = date(y, _MONTHS[m_wo.group(1)[:3].lower()], int(m_wo.group(2)))
+                    m2 = _MONTHS.get((m_wo.group(3) or m_wo.group(1))[:3].lower())
+                    d2 = date(y, m2, int(m_wo.group(4)))
+                    row_win = {"start": d1.isoformat(), "end": d2.isoformat()}
+                except (ValueError, TypeError):
+                    row_win = None
             if re.search(r"\b(tbd|tba|to be (decided|determined|announced))\b", line, re.I):
                 dt = wk = last_date = last_week = None          # "To be decided": no date to carry
             elif dt is None and wk is None:
@@ -294,6 +311,12 @@ def extract_syllabus(
                 })
 
             ev_type = classify_event_type(line)
+            # a schedule row is a deadline only if it says something is due, presented or taken:
+            # "Project team Formation" or "Projects assignment to teams" are topics, not deliverables
+            if ev_type in ("project_deliverable", "assignment") and not re.search(
+                    r"\b(due|submi\w*|deliverable|proposal|report|milestone|sprint|presentations?|demo|peer review|final project)\b",
+                    line, re.I):
+                ev_type = None
             if ev_type and (dt or wk is not None):
                 ev_id = f"{course_id}-sched-{idx}-{ev_type}"
                 e_key = (ev_type, dt, wk, _clean_title(line).lower())
@@ -304,10 +327,10 @@ def extract_syllabus(
                         "course": course_id,
                         "type": ev_type,
                         "title": _clean_title(line),
-                        "date": dt,
+                        "date": None if row_win else dt,
                         "time": extract_time_point(line),
-                        "date_precision": "exact" if dt else "week",
-                        "window": None,
+                        "date_precision": "range" if row_win else ("exact" if dt else "week"),
+                        "window": row_win,
                         "week": wk,
                         "grading_component": None,
                         "weight": None,
