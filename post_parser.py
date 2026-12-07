@@ -125,6 +125,21 @@ def find_course(author: str | None, text: str, data: dict) -> tuple[str | None, 
     if len(found) == 1:
         cid = found.pop()
         return cid, "course code in the post"
+    if not found:
+        # No code: a course name works when it is the only course named, and it is used as a name
+        # ("a quick note about compilers", "Algorithms update", "for AI,"), not as "AI tools".
+        have = {c["id"] for c in data["courses"]}
+        named = set()
+        for alias, cid in ap.COURSE_ALIASES.items():
+            pat = rf"(?:^|\b(?:about|for|in|re:?)\s+|\n|^)\s*{re.escape(alias)}\b(?!\s+(?:tools?|generated|assistants?|chat))"
+            if cid in have and re.search(pat, text, re.I | re.M):
+                named.add(cid)
+        for m in re.finditer(r"\b(?:about|for|in)\s+(\d{3})\b", text, re.I):
+            cid = next((c["id"] for c in data["courses"] if m.group(1) in c["code"]), None)
+            if cid:
+                named.add(cid)
+        if len(named) == 1:
+            return named.pop(), "course name in the post"
     return None, None
 
 
@@ -428,6 +443,28 @@ def _build(data: dict, course_id: str | None, etype: str, number: int | None, wh
     return DetectedItem("assessment", result=r, evidence=evidence)
 
 
+def numbered_lectures(text: str) -> list[str]:
+    """A numbered list of lectures after "the following lectures:" / "topics including:":
+    "11.(Bayesian Networks)", "19.KnowledgeRepresentation" -> "Bayesian Networks", "Knowledge Representation"."""
+    lines = text.splitlines()
+    cue = next((i for i, l in enumerate(lines)
+                if re.search(r"(following|these)\s+(lectures?|topics?)|topics?\s+(including|include|are)|lectures?\s+(included|covered)", l, re.I)), None)
+    if cue is None:
+        return []
+    out = []
+    for l in lines[cue + 1:]:
+        if not l.strip():
+            continue
+        m = re.match(r"^\s*\d{1,2}\s*[.)]\s*\(?\s*([^():]{2,60}?)\s*\)?\s*$", l)
+        if not m:
+            if out:
+                break
+            continue
+        name = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", m.group(1)).strip()      # "KnowledgeRepresentation"
+        out.append(name)
+    return out
+
+
 def read_post(text: str, data: dict, today: date, course_hint: str | None = None) -> PostReading:
     year = date.fromisoformat(data["semester"]["start"]).year
     author, posted, title, body = read_header(text, year)
@@ -538,6 +575,15 @@ def read_post(text: str, data: dict, today: date, course_hint: str | None = None
         reading.items = [i for i in reading.items if i.kind != "assessment" or i.result.date
                          or i.result.event_type not in dated_types]
 
+    # One assessment and no topics in its own sentence: the topics are usually in the next
+    # sentences ("It includes Search Trees and Hash Tables.").
+    single = [i for i in reading.items if i.kind == "assessment"]
+    listed = numbered_lectures(text)
+    if len(single) == 1 and listed:
+        single[0].result.topics = listed            # the professor's own list wins over guesses
+    elif len(single) == 1 and not single[0].result.topics and course and not SINCE_LAST_RE.search(text):
+        single[0].result.topics = find_coverage(text) + cc.match_topics(text, course)
+
     # "We will not have a final exam": cancel the one in the calendar.
     gone = cancel_item(text, data, course, ref)
     if gone:
@@ -588,6 +634,10 @@ def improve_short(r: ParseResult, text: str, data: dict, today: date) -> Detecte
     # "everything since the last quiz" is a range, not a topic name: let _build resolve it.
     topics = precise or ([] if SINCE_LAST_RE.search(text) or UP_TO_RE.search(text) else list(r.topics))
 
+    if not r.time:
+        t_found, _ = find_time(text)
+        if t_found:
+            r.time = t_found
     when = date.fromisoformat(r.date) if r.date else None
     by_class = cc.class_relative_date(text, data, course, today)
     if by_class and when and by_class != when:

@@ -126,7 +126,7 @@ def match_topics(text: str, course: dict) -> list[str]:
     have = set(tokens(text))
     matched: list[tuple[str, set]] = []
     for t in topics:
-        for part in [t] + re.split(r"\s+-\s+|;|:|,|/", t):
+        for part in [t] + re.split(r"\s+-\s+|;|:|,|/|\s+and\s+|&", t):   # "Search Trees and Hash Tables" -> two parts
             toks = set(tokens(part))
             if len(toks) >= 2 and toks <= have:
                 matched.append((t, toks))

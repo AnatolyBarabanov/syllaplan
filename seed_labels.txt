@@ -128,3 +128,43 @@ syl-446	[11/03/26|DATE] T [BIRCH|TOPIC] [Quiz-4|TYPE]
 syl-446	[10/15/26|DATE] Th [Final Project Proposal and Presentation|TYPE]
 syl-412	[12/01/2026|DATE] T [Lab: 9|TYPE] – [Build your own data structure|TOPIC]
 syl-413	[10/22/2025|DATE] Th [Lab: 6|TYPE] [Data Compression Algorithm - Huffman Coding|TOPIC]
+# --- Added Dec 7, 2026 (later): the 8 posts that were first scored as unseen (their first-run scores
+# --- are kept in announcement_tests.json). After scoring they became training data for the tagger.
+post-ameer-1022	[Quiz|TYPE] on [Tuesday (10-27-2026)|DATE]
+post-ameer-1022	We will have a [quiz|TYPE] on [Tuesday|DATE] covering the following lectures:
+post-ameer-1022	11.([Bayesian Networks|TOPIC])
+post-ameer-1022	12.([Bayesian Networks-Infrence|TOPIC])
+post-ameer-1022	13.([HMM-1|TOPIC])
+post-ameer-1022	See you!
+post-ameer-1105	[Quiz|TYPE] on [Tuesday (11-10-2026)|DATE]
+post-ameer-1105	We will have a [quiz|TYPE] on [Tuesday|DATE] covering the following lectures:
+post-ameer-1105	[Markov Decision Processes|TOPIC]
+post-ameer-1105	[Reinforcement Learning - I|TOPIC]
+post-ameer-1105	[Reinforcement Learning - II|TOPIC]
+post-ameer-1112	[Tuesday|DATE] Zoom for lecture and [quiz|TYPE]
+post-ameer-1112	We will have a Zoom class on [Tuesday|DATE] as well, and after the lecture, there will be a [quiz|TYPE] (turn on camera and share screen), topics including:
+post-ameer-1112	19.[KnowledgeRepresentation|TOPIC]
+post-ameer-1112	20.[LogicPL-FOL|TOPIC]
+post-ameer-1117	[Final Exam|TYPE] Update – [Final Quizzes 1 & 2|TYPE]
+post-ameer-1117	As discussed in class, we will not have a [final exam|TYPE] in this course.
+post-ameer-1117	Instead, we will have two [final quizzes|TYPE] covering the following lectures:
+post-ameer-1117	[Final Quiz 1|TYPE]: [Lectures 12–17|TOPIC] — [Tuesday, December 1, 2026|DATE]
+post-ameer-1117	[Final Quiz 2|TYPE]: [Lectures 18–21|TOPIC] — [Thursday, December 3, 2026|DATE]
+post-ameer-1117	Both [quizzes|TYPE] will be held in person during our regular class time.
+post-yang-1029	[Final Exam|TYPE]
+post-yang-1029	1. Date and Time: [11:15 AM - 12:05 PM|TIME], [Nov 18, 2026 (Wednesday)|DATE]
+post-yang-1029	2. Major Coverage: [Lecture notes 7 to Lecture note 12|TOPIC].
+post-yang-1029	Most problems will be based on these lectures.
+post-yang-1029	3. Number of Questions: 15
+post-yang-1029	5. Exam Duration: 50 minutes.
+post-yang-1029	Note: The final coverage may change depending on course progress.
+post-yang-1105	[Quiz-6|TYPE]
+post-yang-1105	We are going to have a [Quiz|TYPE] on [Nov. 11 (Wednesday)|DATE].
+post-yang-1105	The coverage for this [Quiz|TYPE] is [Lecture note-9|TOPIC][from page 36]. and [Lecture note-10|TOPIC]
+post-yang-1105	There will be 5 Questions for 15 minutes.
+post-yang-1113	[Final Exam|TYPE]
+post-yang-1113	The [final exam|TYPE] date for [CMPSC 463|COURSE] has been changed to [November 20, 2026|DATE], based on the results of the survey conducted during class today
+post-463-quiz4	[Quiz-4|TYPE]
+post-463-quiz4	We are going to have a [Quiz|TYPE] on [Oct. 14 (Wednesday)|DATE].
+post-463-quiz4	The coverage for this [Quiz|TYPE] is [Lecture note-6|TOPIC] and [Lecture note-7|TOPIC].
+post-463-quiz4	You can take the [quiz|TYPE] only in person at the classroom or at my office.
